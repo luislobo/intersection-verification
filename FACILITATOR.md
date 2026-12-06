@@ -1,0 +1,32 @@
+# Facilitate the intersection training
+
+Use this series with developers who have written tests and are new to formal methods. A suggested format is three 45-minute sessions, with the capstone as a follow-up exercise. Participants need Java, Lean 4, Python, and the TLA+ tools JAR for the labs.
+
+| Session | Reading and lab | Ask participants to show |
+| --- | --- | --- |
+| 1 | [Start here](lessons/00-start-here.md) and [one-way × one-way](lessons/01-one-way.md) | State an invariant and locate its first violation in a trace |
+| 2 | [Two-way × one-way](lessons/02-mixed.md) | Explain why a red signal and an empty crossing are two separate facts |
+| 3 | [Two-way × two-way](lessons/03-two-way.md) | Identify which part of the proof stays useful when a new movement is added |
+| Follow-up | [Capstone](lessons/04-capstone.md) | Produce a failing trace, a corrected rule, and an observable test scenario |
+
+Have participants predict the failure before revealing the trace. Read the first and last states aloud, then ask which transition made the last state possible. Give them time to express the fix as a rule before they inspect the source.
+
+## What the failures teach
+
+| Lab | Diagnosis | Improvement |
+| --- | --- | --- |
+| 1 | Independent grants can each succeed while a conflicting light is green | Use a shared grant rule. Grant only from all red |
+| 2 | All red stops new entries while previously admitted traffic can remain inside | Track occupancy through `Close` and require an empty crossing at `Advance` |
+| 3 | Waiting for clearance cannot make two incompatible movements safe to grant together | Inspect the phase plan as data and prove that every pair in each green group is compatible |
+| Capstone | A departure identified only by movement can clear the wrong occupant | Match the departure to the current occupant's identity before clearing |
+
+## Read a failed check
+
+- **TLC prints an invariant violation.** Find the earliest bad state and inspect the preceding action. Ask whether the action represents a realistic event and whether the invariant describes the intended rule.
+- **Lean leaves a goal open.** Read the theorem, the failing constructor case, and the local assumptions. A failed proof can expose a false transition rule, an insufficient hypothesis, or a tactic that needs more guidance. Use the counterexample or a concrete state to distinguish a design defect from a proof problem.
+- **A deliberate fault passes.** Check whether the failing behavior can occur in the model and whether the asserted rule can observe it. A small mutation with an expected failure is evidence that the check can detect that specific defect.
+- **The implementation fails the same scenario.** Compare the implementation's observed transition with the model. Repair the implementation when it breaks an agreed rule. Update the model and proof when the team agrees that the rule or assumptions were incomplete.
+
+## Close the discussion
+
+Give each participant a retry, cancellation, ownership handoff, or other concurrent workflow from their own work. Ask them to name one invariant and one failure sequence. They should be able to name what a small model can explore, what a checked proof would establish, and what still requires a real system test.

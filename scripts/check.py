@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Check the fixed and deliberately broken models for each lesson."""
+
+import argparse
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import tempfile
+
+ROOT = Path(__file__).resolve().parents[1]
+TLA = ROOT / "models" / "tla"
+LEAN = ROOT / "models" / "lean"
+
+LESSONS = {
+    1: ("OneWay", "OneWay", "NoConflictingGreen", "OneWay",
+        "| grantSouth : Step ⟨false, false⟩ ⟨false, true⟩",
+        "| grantSouth : Step ⟨true, false⟩ ⟨true, true⟩", "grantSouth"),
+    2: ("Clearance", "Mixed", "NoConflictingTraffic", "Clearance",
+        "| advance {g : Group} : Step twoWayNS ⟨g, true, []⟩ ⟨following twoWayNS g, false, []⟩",
+        "| advance {g : Group} {xs : List Move} : Step twoWayNS ⟨g, true, xs⟩ ⟨following twoWayNS g, false, xs⟩",
+        "advance"),
+    3: ("Clearance", "TwoWay", "NoConflictingTraffic", "Clearance",
+        "| .turn => if twoWayNS then [.left] else []",
+        "| .turn => if twoWayNS then [.left, .west] else []", "turn"),
+}
+ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
+
+
+def run(command, log, *, cwd=ROOT):
+    result = subprocess.run(
+        command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+        text=True, encoding="utf-8", errors="replace", check=False,
+    )
+    log.write_text(result.stdout, encoding="utf-8")
+    return result.returncode, result.stdout
+
+
+def require(condition, message, output=""):
+    if not condition:
+        raise SystemExit(f"{message}\n{output}".rstrip())
+
+
+def check_lesson(number, java, lean, jar, evidence):
+    model, config, invariant, proof, old, new, broken_case = LESSONS[number]
+    tlc = [java, "-Xmx512m", "-XX:+UseParallelGC", "-cp", str(jar), "tlc2.TLC", "-workers", "1"]
+
+    for broken in (False, True):
+        variant = config + ("Broken" if broken else "")
+        status, output = run(
+            tlc + ["-metadir", str(evidence / variant), "-config", f"{variant}.cfg", f"{model}.tla"],
+            evidence / f"{variant}.tlc.log", cwd=TLA,
+        )
+        if broken:
+            violation = f"Invariant {invariant} is violated."
+            require(status == 12 and violation in output, f"Expected {violation}", output)
+            states = re.findall(r"^State (\d+):", output, re.MULTILINE)
+            require(states, "TLC did not print the counterexample.", output)
+            print(f"  TLC rejected {variant} at state {states[-1]}.")
+        else:
+            reachable = re.search(r"(\d+) distinct states found, 0 states left on queue", output)
+            require(status == 0 and reachable, f"TLC did not finish checking {variant}.", output)
+            print(f"Lesson {number}. TLC checked {reachable[1]} reachable states.")
+
+    proof_path = LEAN / f"{proof}.lean"
+    status, output = run([lean, str(proof_path)], evidence / "fixed.lean.log")
+    require(status == 0 and "warning:" not in output, "The fixed Lean proof failed.", output)
+    axiom_lines = [line for line in output.splitlines() if "axioms" in line]
+    require(axiom_lines, "Lean did not report theorem dependencies.", output)
+    for listed in re.findall(r"depends on axioms: \[([^\]]*)\]", output):
+        require(set(listed.split(", ")) <= ALLOWED_AXIOMS, "Unexpected Lean axiom.", output)
+    print("  Lean accepted the fixed proof and its axiom dependencies.")
+
+    source = proof_path.read_text(encoding="utf-8")
+    require(source.count(old) == 1, f"Expected exactly one mutation target in {proof}.lean.")
+    mutant = evidence / "Broken.lean"
+    mutant.write_text(source.replace(old, new), encoding="utf-8")
+    status, output = run([lean, str(mutant)], evidence / "broken.lean.log")
+    require(
+        status != 0 and ("unsolved goals" in output or "type mismatch" in output)
+        and broken_case in output,
+        f"Expected Lean to reject the {broken_case} proof case.", output,
+    )
+    print(f"  Lean rejected the broken {broken_case} rule.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lesson", type=int, choices=LESSONS)
+    parser.add_argument("--evidence", type=Path, help="store check output in a new directory")
+    args = parser.parse_args()
+    jar_value = os.environ.get("TLA2TOOLS_JAR")
+    java = shutil.which("java")
+    lean = shutil.which("lean")
+    require(jar_value and Path(jar_value).is_file(), "Set TLA2TOOLS_JAR to an existing jar file.")
+    require(java and lean, "Put Java and Lean 4 on PATH.")
+    jar = Path(jar_value).resolve()
+
+    with tempfile.TemporaryDirectory(prefix="intersection-verification-") as scratch:
+        evidence = args.evidence.resolve() if args.evidence else Path(scratch)
+        if args.evidence:
+            evidence.mkdir(parents=True, exist_ok=False)
+        for number in ([args.lesson] if args.lesson else LESSONS):
+            lesson_dir = evidence / f"lesson-{number}"
+            lesson_dir.mkdir()
+            check_lesson(number, java, lean, jar, lesson_dir)
+
+    if args.evidence:
+        print(f"Evidence saved at {evidence}.")
+
+
+if __name__ == "__main__":
+    main()
