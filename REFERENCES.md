@@ -2,6 +2,15 @@
 
 The exercises, diagrams and controllers here are teaching models of simplified systems. The following authors and projects informed their design. Each entry explains what to look for when you follow the link.
 
+## Workshops and white papers
+
+The [six workshops](workshops/README.md) and [state machines paper](papers/README.md)
+adapt the course examples for a whiteboard. The first paper uses Lamport’s
+state and step vocabulary, Wayne’s distinction between conflict and eventual
+service, and Prisma’s cinema example. The workshops also draw on the Lean
+team’s proof exercises, Kuppe’s trace validation work and Featonby’s treatment
+of retries. The links below and the slides’ speaker notes identify each source.
+
 ## From cards to specifications
 
 - Leslie Lamport, [A High-Level View of TLA+](https://lamport.azurewebsites.net/tla/high-level-view.html). The distinction between states, steps and behaviors underlies [Foundations F1–F4](foundations/README.md).

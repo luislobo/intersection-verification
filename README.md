@@ -16,6 +16,13 @@ The final chapter asks [why two red lights can pass every conflict
 check](foundations/06-all-red.md). Run the experiment to see the
 counterexample when you add the missing requirement.
 
+## White papers
+
+[State machines](papers/01-state-machines.html) uses four cards to explain
+how two handlers can each pass a test and still give conflicting greens.
+Read the HTML file locally or print it on A4. The [series guide](papers/README.md)
+connects the worked example to the planned papers on TLA+ and Lean 4.
+
 ## Teach a 30-minute workshop
 
 Open [the slides](workshops/index.html) in a browser from a local checkout
