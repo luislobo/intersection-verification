@@ -1,182 +1,434 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The crossing · Intersection Verification</title>
-<style>
-*{box-sizing:border-box}
-body{background:#f5f2e8;color:#143338;margin:0;font:16px/1.55 "Trebuchet MS",sans-serif}
-main{max-width:1020px;padding:27px 22px;margin:auto}
-header,.row,.controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-header,small,.tag{font:700 12px/1.5 ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
-header{border-bottom:1px solid #b8c4b7;padding-bottom:14px}
-h1,h2{font:normal clamp(42px,7vw,70px)/1 Georgia,serif;letter-spacing:-.035em;margin:26px 0 12px}
-h2{font-size:36px;margin-top:0}
-p{max-width:70ch;margin:10px 0 17px}
-button,select{font:600 15px "Trebuchet MS",sans-serif;padding:11px 15px;color:inherit;background:#fffdf6;border:1px solid #93a39a;border-radius:6px;cursor:pointer}
-button:hover:not(:disabled),select:hover{border-color:#104e48;box-shadow:0 0 0 1px #104e48}
-button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #ef773d;outline-offset:3px}
-button:disabled{opacity:.5;cursor:default}
-.grant{background:#12645b;color:#fff;border-color:#12645b}
-.grid{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;margin:20px 0 34px}
-svg{width:100%;display:block;border-radius:13px;background:#17423d}
-.panel{background:#fffdf6;border:1px solid #d7d8ca;padding:18px;border-radius:13px}
-.controls{justify-content:flex-start;gap:7px}
-#notice{min-height:75px;padding:11px 13px;background:#dceee3;margin:12px 0;border-left:4px solid #147363}
-#notice.error{background:#ffdfcd;border-color:#b84217}
-#history{max-height:139px;overflow:auto;margin:8px 0;padding-left:33px;font-size:15px;font-variant-numeric:tabular-nums}
-li{padding:4px;border-top:1px solid #dbdfd6}
-pre{font:15px/1.7 ui-monospace,monospace;white-space:pre-wrap;color:#bff3db;background:#113337;padding:18px;border-radius:9px}
-#proof{border-top:1px solid #a6bdb4;padding:26px 0}
-button[aria-pressed=true]{background:#15473f;color:#fff}
-#explain{min-height:3em}footer{font-size:14px;color:#405656}
-a{color:#056355}label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-@media(max-width:760px){.grid{grid-template-columns:1fr;gap:10px}svg{max-height:320px}main{padding:18px 14px}.panel{padding:14px}button,select{padding:10px}h2{font-size:31px}}
-</style>
-<main>
-<header><span>Intersection verification / Field lab</span><a href="#proof">Lean walkthrough ↓</a></header>
-<h1>The crossing</h1>
-<p>Two roads always have traffic. Can you keep the lights changing while one driver waits forever? Try granting south, clearing and granting south again.</p>
-<div class="row">
-<label>Rule <select id="rule">
-<option value="free">Free choice</option><option value="rotate">Alternating turns</option>
-<option value="overlap">Independent lamps</option><option value="stuck">East fails red</option>
-</select></label><button id="reset">Start over</button>
-</div>
-<div class="grid">
-<div>
-<svg role="img" aria-labelledby="diagram" viewBox="0 0 470 350">
-<title id="diagram">East and south both red</title>
-<defs>
-<pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".85" fill="#84a88a" opacity=".5"/></pattern>
-<g id="car"><rect width="41" height="22" rx="6" fill="#efb961"/><rect x="9" y="2" width="24" height="18" rx="4" fill="#15313b"/><rect x="13" y="2" width="13" height="18" rx="3" fill="#ffd08a"/></g>
-</defs>
-<rect width="470" height="350" fill="url(#dots)"/>
-<path d="M0 185H470M255 0V350" stroke="#96ab9b" stroke-width="102"/>
-<path d="M0 185H470M255 0V350" stroke="#233337" stroke-width="92"/>
-<path d="M189 141v88M211 118h88" stroke="white" stroke-width="5"/>
-<path d="M330 185H470M255 250V350" stroke="#a7bbba" stroke-width="2" stroke-dasharray="12 10"/>
-<g fill="#eeeede" font-family="monospace" font-size="17" font-weight="bold">
-<text x="20" y="116">EAST →</text><text x="320" y="39">SOUTH ↓</text>
-<text x="149" y="301" id="eastText" text-anchor="middle">RED</text><text x="368" y="113" id="southText" text-anchor="middle">RED</text></g>
-<use href="#car" x="128" y="174"/><use href="#car" x="70" y="174"/><use href="#car" transform="translate(266 56) rotate(90)"/>
-<g stroke="#0a2224" stroke-width="7"><circle id="east" cx="149" cy="259" r="18"/><circle id="south" cx="368" cy="73" r="18"/></g>
-</svg>
-</div>
-<div class="panel">
-<div class="row"><small id="hint">Choose a grant</small><small id="counter"></small></div>
-<p class="controls"><button class="grant" id="E">Grant east</button><button class="grant" id="S">Grant south</button><button id="C">Clear</button><button id="W">Wait</button></p>
-<div id="notice" role="status"></div>
-<small>Observed events · newest first</small><ol id="history" reversed></ol>
-</div></div>
-<p>Switch rules to reset. Free choice and alternating turns use the two policies in lesson 5. Independent lamps can overlap. East fails red recreates the missing grant effect in F6. A finite history can suggest a loop. TLC checks whether it can repeat.</p>
-<section id="proof">
-<small>Lean 4 / Worked example</small>
-<h2>What does each step prove?</h2>
-<p>Follow the one-way exercise. Choose a branch, predict which lamp is red and simplify. These illustrated goals are separate from the live traffic controls above.</p>
-<div class="row"><label>South grant <select id="fault"><option value="safe">Only south turns green</option><option value="broken">Both turn green</option></select></label><button id="restart">Restart proof</button></div>
-<pre id="goal" aria-live="polite"></pre>
-<div class="controls" id="tactics"></div>
-<p id="explain"></p>
-</section>
-<footer>Offline JavaScript simulation. Run the repository checker to verify the models and proofs. Inspired by
-<a href="https://learning.tlapl.us/">TLA+ By Example</a>,
-<a href="https://learntla.com/core/temporal-logic.html">Hillel Wayne on temporal properties</a> and
-<a href="https://lean-lang.org/theorem_proving_in_lean4/Tactics/">the Lean team's tactics tutorial</a>.</footer>
-</main>
-<script>
-const el=id=>document.getElementById(id)
-const road={E:'East',S:'South'}
-const rule=()=>el('rule').value
-let green,turn,count
-function reset(){
-  green=new Set(); turn='S'; count=0
-  el('history').replaceChildren()
-  show('Both lamps start red. Which grant is possible?')
-}
-function allowed(d){
-  if(rule()==='overlap')return !green.has(d)
-  return !green.size && (rule()!=='rotate'||d===turn)
-}
-function show(message,error=false){
-  const names=[]
-  for(const key of ['E','S']){
-    const name=road[key].toLowerCase(), go=green.has(key)
-    el(name).setAttribute('fill',go?'#88fdd6':'#ff7457')
-    el(name+'Text').textContent=go?'GREEN':'RED'
-    names.push(road[key]+' '+(go?'green':'red'))
-    el(key).disabled=!allowed(key)
-  }
-  el('diagram').textContent=names.join(', ')
-  el('C').disabled=!green.size
-  el('notice').textContent=message
-  el('notice').className=error?'error':''
-  el('hint').textContent=rule()==='rotate'?'Next grant · '+road[turn]:'Check the lamps'
-  el('counter').textContent=count+' events'
-}
-function act(k){
-  let action='Wait', failed=false
-  if(k==='C'){ green.clear();action='Clear' }
-  if(road[k]){
-    if(!allowed(k))return
-    action='Grant '+road[k]
-    failed=k==='E' && rule()==='stuck'
-    if(!failed)green.add(k)
-    turn=k==='S'?'E':'S'
-  }
-  const li=document.createElement('li')
-  li.textContent=action+' → '+([...green].map(d=>road[d]).join(' + ')||'all red')
-  el('history').prepend(li); el('history').scrollTop=0; count++
-  if(green.size===2)show('Conflict. Both roads have a green. Which guard could have stopped the second grant?',true)
-  else if(failed)show('No conflict, yet the grant failed. The east lamp stayed red.',true)
-  else if(k==='W')show('Nothing changed. An infinite wait would violate progress. One pause proves no such violation.')
-  else show('No conflict in this state. Can each direction still get a turn?')
-}
-for(const k of ['E','S','C','W'])el(k).onclick=()=>act(k)
-el('reset').onclick=el('rule').onchange=reset
-reset()
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>The crossing · Intersection Verification</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      background: #f5f2e8;
+      color: #143338;
+      margin: 0;
+      font:
+        16px/1.55 'Trebuchet MS',
+        sans-serif;
+    }
+    main {
+      max-width: 1020px;
+      padding: 27px 22px;
+      margin: auto;
+    }
+    header,
+    .row,
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header,
+    small,
+    .tag {
+      font:
+        700 12px/1.5 ui-monospace,
+        monospace;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+    header {
+      border-bottom: 1px solid #b8c4b7;
+      padding-bottom: 14px;
+    }
+    h1,
+    h2 {
+      font:
+        normal clamp(42px, 7vw, 70px) / 1 Georgia,
+        serif;
+      letter-spacing: -0.035em;
+      margin: 26px 0 12px;
+    }
+    h2 {
+      font-size: 36px;
+      margin-top: 0;
+    }
+    p {
+      max-width: 70ch;
+      margin: 10px 0 17px;
+    }
+    button,
+    select {
+      font:
+        600 15px 'Trebuchet MS',
+        sans-serif;
+      padding: 11px 15px;
+      color: inherit;
+      background: #fffdf6;
+      border: 1px solid #93a39a;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled),
+    select:hover {
+      border-color: #104e48;
+      box-shadow: 0 0 0 1px #104e48;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    a:focus-visible {
+      outline: 3px solid #ef773d;
+      outline-offset: 3px;
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .grant {
+      background: #12645b;
+      color: #fff;
+      border-color: #12645b;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      margin: 20px 0 34px;
+    }
+    svg {
+      width: 100%;
+      display: block;
+      border-radius: 13px;
+      background: #17423d;
+    }
+    .panel {
+      background: #fffdf6;
+      border: 1px solid #d7d8ca;
+      padding: 18px;
+      border-radius: 13px;
+    }
+    .controls {
+      justify-content: flex-start;
+      gap: 7px;
+    }
+    #notice {
+      min-height: 75px;
+      padding: 11px 13px;
+      background: #dceee3;
+      margin: 12px 0;
+      border-left: 4px solid #147363;
+    }
+    #notice.error {
+      background: #ffdfcd;
+      border-color: #b84217;
+    }
+    #history {
+      max-height: 139px;
+      overflow: auto;
+      margin: 8px 0;
+      padding-left: 33px;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+    }
+    li {
+      padding: 4px;
+      border-top: 1px solid #dbdfd6;
+    }
+    pre {
+      font:
+        15px/1.7 ui-monospace,
+        monospace;
+      white-space: pre-wrap;
+      color: #bff3db;
+      background: #113337;
+      padding: 18px;
+      border-radius: 9px;
+    }
+    #proof {
+      border-top: 1px solid #a6bdb4;
+      padding: 26px 0;
+    }
+    button[aria-pressed='true'] {
+      background: #15473f;
+      color: #fff;
+    }
+    #explain {
+      min-height: 3em;
+    }
+    footer {
+      font-size: 14px;
+      color: #405656;
+    }
+    a {
+      color: #056355;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 760px) {
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      svg {
+        max-height: 320px;
+      }
+      main {
+        padding: 18px 14px;
+      }
+      .panel {
+        padding: 14px;
+      }
+      button,
+      select {
+        padding: 10px;
+      }
+      h2 {
+        font-size: 31px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <span>Intersection verification / Field lab</span><a href="#proof">Lean walkthrough ↓</a
+      ><a href="cinema.html">Cinema →</a>
+    </header>
+    <h1>The crossing</h1>
+    <p>
+      Two roads always have traffic. Can you keep the lights changing while one driver waits forever? Try
+      granting south, clearing and granting south again.
+    </p>
+    <div class="row">
+      <label
+        >Rule
+        <select id="rule">
+          <option value="free">Free choice</option>
+          <option value="rotate">Alternating turns</option>
+          <option value="overlap">Independent lamps</option>
+          <option value="stuck">East fails red</option>
+        </select></label
+      ><button id="reset">Start over</button>
+    </div>
+    <div class="grid">
+      <div>
+        <svg role="img" aria-labelledby="diagram" viewBox="0 0 470 350">
+          <title id="diagram">East and south both red</title>
+          <defs>
+            <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
+              <circle cx="3" cy="3" r=".85" fill="#84a88a" opacity=".5" />
+            </pattern>
+            <g id="car">
+              <rect width="41" height="22" rx="6" fill="#efb961" />
+              <rect x="9" y="2" width="24" height="18" rx="4" fill="#15313b" />
+              <rect x="13" y="2" width="13" height="18" rx="3" fill="#ffd08a" />
+            </g>
+          </defs>
+          <rect width="470" height="350" fill="url(#dots)" />
+          <path d="M0 185H470M255 0V350" stroke="#96ab9b" stroke-width="102" />
+          <path d="M0 185H470M255 0V350" stroke="#233337" stroke-width="92" />
+          <path d="M189 141v88M211 118h88" stroke="white" stroke-width="5" />
+          <path
+            d="M330 185H470M255 250V350"
+            stroke="#a7bbba"
+            stroke-width="2"
+            stroke-dasharray="12 10"
+          />
+          <g fill="#eeeede" font-family="monospace" font-size="17" font-weight="bold">
+            <text x="20" y="116">EAST →</text>
+            <text x="320" y="39">SOUTH ↓</text>
+            <text x="149" y="301" id="eastText" text-anchor="middle">RED</text>
+            <text x="368" y="113" id="southText" text-anchor="middle">RED</text>
+          </g>
+          <use href="#car" x="128" y="174" />
+          <use href="#car" x="70" y="174" />
+          <use href="#car" transform="translate(266 56) rotate(90)" />
+          <g stroke="#0a2224" stroke-width="7">
+            <circle id="east" cx="149" cy="259" r="18" />
+            <circle id="south" cx="368" cy="73" r="18" />
+          </g>
+        </svg>
+      </div>
+      <div class="panel">
+        <div class="row"><small id="hint">Choose a grant</small><small id="counter"></small></div>
+        <p class="controls">
+          <button class="grant" id="E">Grant east</button
+          ><button class="grant" id="S">Grant south</button><button id="C">Clear</button
+          ><button id="W">Wait</button>
+        </p>
+        <div id="notice" role="status"></div>
+        <small>Observed events · newest first</small>
+        <ol id="history" reversed></ol>
+      </div>
+    </div>
+    <p>
+      Switch rules to reset. Free choice and alternating turns use the two policies in lesson 5.
+      Independent lamps can overlap. East fails red recreates the missing grant effect in F6. A finite
+      history can suggest a loop. TLC checks whether it can repeat.
+    </p>
+    <section id="proof">
+      <small>Lean 4 / Worked example</small>
+      <h2>What does each step prove?</h2>
+      <p>
+        Follow the one-way exercise. Choose a branch, predict which lamp is red and simplify. These
+        illustrated goals are separate from the live traffic controls above.
+      </p>
+      <div class="row">
+        <label
+          >South grant
+          <select id="fault">
+            <option value="safe">Only south turns green</option>
+            <option value="broken">Both turn green</option>
+          </select></label
+        ><button id="restart">Restart proof</button>
+      </div>
+      <pre id="goal" aria-live="polite"></pre>
+      <div class="controls" id="tactics"></div>
+      <p id="explain"></p>
+    </section>
+    <footer>
+      Offline JavaScript simulation. Run the repository checker to verify the models and proofs. Inspired
+      by <a href="https://learning.tlapl.us/">TLA+ By Example</a>,
+      <a href="https://learntla.com/core/temporal-logic.html">Hillel Wayne on temporal properties</a> and
+      <a href="https://lean-lang.org/theorem_proving_in_lean4/Tactics/"
+        >the Lean team's tactics tutorial</a
+      >.
+    </footer>
+  </main>
+  <script>
+    const el = (id) => document.getElementById(id)
+    const road = { E: 'East', S: 'South' }
+    const rule = () => el('rule').value
+    let green, turn, count
+    function reset() {
+      green = new Set()
+      turn = 'S'
+      count = 0
+      el('history').replaceChildren()
+      show('Both lamps start red. Which grant is possible?')
+    }
+    function allowed(d) {
+      if (rule() === 'overlap') return !green.has(d)
+      return !green.size && (rule() !== 'rotate' || d === turn)
+    }
+    function show(message, error = false) {
+      const names = []
+      for (const key of ['E', 'S']) {
+        const name = road[key].toLowerCase(),
+          go = green.has(key)
+        el(name).setAttribute('fill', go ? '#88fdd6' : '#ff7457')
+        el(name + 'Text').textContent = go ? 'GREEN' : 'RED'
+        names.push(road[key] + ' ' + (go ? 'green' : 'red'))
+        el(key).disabled = !allowed(key)
+      }
+      el('diagram').textContent = names.join(', ')
+      el('C').disabled = !green.size
+      el('notice').textContent = message
+      el('notice').className = error ? 'error' : ''
+      el('hint').textContent = rule() === 'rotate' ? 'Next grant · ' + road[turn] : 'Check the lamps'
+      el('counter').textContent = count + ' events'
+    }
+    function act(k) {
+      let action = 'Wait',
+        failed = false
+      if (k === 'C') {
+        green.clear()
+        action = 'Clear'
+      }
+      if (road[k]) {
+        if (!allowed(k)) return
+        action = 'Grant ' + road[k]
+        failed = k === 'E' && rule() === 'stuck'
+        if (!failed) green.add(k)
+        turn = k === 'S' ? 'E' : 'S'
+      }
+      const li = document.createElement('li')
+      li.textContent = action + ' → ' + ([...green].map((d) => road[d]).join(' + ') || 'all red')
+      el('history').prepend(li)
+      el('history').scrollTop = 0
+      count++
+      if (green.size === 2)
+        show('Conflict. Both roads have a green. Which guard could have stopped the second grant?', true)
+      else if (failed) show('No conflict, yet the grant failed. The east lamp stayed red.', true)
+      else if (k === 'W')
+        show(
+          'Nothing changed. An infinite wait would violate progress. One pause proves no such violation.',
+        )
+      else show('No conflict in this state. Can each direction still get a turn?')
+    }
+    for (const k of ['E', 'S', 'C', 'W']) el(k).onclick = () => act(k)
+    el('reset').onclick = el('rule').onchange = reset
+    reset()
 
-let branch,closed
-const branches=['grantEast','grantSouth','clear']
-function choice(label,handler,active=false){
-  const b=document.createElement('button')
-  b.textContent=label;b.onclick=handler
-  if(active)b.setAttribute('aria-pressed','true')
-  el('tactics').append(b)
-}
-function restart(){branch=-1;closed=new Set();render()}
-function render(){
-  const note=el('explain'),goal=el('goal')
-  el('tactics').replaceChildren()
-  if(branch===-1){
-    goal.textContent='s t : Lamps\nstep : Step s t\n⊢ Safe t'
-    note.textContent='We know an allowed step took place. Split it into every possible kind of step.'
-    choice('cases step',()=>{branch=0;render()});return
-  }
-  if(closed.size===3){
-    goal.textContent='No goals remaining.'
-    note.textContent='The three destinations are safe. Now break the south grant and try that branch.';return
-  }
-  for(const [i,name] of branches.entries()){
-    choice((closed.has(i)?'✓ ':'')+name,()=>{branch=i;render()},branch===i)
-  }
-  const e=branch===0||(branch===1&&el('fault').value==='broken'),s=branch===1
-  const title='case '+branches[branch]+'\n'
-  goal.textContent=title+(closed.has(branch)?'Closed': '⊢ Safe { east := '+e+', south := '+s+' }')
-  note.textContent=closed.has(branch)?'This branch is complete. Pick another.':'At least one field must be false. Which one?'
-  if(!closed.has(branch))choice('simp [Safe]',()=>{
-    if(e&&s){
-      goal.textContent=title+'⊢ False'
-      note.textContent='Neither lamp is red. Repair the south grant and retry the proof.'
-    }else{
-      closed.add(branch)
-      branch=branches.findIndex((_,i)=>!closed.has(i))
-      if(branch<0)branch=0
+    let branch, closed
+    const branches = ['grantEast', 'grantSouth', 'clear']
+    function choice(label, handler, active = false) {
+      const b = document.createElement('button')
+      b.textContent = label
+      b.onclick = handler
+      if (active) b.setAttribute('aria-pressed', 'true')
+      el('tactics').append(b)
+    }
+    function restart() {
+      branch = -1
+      closed = new Set()
       render()
     }
-  })
-}
-el('restart').onclick=el('fault').onchange=restart
-restart()
-</script>
+    function render() {
+      const note = el('explain'),
+        goal = el('goal')
+      el('tactics').replaceChildren()
+      if (branch === -1) {
+        goal.textContent = 's t : Lamps\nstep : Step s t\n⊢ Safe t'
+        note.textContent =
+          'We know an allowed step took place. Split it into every possible kind of step.'
+        choice('cases step', () => {
+          branch = 0
+          render()
+        })
+        return
+      }
+      if (closed.size === 3) {
+        goal.textContent = 'No goals remaining.'
+        note.textContent =
+          'The three destinations are safe. Now break the south grant and try that branch.'
+        return
+      }
+      for (const [i, name] of branches.entries()) {
+        choice(
+          (closed.has(i) ? '✓ ' : '') + name,
+          () => {
+            branch = i
+            render()
+          },
+          branch === i,
+        )
+      }
+      const e = branch === 0 || (branch === 1 && el('fault').value === 'broken'),
+        s = branch === 1
+      const title = 'case ' + branches[branch] + '\n'
+      goal.textContent =
+        title + (closed.has(branch) ? 'Closed' : '⊢ Safe { east := ' + e + ', south := ' + s + ' }')
+      note.textContent = closed.has(branch)
+        ? 'This branch is complete. Pick another.'
+        : 'At least one field must be false. Which one?'
+      if (!closed.has(branch))
+        choice('simp [Safe]', () => {
+          if (e && s) {
+            goal.textContent = title + '⊢ False'
+            note.textContent = 'Neither lamp is red. Repair the south grant and retry the proof.'
+          } else {
+            closed.add(branch)
+            branch = branches.findIndex((_, i) => !closed.has(i))
+            if (branch < 0) branch = 0
+            render()
+          }
+        })
+    }
+    el('restart').onclick = el('fault').onchange = restart
+    restart()
+  </script>
 </html>

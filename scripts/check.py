@@ -221,6 +221,18 @@ def check_runtime(evidence, pattern):
     require(status == 0 and "Ran 0 tests" not in output, f"Regression failed for {pattern}.", output)
 
 
+def check_seat(tlc, lean, evidence):
+    check_config(tlc, evidence, "LastSeat", "SeatWeak", 0,
+                 "12 distinct states found, 0 states left on queue")
+    check_config(tlc, evidence, "LastSeat", "SeatBlind", 12,
+                 "Invariant OneConfirmation is violated.", "State 5: <Claim",
+                 'confirmed = {"Ana", "Ben"}')
+    check_config(tlc, evidence, "LastSeat", "SeatAtomic", 0,
+                 "10 distinct states found, 0 states left on queue")
+    print("Lesson 7. The seat field hid two confirmations. The atomic claim passed.")
+    check_proof(lean, evidence, "LastSeat", "if owner.isSome", "if false", "second_buyer")
+
+
 def check_lesson(number, java, lean, jar, evidence):
     tlc = [java, "-Xmx512m", "-XX:+UseParallelGC", "-cp", str(jar), "tlc2.TLC", "-workers", "1"]
 
@@ -230,6 +242,9 @@ def check_lesson(number, java, lean, jar, evidence):
     if number == 6:
         check_runtime(evidence, "test_replay.py")
         return check_replay(tlc, evidence)
+
+    if number == 7:
+        return check_seat(tlc, lean, evidence)
 
     model, config, invariant, proof, old, new, broken_case = LESSONS[number]
     for broken in (False, True):
@@ -261,10 +276,10 @@ def check_lesson(number, java, lean, jar, evidence):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lesson", type=int, choices=range(7))
+    parser.add_argument("--lesson", type=int, choices=range(8))
     parser.add_argument("--evidence", type=Path, help="store check output in a new directory")
     args = parser.parse_args()
-    numbers = [args.lesson] if args.lesson is not None else range(7)
+    numbers = [args.lesson] if args.lesson is not None else range(8)
     lean = shutil.which("lean")
     require(lean, "Put Lean 4 on PATH.")
     if args.lesson != 0:

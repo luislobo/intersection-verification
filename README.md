@@ -18,7 +18,7 @@ counterexample when you add the missing requirement.
 
 ## Browser labs and references
 
-Open [the crossing](labs/index.html) in a browser from a local checkout.
+See [browser setup and tests](labs/README.md). Open [the crossing](labs/index.html) in a browser from a local checkout.
 Choose the signal policy, inspect the event history and step through a
 Lean proof. The offline walkthrough illustrates the checked examples.
 Use the commands below to run TLC and Lean themselves.
@@ -40,6 +40,7 @@ The [service lab](lessons/05-service.md) follows the capstone. Run
 `python3 scripts/check.py --lesson 5` to compare a starvation loop
 with an execution that stops changing.
 [Trace validation](lessons/06-replay.md) uses `--lesson 6` to compare recorded Python events with the TLA+ model. Its evidence includes replayable `.tla` and `.cfg` files.
+[The last seat](lessons/07-last-seat.md) brings the same reasoning to a booking race. Try [the offline cinema](labs/cinema.html), then check `--lesson 7`.
 
 The first two lessons include [Lean starters](exercises/). Try each one
 before opening its worked solution. The next labs add vehicle clearance
@@ -70,7 +71,7 @@ export TLA2TOOLS_JAR=/absolute/path/to/tla2tools.jar
 python3 scripts/check.py
 ```
 
-Use `--lesson 0` through `--lesson 6` to focus on one lesson. Add
+Use `--lesson 0` through `--lesson 7` to focus on one lesson. Add
 `--evidence /path/to/new-directory` to keep the logs and generated Lean files.
 
 ## What CI checks

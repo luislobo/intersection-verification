@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The last seat · Verification lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f1e9;
+      color: #152c32;
+      font:
+        16px/1.55 'Trebuchet MS',
+        sans-serif;
+    }
+    main {
+      max-width: 940px;
+      margin: auto;
+      padding: 32px 22px;
+    }
+    header,
+    .row,
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    header {
+      border-bottom: 1px solid #c2c9c3;
+      padding-bottom: 16px;
+    }
+    small,
+    .label,
+    header {
+      font:
+        700 12px/1.5 ui-monospace,
+        monospace;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+    h1 {
+      font:
+        normal clamp(46px, 7vw, 72px) / 1 Georgia,
+        serif;
+      margin: 30px 0 14px;
+      letter-spacing: -2px;
+    }
+    p {
+      margin: 8px 0 18px;
+      max-width: 72ch;
+    }
+    button,
+    select {
+      font: inherit;
+      font-size: 15px;
+      border-radius: 7px;
+      border: 1px solid #b5c2bd;
+      padding: 10px 15px;
+      background: #fffefb;
+      color: inherit;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled),
+    select:hover {
+      box-shadow: 0 0 0 2px #45ad9d;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    button:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #ef884e;
+      outline-offset: 2px;
+    }
+    #board {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 16px;
+      margin: 20px 0;
+    }
+    section,
+    article {
+      border-radius: 14px;
+      padding: 20px;
+    }
+    section {
+      background: #15383d;
+      color: #fff;
+      display: grid;
+      align-content: space-between;
+      gap: 12px;
+    }
+    article {
+      background: #fffcf6;
+      border: 1px solid #d7dacd;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 7px;
+    }
+    .buyers {
+      display: grid;
+      gap: 12px;
+    }
+    article b {
+      font:
+        normal 26px Georgia,
+        serif;
+    }
+    article span {
+      grid-column: 1/-1;
+      font-size: 15px;
+    }
+    article button {
+      background: #155e56;
+      color: white;
+      border: none;
+      font-weight: 600;
+    }
+    #seats {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      max-width: 300px;
+      margin: auto;
+      width: 100%;
+      padding: 12px 0;
+    }
+    .seat {
+      height: 30px;
+      border-radius: 9px 9px 5px 5px;
+      background: #416368;
+      border-bottom: 5px solid #34565c;
+      text-align: center;
+      color: #122;
+      font: bold 15px/27px system-ui;
+    }
+    .free {
+      background: #a2f1ce;
+      border-color: #65b68e;
+    }
+    .taken {
+      background: #ffb77e;
+      border-color: #d88759;
+    }
+    #monitor {
+      padding: 14px 18px;
+      background: #d5eadf;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    #monitor.bad {
+      background: #ffd5c1;
+      color: #792403;
+    }
+    h2 {
+      font-size: 19px;
+      margin: 24px 0 6px;
+    }
+    ol {
+      padding-left: 28px;
+      margin-top: 6px;
+    }
+    li {
+      padding: 5px 3px;
+      border-bottom: 1px solid #daddd5;
+    }
+    details {
+      margin-top: 18px;
+      border-top: 1px solid #bdc9c4;
+      padding-top: 14px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+    a {
+      color: #096056;
+    }
+    .foot {
+      font-size: 14px;
+      color: #486362;
+      margin-top: 24px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    #demo {
+      font-weight: 600;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 620px) {
+      #board {
+        grid-template-columns: 1fr;
+      }
+      main {
+        padding: 22px 14px;
+      }
+      section,
+      article {
+        padding: 15px;
+      }
+      #seats {
+        gap: 4px;
+        padding: 2px;
+      }
+      .seat {
+        height: 21px;
+        line-height: 19px;
+        font-size: 12px;
+        border-bottom-width: 3px;
+      }
+      #board {
+        gap: 9px;
+      }
+      .buyers {
+        gap: 9px;
+      }
+      h1 {
+        margin-top: 16px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <span><a href="index.html">The crossing</a> &nbsp; / &nbsp; Concurrency</span
+      ><span>Two buyers · One seat</span>
+    </header>
+    <h1>The last seat</h1>
+    <p>
+      Only seat <b>B3</b> is free. Can two customers get a confirmation while the database shows just one
+      owner? You control the order of events.
+    </p>
+    <div class="row">
+      <label for="mode"
+        ><b>Claim rule</b
+        ><select id="mode">
+          <option value="blind">Trust the earlier read</option>
+          <option value="atomic">Check and claim atomically</option>
+        </select></label
+      >
+      <div class="controls">
+        <button id="demo">Replay the race</button><button id="reset">Reset</button>
+      </div>
+    </div>
+    <div id="board">
+      <section>
+        <div class="row"><small>Database · B3</small><span id="owner"></span></div>
+        <div id="seats" aria-hidden="true"></div>
+        <div class="row"><small>Confirmations</small><strong id="receipts"></strong></div>
+      </section>
+      <div class="buyers" id="buyers">
+        <article><b>Ana</b><button id="a"></button><span id="sa"></span></article>
+        <article><b>Ben</b><button id="b"></button><span id="sb"></span></article>
+      </div>
+    </div>
+    <div id="monitor" role="status"></div>
+    <h2>Event history</h2>
+    <ol id="history"></ol>
+    <p id="tip"></p>
+    <details>
+      <summary>Why the check can pass when the customer is wronged</summary>
+      <p>
+        One field can only display one name. Overwriting Ana with Ben hides the fact that Ana was already
+        told she won. Keep the confirmations as evidence. The rule to check is that at most one buyer
+        receives a confirmation for B3 during this sale.
+      </p>
+      <p>
+        With an atomic claim the database checks that B3 is still free and writes the owner in one
+        indivisible step. Send a confirmation only if that step succeeded. Here, a seat cannot be
+        released, both buyers try once and every successful claim immediately issues one confirmation.
+      </p>
+    </details>
+    <details>
+      <summary>What TLC and Lean checked</summary>
+      <p>
+        TLC found a failure after four actions, counting the initial state as state 1. With an atomic
+        claim it finished exploring 10 distinct states. It checked that at most one buyer succeeds and
+        that exactly one succeeds if both finish. These rules do not force either buyer to act.
+      </p>
+      <p>
+        Lean checked that an empty seat accepts the first buyer and an occupied seat keeps its owner and
+        rejects another claim. The proof assumes the operation is atomic. This walkthrough is a
+        JavaScript simulation. It does not call either tool. Run lesson 7 to check the accompanying
+        models.
+      </p>
+    </details>
+    <div class="foot">
+      Inspired by
+      <a
+        href="https://www.prisma.io/docs/orm/v7/prisma-client/queries/transactions#scenario-reserving-a-seat-at-the-cinema"
+        >Prisma’s cinema reservation example</a
+      >. All state stays in this tab.
+    </div>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      names = ['Ana', 'Ben'],
+      keys = ['a', 'b']
+    let state, owner, receipts, historyList
+    function reset() {
+      state = ['ready', 'ready']
+      owner = ''
+      receipts = []
+      historyList = []
+      render()
+    }
+    function act(i) {
+      let person = names[i],
+        msg
+      if (state[i] === 'ready') {
+        if (owner) {
+          state[i] = 'closed'
+          msg = 'sees that B3 is taken.'
+        } else {
+          state[i] = 'read'
+          msg = 'reads B3 as free.'
+        }
+      } else if (state[i] === 'read') {
+        if (owner && $('mode').value === 'atomic') {
+          state[i] = 'denied'
+          msg = 'cannot claim B3 because it is now taken.'
+        } else {
+          state[i] = 'won'
+          msg = 'claims B3 and receives a confirmation.'
+          owner = person
+          receipts.push(person)
+        }
+      } else return
+      historyList.push(person + ' ' + msg)
+      render()
+    }
+    function render() {
+      $('owner').textContent = owner ? 'Owner · ' + owner : 'Free'
+      $('receipts').textContent = receipts.join(' + ') || 'None'
+      $('seats').innerHTML = Array.from({ length: 15 }, (_, i) =>
+        i === 7
+          ? '<span class="seat ' + (owner ? 'taken' : 'free') + '">B3</span>'
+          : '<span class="seat"></span>',
+      ).join('')
+      keys.forEach((id, i) => {
+        const s = state[i],
+          btn = $(id)
+        btn.disabled = !['ready', 'read'].includes(s)
+        btn.textContent = s === 'ready' ? 'Read seat' : s === 'read' ? 'Claim seat' : 'Done'
+        btn.setAttribute('aria-label', names[i] + ' · ' + btn.textContent)
+        $('s' + id).textContent = {
+          ready: 'Has not checked availability.',
+          read: 'Saw B3 free on the last read.',
+          won: 'Received confirmation for B3.',
+          denied: 'Claim rejected. No confirmation.',
+          closed: 'Saw B3 was taken. No claim.',
+        }[s]
+      })
+      const bad = receipts.length > 1,
+        done = keys.every((k) => $(k).disabled)
+      $('monitor').className = bad ? 'bad' : ''
+      $('monitor').textContent = bad
+        ? 'Conflict · Two confirmations, one owner. Ana’s confirmation is still out there.'
+        : done
+          ? 'Pass for this run · One confirmation and one owner.'
+          : 'So far · At most one buyer has a confirmation.'
+      $('history').replaceChildren(
+        ...historyList.map((msg) => {
+          const li = document.createElement('li')
+          li.textContent = msg
+          return li
+        }),
+      )
+      $('tip').textContent = bad
+        ? 'Switch the claim rule to atomic and replay the same four actions.'
+        : done
+          ? 'Try a different order. Which step decides who wins?'
+          : !historyList.length
+            ? 'Start by reading the seat as Ana. Choose who acts next. Changing the rule resets the run.'
+            : state.every((s) => s === 'read')
+              ? 'Both buyers saw a free seat. Who should claim it first?'
+              : 'Choose the next action for either buyer.'
+    }
+    keys.forEach((key, i) => ($(key).onclick = () => act(i)))
+    $('demo').onclick = () => {
+      reset()
+      ;[0, 1, 0, 1].forEach(act)
+    }
+    $('mode').onchange = reset
+    $('reset').onclick = reset
+    reset()
+  </script>
+</html>

@@ -28,3 +28,7 @@ Credit the author or project where the idea first appears. Link to the primary s
 ## Implementation traces
 
 - Markus Kuppe, [BlockingQueue](https://github.com/lemmy/BlockingQueue), and the [TLA+ Wiki on trace validation](https://www.docs.tlapl.us/using:tlc:trace_validation). [Lesson 6](lessons/06-replay.md) adapts the idea of checking recorded observations against a specification to a small deterministic Python scenario with explicit environment events. It uses the existing capstone transitions.
+
+## Cinema reservations
+
+- Prisma, [Reserving a seat at the cinema](https://www.prisma.io/docs/orm/v7/prisma-client/queries/transactions#scenario-reserving-a-seat-at-the-cinema). The [interactive sale](labs/cinema.html) and [lesson 7](lessons/07-last-seat.md) adapt the stale-read example. The lab adds a history of confirmations and models an atomic conditional claim for one sale without releases.
