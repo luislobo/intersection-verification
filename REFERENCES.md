@@ -24,3 +24,7 @@ The exercises, diagrams and controllers here are teaching models of simplified s
 Credit the author or project where the idea first appears. Link to the primary source here and say what the course borrowed or changed. For reused code or assets, retain the required copyright, license and attribution notices with the material.
 
 [Course home](README.md)
+
+## Implementation traces
+
+- Markus Kuppe, [BlockingQueue](https://github.com/lemmy/BlockingQueue), and the [TLA+ Wiki on trace validation](https://www.docs.tlapl.us/using:tlc:trace_validation). [Lesson 6](lessons/06-replay.md) adapts the idea of checking recorded observations against a specification to a small deterministic Python scenario with explicit environment events. It uses the existing capstone transitions.

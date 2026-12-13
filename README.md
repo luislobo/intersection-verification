@@ -39,6 +39,7 @@ each teaching technique and points to deeper material.
 The [service lab](lessons/05-service.md) follows the capstone. Run
 `python3 scripts/check.py --lesson 5` to compare a starvation loop
 with an execution that stops changing.
+[Trace validation](lessons/06-replay.md) uses `--lesson 6` to compare recorded Python events with the TLA+ model. Its evidence includes replayable `.tla` and `.cfg` files.
 
 The first two lessons include [Lean starters](exercises/). Try each one
 before opening its worked solution. The next labs add vehicle clearance
@@ -69,7 +70,7 @@ export TLA2TOOLS_JAR=/absolute/path/to/tla2tools.jar
 python3 scripts/check.py
 ```
 
-Use `--lesson 0` through `--lesson 5` to focus on one lesson. Add
+Use `--lesson 0` through `--lesson 6` to focus on one lesson. Add
 `--evidence /path/to/new-directory` to keep the logs and generated Lean files.
 
 ## What CI checks

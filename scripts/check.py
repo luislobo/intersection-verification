@@ -191,11 +191,45 @@ def check_service(tlc, lean, evidence):
     check_proof(lean, evidence, "Service", "| .south => .east", "| .south => .south", "south")
 
 
+def check_replay(tlc, evidence):
+    for name in ("StaleDeparture.tla", "Replay.tla", "Replay.cfg"):
+        shutil.copyfile(TLA / name, evidence / name)
+    for name, flags in (("Valid", []), ("Faulty", ["--movement-only"])):
+        status, rows = run([sys.executable, "-B", "-m", "examples.replay", *flags],
+                           evidence / f"{name}.tla")
+        require(status == 0, "Trace recording failed.", rows)
+        status, output = run(
+            tlc + ["-metadir", str(evidence / name), "-config", "Replay.cfg", f"{name}.tla"],
+            evidence / f"{name}.tlc.log", cwd=evidence,
+        )
+        if name == "Valid":
+            require(status == 0 and "11 distinct states found, 0 states left" in output,
+                    "TLC did not match every recorded observation.", output)
+        else:
+            require(status == 12 and "Invariant Matches is violated" in output
+                    and re.findall(r"^State (\d+):", output, re.M)[-1:] == ["7"]
+                    and '<<"Receive", 1, "AllRed", 0, 2>>' in rows,
+                    "Expected the first mismatch on the stale departure at row 7.", output)
+    print("Lesson 6. TLC matched 11 controller observations and rejected the faulty row 7.")
+
+
+def check_runtime(evidence, pattern):
+    status, output = run(
+        [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests", "-p", pattern, "-v"],
+        evidence / "runtime.log",
+    )
+    require(status == 0 and "Ran 0 tests" not in output, f"Regression failed for {pattern}.", output)
+
+
 def check_lesson(number, java, lean, jar, evidence):
     tlc = [java, "-Xmx512m", "-XX:+UseParallelGC", "-cp", str(jar), "tlc2.TLC", "-workers", "1"]
 
     if number == 5:
         return check_service(tlc, lean, evidence)
+
+    if number == 6:
+        check_runtime(evidence, "test_replay.py")
+        return check_replay(tlc, evidence)
 
     model, config, invariant, proof, old, new, broken_case = LESSONS[number]
     for broken in (False, True):
@@ -221,21 +255,16 @@ def check_lesson(number, java, lean, jar, evidence):
         check_grant_effect(lean, tlc, evidence)
 
     if number == 4:
-        status, output = run(
-            [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests",
-             "-p", "test_stale_departure.py", "-v"],
-            evidence / "runtime.log",
-        )
-        require(status == 0, "The capstone runtime regression failed.", output)
+        check_runtime(evidence, "test_stale_departure.py")
         print("  The runtime regression kept the conflicting green closed after a stale departure.")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lesson", type=int, choices=range(6))
+    parser.add_argument("--lesson", type=int, choices=range(7))
     parser.add_argument("--evidence", type=Path, help="store check output in a new directory")
     args = parser.parse_args()
-    numbers = [args.lesson] if args.lesson is not None else range(6)
+    numbers = [args.lesson] if args.lesson is not None else range(7)
     lean = shutil.which("lean")
     require(lean, "Put Lean 4 on PATH.")
     if args.lesson != 0:
