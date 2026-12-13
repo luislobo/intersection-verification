@@ -80,4 +80,4 @@ phase on row 6 of `Valid.tla` to `"EastGreen"`. Run
 `java -cp "$TLA2TOOLS_JAR" tlc2.TLC -config Replay.cfg Valid.tla`
 from that copy. Predict the first failed row before reading the output.
 
-[Service](05-service.md) · [References](../REFERENCES.md) · [Course](../README.md)
+[Service](05-service.md) · [References](../REFERENCES.md) · [Course](../README.md) · [Next — the last seat](07-last-seat.md)

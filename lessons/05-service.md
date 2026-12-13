@@ -81,4 +81,4 @@ deadline starts. Neither a turn count nor eventual service gives a
 wall-clock bound.
 
 Inspired by Hillel Wayne's [Temporal Properties](https://learntla.com/core/temporal-logic.html).
-[References](../REFERENCES.md) · [Course](../README.md)
+[References](../REFERENCES.md) · [Course](../README.md) · [Next — trace validation](06-replay.md)

@@ -26,4 +26,4 @@ Use the two-way intersection from lesson 3. Suppose the controller learns that a
 
 The same issue appears in systems that retry work or process callbacks. A stale completion can clear work owned by a newer attempt. Identify what plays the roles of occupant, slot, and stale message in one system you maintain. [The Agentic Engineering retry example](https://github.com/luislobo/agentic-engineering/pull/4)
 
-[Lesson 3](03-two-way.md) · [Facilitator notes](../FACILITATOR.md)
+[Lesson 3](03-two-way.md) · [Facilitator notes](../FACILITATOR.md) · [Next — service](05-service.md)

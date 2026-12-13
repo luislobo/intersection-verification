@@ -128,4 +128,4 @@ crash-recovery guarantee.
 
 </details>
 
-[Last seat](07-last-seat.md) · [References](../REFERENCES.md) · [Course](../README.md)
+[Last seat](07-last-seat.md) · [References](../REFERENCES.md) · [Course](../README.md) · [Next — independent project](09-graduation.md)

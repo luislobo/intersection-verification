@@ -83,3 +83,34 @@ Use the [worked capstone](solutions/04-stale-departure.md) after participants su
 ## Close the discussion
 
 Give each participant a retry, cancellation, ownership handoff, or other concurrent workflow from their own work. Ask them to name one invariant and one failure sequence. They should be able to name what a small model can explore, what a checked proof would establish, and what still requires a real system test.
+
+## Applied sessions
+
+- **Lessons 5 and 6.** Let one person choose the next green while
+  another watches for a conflict. Ask the waiting driver what the
+  observer missed. Next, ask each pair to identify the first mismatched
+  trace row before revealing the last signal change.
+- **Lessons 7 and 8.** Split a pair into two buyers. Ask a third person
+  to keep a ledger of promises. Repeat with the last reply hidden.
+  The ledger should distinguish two winners from two tickets for the
+  same winner. Ask what a late cancellation should do.
+- **Independent project.** Give learners the [printer brief](lessons/09-graduation.md)
+  without the earlier answer sheets. Ask a peer to rerun the submission.
+
+## Graduation review
+
+| Ask the learner to show | Evidence that answers the question |
+| --- | --- |
+| Can a passing check miss the reported failure? | A concrete execution and a missing positive requirement |
+| What changed first? | An annotated TLC counterexample with the triggering event |
+| Why does the repaired step work? | A checked Lean theorem, its hypotheses and a meaningful rejected variant |
+| Who might wait forever? | A possible infinite schedule or a progress check with justified assumptions |
+| Does the code follow the design here? | A reproducible runtime failure and comparison with the model after repair |
+| Can someone else repeat this investigation? | Commands, recorded results, limitations and attributed sources |
+
+If a student can only report a green check, ask them to remove a guard
+and predict which check will change. Have them restore the guard and
+run it again. Keep a note of the first instruction or symbol that
+requires help during a beginner pilot.
+
+[References and further resources](REFERENCES.md)

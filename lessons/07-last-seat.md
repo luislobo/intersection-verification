@@ -96,4 +96,4 @@ These counts describe six test orders, not real-world probabilities.
 The set of confirmed names loses information about duplicate tickets
 issued to the same person. Which new fact should we remember?
 
-[References](../REFERENCES.md) · [Course](../README.md)
+[References](../REFERENCES.md) · [Course](../README.md) · [Next — retries](08-retries.md)

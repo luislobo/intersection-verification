@@ -36,6 +36,13 @@ each teaching technique and points to deeper material.
 | [3. Two-way × two-way](lessons/03-two-way.md) | Four straight movements and one left turn | Group compatible movements and isolate the protected turn |
 | [4. Capstone](lessons/04-capstone.md) | Two-way intersection with delayed departure messages | Extend a model, reproduce a new fault, and map it to a regression test |
 
+The first two lessons include [Lean starters](exercises/). Try each one
+before opening its worked solution. The next labs add vehicle clearance
+and a protected turn. Each uses a street map, a state diagram and a UML
+sequence to connect the traffic problem to the model and proof.
+
+Open the three-page [editable draw.io atlas](diagrams/intersections.drawio) for the street layouts and the controller cycles. The lessons include Mermaid diagrams that GitHub renders inline. Use the [facilitator notes](FACILITATOR.md) for a team session.
+
 ## Applied labs
 
 Continue with the same crossing, then use the method in a cinema.
@@ -47,12 +54,10 @@ Continue with the same crossing, then use the method in a cinema.
 | [7. One seat, two confirmations](lessons/07-last-seat.md) | A single database owner can hide two promises. [Try the cinema](labs/cinema.html). | `--lesson 7` |
 | [8. Lost responses and retries](lessons/08-retries.md) | A request identity lets a service distinguish a retry from a new sale. | `--lesson 8` |
 
-The first two lessons include [Lean starters](exercises/). Try each one
-before opening its worked solution. The next labs add vehicle clearance
-and a protected turn. Each uses a street map, a state diagram and a UML
-sequence to connect the traffic problem to the model and proof.
-
-Open the three-page [editable draw.io atlas](diagrams/intersections.drawio) for the street layouts and the controller cycles. The lessons include Mermaid diagrams that GitHub renders inline. Use the [facilitator notes](FACILITATOR.md) for a team session.
+**[9. Graduation project](lessons/09-graduation.md)** — Investigate
+a shared printer that loses accepted work. Submit a model, proof,
+counterexample and executable regression for [peer assessment](FACILITATOR.md#graduation-review).
+This independent assignment has no `--lesson 9` command.
 
 ## Run the exercises
 
@@ -118,7 +123,7 @@ After attempting the capstone, compare your result with the [worked stale depart
 
 ## What the models cover
 
-This is a formal-methods tutorial for a simulated intersection. The models assume ideal signals, compliant vehicles, and reliable knowledge of when modeled movements clear. They omit yellow timing, road geometry calculations, pedestrians, sensor faults, emergency operation, and deployment. A movement represents one tracked vehicle slot. The lessons establish modeled safety. Eventual service and maximum wait require separate scheduling assumptions and properties.
+This course uses a simulated intersection and a cinema booking desk. The intersection models assume ideal signals, compliant vehicles, and reliable knowledge of when modeled movements clear. They omit yellow timing, road geometry calculations, pedestrians, sensor faults, emergency operation, and deployment. A movement represents one tracked vehicle slot. Lesson 5 checks recurring service under constant demand, alternation and progress. No model establishes a wall-clock bound. The booking labs assume atomic operations and a small fixed set of buyers or keys. They do not claim to verify a production database or printer.
 
 The TLA+ specs and Lean proofs describe the same rules using different representations. TLC enumerates reachable states of the configured finite model. The Lean proofs in lessons 1–3 cover reachable states. The capstone proves two facts about how one departure changes an occupant record. Read the transition mapping in each lesson to compare the two.
 
