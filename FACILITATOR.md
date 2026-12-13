@@ -88,7 +88,11 @@ Give each participant a retry, cancellation, ownership handoff, or other concurr
 
 - **Lessons 5 and 6.** Let one person choose the next green while
   another watches for a conflict. Ask the waiting driver what the
-  observer missed. Next, ask each pair to identify the first mismatched
+  observer missed. In [lesson 5](lessons/05-service.md#can-a-broken-controller-pass),
+  give one partner `StarveSouth.tlc.log` and the other `OmitSouth.tlc.log`.
+  Both found four states. Ask them to reconcile the verdicts using the
+  two configuration files. When did South last get a turn?
+  In lesson 6, ask each pair to identify the first mismatched
   trace row before revealing the last signal change.
 - **Lessons 7 and 8.** Split a pair into two buyers. Ask a third person
   to keep a ledger of promises. Repeat with the last reply hidden.

@@ -175,23 +175,63 @@ def check_broken_proof(lean, evidence, proof, old, new, broken_case, name="Broke
     print(f"  Lean rejected the broken {broken_case} rule.")
 
 
-def check_config(tlc, evidence, model, config, expected, *markers):
+def check_config(tlc, evidence, model, config, expected, *markers, directory=None, name=None):
+    name = name or config
     status, output = run(
-        tlc + ["-metadir", str(evidence / config), "-config", f"{config}.cfg", f"{model}.tla"],
-        evidence / f"{config}.tlc.log", cwd=TLA,
+        tlc + ["-metadir", str(evidence / name), "-config", f"{config}.cfg", f"{model}.tla"],
+        evidence / f"{name}.tlc.log", cwd=directory or TLA,
     )
     require(status == expected and all(marker in output for marker in markers),
-            f"Unexpected result for {config}.", output)
+            f"Unexpected result for {name} using {config}.cfg.", output)
+
+
+def rotation_lines():
+    """Keep the lesson's one-directive-per-line configuration explicit."""
+    required = {"SPECIFICATION Running", "CONSTANT Alternate = TRUE", "INVARIANT Safe",
+                "PROPERTY ServeEast", "PROPERTY ServeSouth"}
+    lines = []
+    for line in (TLA / "Rotate.cfg").read_text(encoding="utf-8").splitlines():
+        directive = " ".join(line.partition(r"\*")[0].replace("=", " = ").split())
+        if directive:
+            lines.append(directive)
+    missing = required.difference(lines)
+    require(not missing, "Rotate.cfg is missing " + ", ".join(sorted(missing)))
+    require(len(lines) == len(required), "Rotate.cfg has extra or repeated directives.")
+    return lines
+
+
+def check_starvation(tlc, evidence, lines):
+    """Hold the broken controller fixed and change only the question we ask TLC."""
+    source = (TLA / "Service.tla").read_text(encoding="utf-8")
+    update = 'IF d = "South" THEN "East" ELSE "South"'
+    require(source.count(update) == 1, "Expected one turn update in Service.tla.")
+    shutil.copyfile(TLA / "Rotate.cfg", evidence / "Rotate.cfg")
+    for waiting, winner in (("East", "South"), ("South", "East")):
+        name = f"Starve{waiting}"
+        broken = source.replace("MODULE Service", f"MODULE {name}").replace(update, f'"{winner}"')
+        (evidence / f"{name}.tla").write_text(broken, encoding="utf-8")
+        check_config(tlc, evidence, name, "Rotate", 13, "Temporal properties were violated",
+                     "Back to state", directory=evidence, name=name)
+
+        omit = f"Omit{waiting}"
+        remaining = [line for line in lines if line != f"PROPERTY Serve{waiting}"]
+        (evidence / f"{omit}.cfg").write_text("\n".join(remaining) + "\n", encoding="utf-8")
+        check_config(tlc, evidence, name, omit, 0, "No error has been found",
+                     "Finished checking temporal properties", directory=evidence)
 
 
 def check_service(tlc, lean, evidence):
-    for config in ("Safety", "Rotate"):
-        check_config(tlc, evidence, "Service", config, 0, "No error has been found",
-                     "4 distinct states found, 0 states left on queue")
+    lines = rotation_lines()
+    four_states = "4 distinct states found, 0 states left on queue"
+    check_config(tlc, evidence, "Service", "Safety", 0, "No error has been found", four_states)
+    check_config(tlc, evidence, "Service", "Rotate", 0, "No error has been found",
+                 four_states, "Finished checking temporal properties")
     for config, witness in (("PickAny", "Back to state"), ("Stopped", "Stuttering")):
         check_config(tlc, evidence, "Service", config, 13,
                      "Temporal properties were violated", witness)
-    print("Lesson 5. TLC found starvation and stuttering. Rotation with progress passed.")
+    check_starvation(tlc, evidence, lines)
+    print("Lesson 5. Removing each road's service check hid its starvation loop.")
+    print("  TLC found starvation and stuttering. Rotation with progress passed.")
     check_proof(lean, evidence, "Service", "| .south => .east", "| .south => .south", "south")
 
 
@@ -255,7 +295,8 @@ def check_lesson(number, java, lean, jar, evidence):
     tlc = [java, "-Xmx512m", "-XX:+UseParallelGC", "-cp", str(jar), "tlc2.TLC", "-workers", "1"]
 
     if number == 5:
-        return check_service(tlc, lean, evidence)
+        check_service(tlc, lean, evidence)
+        return check_runtime(evidence, "test_service.py")
 
     if number == 6:
         check_runtime(evidence, "test_replay.py")

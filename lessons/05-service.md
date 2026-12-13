@@ -31,7 +31,7 @@ The diagram overlays the bad choice on the alternating cycle. Free
 choice can also start with east. The full model keeps a turn even
 when the controller ignores it.
 
-## Run four checks
+## Compare four configurations
 
 From the root after [setup](../README.md#run-the-exercises), run
 
@@ -66,6 +66,65 @@ make a stopped controller run. A finite browser history illustrates
 a possible loop. TLC checks the infinite behavior.
 
 </details>
+
+## Can a broken controller pass?
+
+South gets the first green. A bug then sets every next turn to East.
+Draw the next four changes. Does South get another green? Would a
+check that both roads get green *at least once* catch the bug?
+
+The lesson runner generated this broken controller as `StarveSouth.tla`.
+Use the same shell as before. Read the first trace and circle the states
+that repeat. Then compare the two configurations and predict the second
+result before opening it.
+
+```sh
+run="$lab/run/lesson-5"
+cat "$run/StarveSouth.tlc.log"
+cat "$run/Rotate.cfg" "$run/OmitSouth.cfg"
+cat "$run/OmitSouth.tlc.log"
+```
+
+<details>
+<summary>Why did the same controller get two verdicts?</summary>
+
+| State | Green | Next turn |
+| --- | --- | --- |
+| 1 | Neither | South |
+| 2 | South | East |
+| 3 | Neither | East |
+| 4 | East | East |
+| Back to 3 | Neither | East |
+
+With both promises in `Rotate.cfg`, TLC finds the loop from 3 to 4
+and back. South gets green once, before the loop. A passenger arriving
+at state 3 could wait forever.
+
+`OmitSouth.cfg` drops just `PROPERTY ServeSouth`. The lamps never
+conflict and East keeps getting green. TLC reports `No error has been
+found`. Both runs visit four states. Even a message saying TLC finished
+checking temporal properties only tells you it checked the promises
+it was given.
+
+</details>
+
+**Try the other road.** Run the same experiment with East waiting.
+Predict whether South's first green will be part of the loop this time.
+
+```sh
+cat "$run/StarveEast.tlc.log"
+cat "$run/OmitEast.cfg" "$run/OmitEast.tlc.log"
+```
+
+`StarveEast` keeps handing the turn to South, so the loop returns to
+state 1. The course checker requires both promises in the real
+[Rotate.cfg](../models/tla/Rotate.cfg). It also runs both broken
+controllers and checks that removing the matching promise hides each
+failure. Only the generated copies omit a promise.
+
+**In your own project**, pick a requirement. What small change would
+break just that requirement? Run the check against that change. If
+it still passes, inspect which promises the checker actually loaded.
 
 ## What Lean can establish here
 

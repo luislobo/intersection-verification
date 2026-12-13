@@ -107,7 +107,11 @@ runs the same checker on pull requests and pushes to `main`. Download
   The capstone adds `runtime.log` for the Python regressions.
 
 - **Lessons 5–8** check progress assumptions, trace agreement, seat
-  claims and retries. The `lesson-6` folder includes two recorded traces,
+  claims and retries. In [lesson 5](lessons/05-service.md#can-a-broken-controller-pass),
+  compare `StarveSouth.tlc.log` with `OmitSouth.tlc.log` to see how a
+  missing promise hides a bug. CI repeats the experiment for East and
+  rejects missing checks in `Rotate.cfg`.
+  The `lesson-6` folder includes two recorded traces,
   the TLA+ modules and configuration for replay. Lesson 8 includes the
   Python transaction tests. The [optional browser checks](labs/README.md)
   run separately from CI.
