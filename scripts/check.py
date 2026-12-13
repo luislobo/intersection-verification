@@ -270,7 +270,7 @@ def check_seat(tlc, lean, evidence):
                  "12 distinct states found, 0 states left on queue")
     check_config(tlc, evidence, "LastSeat", "SeatBlind", 12,
                  "Invariant OneConfirmation is violated.", "State 5: <Claim",
-                 'confirmed = {"Ana", "Ben"}')
+                 'confirmed = {"A", "B"}')
     check_config(tlc, evidence, "LastSeat", "SeatAtomic", 0,
                  "10 distinct states found, 0 states left on queue")
     print("Lesson 7. The seat field hid two confirmations. The atomic claim passed.")

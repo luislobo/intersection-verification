@@ -2,7 +2,7 @@
 \* Scenario adapted from Prisma cinema reservations. See REFERENCES.md.
 EXTENDS FiniteSets, Naturals
 CONSTANT Recheck
-Buyers == {"Ana", "Ben"}
+Buyers == {"A", "B"}
 VARIABLES owner, readFree, done, confirmed
 vars == <<owner, readFree, done, confirmed>>
 Init == /\ owner = "-"

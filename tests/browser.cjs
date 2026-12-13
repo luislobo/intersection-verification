@@ -45,8 +45,8 @@ const assert = require('node:assert/strict')
       for (const rule of ['blind', 'atomic']) {
         await p.selectOption('#mode', rule)
         await p.click('#demo')
-        assert.equal(await p.textContent('#receipts'), rule === 'atomic' ? 'Ana' : 'Ana + Ben')
-        assert.equal(await p.textContent('#owner'), rule === 'atomic' ? 'Owner · Ana' : 'Owner · Ben')
+        assert.equal(await p.textContent('#receipts'), rule === 'atomic' ? 'A' : 'A + B')
+        assert.equal(await p.textContent('#owner'), rule === 'atomic' ? 'Owner · A' : 'Owner · B')
         assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
         let races = 0
         for (const seq of ['aabb', 'abab', 'abba', 'baab', 'baba', 'bbaa']) {

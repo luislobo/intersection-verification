@@ -13,7 +13,7 @@ illustrations and [renderer](../workshops/scenes.js) from it.
 | --- | --- | --- |
 | [Crossing](index.html) | Grant south and clear twice. Repeat with alternating turns. | [Service](../lessons/05-service.md) |
 | [Lean walkthrough](index.html#proof) | Split the goal into cases. Break the south grant. | [Write your proof](../lessons/01-one-way.md) |
-| [Cinema](cinema.html) | Let both buyers read before either claims. | [The last seat](../lessons/07-last-seat.md) |
+| [Cinema](cinema.html) | Run both reads before either claim. | [The last seat](../lessons/07-last-seat.md) |
 
 ## Optional browser regression
 
