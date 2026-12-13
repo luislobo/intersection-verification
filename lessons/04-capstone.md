@@ -1,10 +1,10 @@
 # 4. Capstone. Prove a change and explain the evidence
 
-Mara hands you two coins and a scrap of paper. On the paper she’s
-written “Car 1 left.” You move car 1 off the board, put car 2 in the
-same lane and turn the lights red.
+Label two coins 1 and 2. Put car 1 inside the crossing. Deliver a
+departure message for car 1, slide it off the board, then put car 2
+in the same lane. Turn the lights red.
 
-She hands you a photocopy of the same message.
+Deliver the exact same departure message for car 1 again.
 
 **What just left the intersection?** If you reached for the second
 coin, you’ve reproduced the bug. The sensor can send a message twice,
@@ -36,10 +36,9 @@ Only the two movements relevant to the delayed message are shown. What should ch
 | Lean theorem | The assumptions can hold for different old and current IDs. The negative control reaches the case the theorem describes |
 | Runtime test plan | The assertions refer to observable signal and occupancy behavior after the stale event |
 
-**Hand the two coins to a teammate.** Ask them to replay the order TLC
-found. When they reach for car 2, point to the line of your Lean theorem
-that says why the record should survive. Where would your implementation
-test catch a mistaken removal?
+**Replay the order TLC found.** Pause at the duplicate message.
+Which line of your Lean theorem explains why the record for car 2
+should survive? Where would your test catch a mistaken removal?
 
 The same issue appears in systems that retry work or process callbacks. A stale completion can clear work owned by a newer attempt. Identify what plays the roles of occupant, slot, and stale message in one system you maintain. [The Agentic Engineering retry example](https://github.com/luislobo/agentic-engineering/pull/4)
 

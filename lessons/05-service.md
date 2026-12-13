@@ -1,14 +1,10 @@
 # 5. A green light that never comes
 
-The first bus goes by. The lights clear. A second bus goes by. From
-the yellow car you can see the driver of the third bus waving you
-through, but your light is still red.
+Six signal changes. Three southbound buses through the crossing.
+The yellow car hasn’t moved.
 
-Mara checks the dashboard. “The controller’s busy. It’s changed the
-lights six times.”
-
-How many more changes would convince you that you’ll get a turn?
-Could you keep that dashboard happy all day while the yellow car waits?
+What would it take to keep both counts climbing while East stays
+red forever? Would a single conflict ever show up?
 
 Assume both roads always have demand. Ignore timers and individual
 vehicles. The promise for this lesson is **each road gets green again
@@ -43,8 +39,8 @@ when the controller ignores it.
 
 ## Two fixes that sound convincing
 
-“Make it keep moving,” you suggest. Mara sends another bus through.
-“Fine. Make the roads take turns.” She stops pressing buttons.
+Require constant activity. South can still get every green.
+Require alternating grants. The controller can simply stop.
 
 Write a rule for each of those tricks. Then see which combination
 survives both. You’ll find the results under four different names.
@@ -150,7 +146,7 @@ The failing branch asks you to show that south differs from itself.
 The proof establishes the turn update. TLC checks the scheduling
 claim under the stated progress assumption.
 
-**Transfer.** A team promises a green within 30 seconds. What information
+**Transfer.** The requirement now promises a green within 30 seconds. What information
 is missing? Sketch a clock and a pending request. Decide when the
 deadline starts. Neither a turn count nor eventual service gives a
 wall-clock bound.

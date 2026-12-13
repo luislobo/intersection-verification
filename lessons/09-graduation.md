@@ -1,30 +1,25 @@
 # 9. Graduation project · A shared printer
 
-“Can I borrow you for five minutes?”
+The queue says **Accepted**. The output tray is empty.
+A completion notice for an older job just arrived for the second
+time. The new job has vanished. Yet the printer never ran two jobs
+at once. How can a job vanish without breaking the one-job rule?
 
-This time you’re the one asking. You’ve drawn a box on a whiteboard
-at the library and written **Accepted** inside it. The librarian
-points at the box. “Does that mean I can go pick up my pages?”
-
-The library has one printer, two patrons and a small print server.
-Patrons can submit, cancel or retry a job. A worker accepts one job
-at a time. Completion notices can arrive late or twice. Your team
-must replace the worker without losing track of accepted jobs.
-
-The librarian reports, “My job disappeared when the previous job finished
-a second time.” A developer responds, “The printer was never running
-two jobs at once.” Can both be right?
+Model one library printer, two clients and a print server. Each client
+can submit, cancel or retry a job. A worker process accepts one job
+at a time. Completion notices can arrive late or twice. Replace the
+worker without losing track of accepted jobs.
 
 This is an independent assignment. Choose your own representation
 and defend it. The earlier labs supply techniques. There is no reference
 implementation to copy and no automatic pass from running the course suite.
 
-## Interview the librarian
+## Define what Accepted promises
 
 Write down what the system promises before drawing a diagram.
 
 - What makes two submissions the same job? What if the pages change?
-- What can a patron observe after acceptance, cancellation and completion?
+- What can a client observe after acceptance, cancellation and completion?
 - When can a worker be replaced? Can a completion belong to its predecessor?
 - Can a job wait forever? Which assumption would rule out that schedule?
 - What can the server know about paper that has already left the printer?
@@ -37,7 +32,7 @@ Explain why the chosen boundary matters.
 
 1. **State machine.** Draw the normal path and a second path with a late
    notice. Label states, event identities, guards and updates. Show how
-   the two patrons see the result.
+   both clients observe the result.
 2. **A counterexample.** Model two job IDs, two worker attempts and at
    most one retained old completion. Give TLC a faulty and a corrected
    configuration. Include a negative safety rule, a positive effect
@@ -56,13 +51,12 @@ Explain why the chosen boundary matters.
 
 ## Swap projects
 
-Give a peer only your setup instructions and the incident report.
-Ask them to reproduce the failure and explain the fix. Then have
-them delay a different event. Record what changed in your understanding.
+Reproduce the failure using only the setup instructions and the
+incident report. Delay a different event. Record what changed.
 
-Go back to the librarian. Explain in two sentences what **Accepted**
-means and what she should do if the pages never come out. Leave out
-the tool names. If you can’t answer yet, which promise is missing?
+Explain in two sentences what **Accepted** means and what to do if
+the pages never come out. Leave out the tool names. Which promise
+makes that answer possible?
 
 **Exit question.** If you prevent every job from starting, which
 of your checks still pass? Which check forces the missing behavior

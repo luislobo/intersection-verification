@@ -1,7 +1,7 @@
 # F4 · Follow TLC through the intersection
 
-You’re halfway through drawing A → B → A → B when Mara asks how
-much paper you brought.
+Draw A → B → A → B. The page will fill up long before the
+controller runs out of moves. When is it safe to put down the pen?
 
 Try two piles instead. Label them **to do** and **done**. Put A in
 the first pile. Pick it up, check the rule, and try every move the
@@ -56,11 +56,10 @@ same guard. Reversing the order would otherwise reproduce the problem.
 
 </details>
 
-## A search can finish while a driver waits
+## The search finishes. East still waits.
 
-Now sit in the yellow car. Watch the blue car go. Then another.
-Then a third. If you could call the person who wrote the controller,
-what would you tell them about their three perfectly safe cards?
+Watch South turn green. Then again. Then a third time.
+Can all three reachable cards be safe while East waits forever?
 
 ```mermaid
 flowchart LR

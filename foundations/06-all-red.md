@@ -1,13 +1,10 @@
 # F6 · The grant that did nothing
 
-Mara sends you two screenshots of the simulator. You reply, “You sent
-the same one twice.”
+The simulator saved two screenshots. They look like duplicates.
+Check the timestamps. One came before an east grant and the other
+came after it. Both lamps are red in both pictures.
 
-“Look at the timestamps.”
-
-In the first picture the yellow car is waiting. In the second it’s
-still waiting. Between the two, the controller logged an east grant.
-Every check for conflicting greens passed.
+The log records a successful grant. Every conflict check passed.
 
 ![One-way crossing. The yellow car faces east, the blue car faces south and both signals say STOP.](../diagrams/scenes/start.jpg)
 
@@ -132,12 +129,12 @@ and the repaired version passes. See the generated files beside the logs.
 ## What remains open?
 
 Both rules are **safety properties**. A single bad observation can refute
-either one. Neither promises that a waiting driver eventually gets a
+either one. Neither promises that a pending request eventually gets a
 grant. A controller that never issues a grant could satisfy both.
 Eventual service is a **liveness** question. To study it we would need
 to model requests, scheduling and when the controller must act.
 
-**Try it.** A tester requests east and immediately reads two red lamps.
+**Try it.** Request east. Both lamps are still red immediately afterward.
 Is that enough to report this bug? Design a test that distinguishes the
 fault from a request still waiting its turn.
 

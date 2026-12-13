@@ -1,10 +1,9 @@
 # F1 · Draw the controller before writing it
 
-Mara reaches for a marker. “I’ll fix South so it checks East too.”
+Try a one-line fix. Make South check East, too. Then press the buttons
+in the opposite order. Is there still a way to reach two greens?
 
-Before she does, try the two buttons in the opposite order. There’s a
-reason to fix both. Let’s draw it somewhere we can’t accidentally
-reset it.
+Draw the moves somewhere Reset can’t erase them.
 
 Give yourself four cards. On each, draw east on the left and south on
 the right. A card is a **state**, a snapshot of everything this little
@@ -27,7 +26,7 @@ Start at A. This time we will give the handlers a shared rule.
 
 A **transition** connects a before card to an after card. A **guard**
 answers “may this happen now?” An **update** tells you which card to
-pick next. A driver can request south while east is green. The grant
+pick next. A south request can arrive while east is green. The grant
 itself is disabled. Our model does not yet record pending requests.
 
 Slide D under a mug. Start at A and draw every allowed arrow. Repeat
@@ -56,8 +55,8 @@ controller can also stay where it is.
 
 ## How long do we have to keep playing?
 
-“Ten moves?” you ask. Mara shakes her head. “You could do ten million
-and I’d still want to know what happens on the next one.”
+Try ten moves. Then imagine ten million. What would guarantee
+the next move can’t break the rule?
 
 A **trace** is one walk through the graph. The walk A → B → A → C
 contains four observations but only three distinct states. You can

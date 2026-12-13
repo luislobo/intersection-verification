@@ -1,8 +1,7 @@
 # 1. One-way street × one-way street
 
-A new reviewer comments on Mara’s simulator. “The two clicks must
-have landed at the same time.” If that’s true, slowing the demo down
-should help.
+Does the bug depend on two clicks arriving at the same time?
+A long pause between clicks will settle that question.
 
 Try the experiment. In [the crossing](../labs/index.html), choose
 **Independent lamps**. Click **Grant east**. Take your hands off the
@@ -141,10 +140,10 @@ Run `lean practice/Grants.lean` again. Match `case grantSouth` and
 lamps**, and TLC showed how to reach it. Restore the original constructor
 and rerun Lean. [Compare your proof with the worked solution](../solutions/01-grants.md).
 
-## Mara sends a log with ten thousand entries
+## Ten thousand moves later
 
-She asks whether you need to check every entry to explain why the
-last picture is safe. What if she sends you an empty log instead?
+How much of a log with ten thousand entries do you need to read to
+explain why the last picture is safe? What if the log is empty?
 
 The controller starts at all red. Every later reachable state has a last
 step. You just proved that every allowed step ends in a safe state, so
@@ -161,7 +160,7 @@ The models differ slightly. Lean permits `clear` at all red, which leaves
 the lamps unchanged. TLA+ allows an unchanged state through `[Next]_green`.
 The Lean fault isolates the east-then-south case. The broken TLA+ model allows
 both orders, and TLC can stop at the first violation. Neither model
-promises how long anyone waits.
+promises a bound on waiting time.
 
 The same command also runs [the all-red experiment](../foundations/06-all-red.md).
 It shows why a proof of `Safe t` alone could miss a grant that leaves

@@ -1,7 +1,7 @@
 # F3 · Read a TLA+ specification
 
-Mara draws an arrow from B (east only) to D (both green).
-“Old version or new version?” she asks.
+Draw an arrow from B (east only) to D (both green).
+Which version of the rules lets that happen?
 
 Keep B in your left hand and D in your right. When the symbols start
 looking like punctuation soup, come back to those hands. The entire
@@ -90,12 +90,12 @@ NoConflictingGreen == ~({"East", "South"} \subseteq green)
 fails. The configuration tells TLC to check this rule as an invariant.
 
 **Check yourself.** If you delete `GrantSouth` from `Next`, could the
-no-conflict check still pass? Which driver would notice?
+no-conflict check still pass? Which road loses its turn?
 
 <details>
 <summary>See what the invariant leaves out</summary>
 
-Yes. From A there is no longer a path to C. A southbound driver loses
+Yes. From A there is no longer a path to C. South loses
 service even though the conflict check still passes.
 
 </details>

@@ -1,21 +1,19 @@
 # Intersection verification
 
-“Can I borrow you for five minutes?” Mara wants a second pair of eyes
-on her traffic simulator. She clicks **East**. Green. She resets the
-simulator and clicks **South**. Green again. Both tests pass.
+Grant East. Reset. Grant South. Both tests pass.
 
-**Who presses Reset out on the street?**
+Now repeat the same two grants **without Reset**.
+What color are the lights?
 
 ![One-way crossing. The yellow car faces east, the blue car faces south and both signals say STOP.](diagrams/scenes/start.jpg)
 
 ## Foundations
 
-[Take the review](foundations/00-why.md). You’ll need a pen and four
+[Try the experiment](foundations/00-why.md). You’ll need a pen and four
 scraps of paper. If you’d like to try the buttons first, open
 [the crossing](labs/index.html) locally. Choose **Independent lamps**.
 Grant east, then south. Leave **Clear** alone.
 
-Mara and the review are fictional. The failures are ones you can reproduce.
 In [seven short chapters](foundations/README.md), you’ll draw the bug, ask
 a model checker to find it and learn to read a proof. Along the way,
 you’ll meet [a bug our own safety proof missed](foundations/06-all-red.md).
@@ -31,7 +29,7 @@ the experiments and explains how to reproduce the results.
 2. [TLA+ and TLC](papers/02-tla-and-tlc.html) — Trace the conflicting greens, repair the grant and discover how one road can still wait forever.
 3. [Lean 4](papers/03-lean-4.html) — Prove the repaired rules safe, break one branch and see why an all-red controller can still pass the proof.
 
-Try the [practice sheet](papers/practice.html) with a partner. Predict the
+Try the [practice sheet](papers/practice.html). Predict the
 results of four faulty changes, then compare your answers with the logs.
 
 ## Teach a 30-minute workshop

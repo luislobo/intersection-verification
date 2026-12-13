@@ -1,11 +1,10 @@
 # 3. Two-way street × two-way street
 
-You’ve taught the controller to wait until the crossing is empty.
-Mara takes every car off the board. “Great. Can I break it without
-putting a single one back?”
+The controller waits until the crossing is empty. Leave every car
+off the board. Can the lights still show a conflict?
 
-Both streets now carry traffic in both directions. A driver approaching
-from the west wants to turn left and head north. Trace that curve
+Both streets now carry traffic in both directions. A car approaching
+from the west turns left and heads north. Trace that curve
 with one finger. With the other, drive straight from east to west.
 Where do your fingers meet?
 
@@ -65,7 +64,7 @@ sequenceDiagram
 
 ## Find the bad group
 
-Predict which invariant can fail even if nobody enters the crossing. Circle the first phase whose list of allowed movements makes the failure possible.
+Predict which invariant can fail even if no car enters the crossing. Circle the first phase whose list of allowed movements makes the failure possible.
 
 <details>
 <summary>Open the empty-crossing trace</summary>

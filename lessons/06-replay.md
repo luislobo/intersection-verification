@@ -1,15 +1,9 @@
 # 6. Which observation first disagrees with the model?
 
-The incident report is three lines long.
+Car 2 is still in the crossing. South turns green. The last action
+in the trace is `Advance`. Is that where the bug is?
 
-> Car 2 was still in the intersection.
-> South got a green light.
-> Please fix `Advance`.
-
-Mara opens the controller log. “If I patch the last line, will car 2
-come back?”
-
-You have the test driver’s view of the road, the controller’s record
+Compare the test harness’s view of the road, the controller’s record
 and a model of what the controller should do with each message.
 Try two investigations. When does the record first lag behind the
 road? When does the controller first break a rule? Put a pencil mark
@@ -22,7 +16,7 @@ We record a single deterministic scenario and replay it against
 
 ```mermaid
 sequenceDiagram
-    participant D as Driver of the test
+    participant D as Test harness
     participant C as Python controller
     participant R as Trace recorder
     participant T as TLC
@@ -57,7 +51,7 @@ message has actually reached the controller.
 <details>
 <summary>Why TLC accepts the first disagreement</summary>
 
-At row 3, car 1 leaves. The test driver sees an empty lane. The
+At row 3, car 1 leaves. The test harness records an empty lane. The
 controller still records car 1 until its departure message arrives at
 row 4. Both versions behave this way. The model allows that delay.
 
@@ -110,9 +104,8 @@ short prefix cannot pass. This checks one execution and its deliberate
 fault. Other schedules, lost sensor events and logs from a deployed
 system remain outside the experiment.
 
-**Before closing the report**, rewrite its last line. Name the row, the
-message and the value that should have survived. Would another developer
-know how to reproduce it?
+**Write a one-line incident report.** Name the row, the
+message and the value that should have survived. Is that enough to reproduce it?
 
 **Try a second fault.** In a copy of the evidence, change only the
 phase on row 6 of `Valid.tla` to `"EastGreen"`. Run

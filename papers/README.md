@@ -1,25 +1,21 @@
 # One crossing, three white papers
 
-Mara wants five minutes of your time. Her traffic simulator passes both
-tests, and she’s ready for your review. Try the buttons in a different
-order before you approve. Keep the four cards you draw along the way.
-
-Mara and the review are fictional. The bugs, logs and proofs are
-reproducible. You can start with any paper or follow the story in order.
+Two signal tests pass. Remove a single reset and run the same commands.
+Follow the result from a drawing to a TLC trace to a Lean proof.
+Start with four cards and a pen. Every failure can be reproduced.
 
 | Paper | Question | What to bring to a review |
 | --- | --- | --- |
 | I · [State machines](01-state-machines.html) · 6 pages | Can two handlers pass their own tests and still give both roads green? | Four cards, the shortest failing sequence and a corrected transition table. |
-| II · [TLA+ and TLC](02-tla-and-tlc.html) · 8 pages | Can a permitted sequence reach the bad card? Can a driver wait forever? | A trace, a repair and the missing service promise that lets a faulty design pass. |
+| II · [TLA+ and TLC](02-tla-and-tlc.html) · 8 pages | Can a permitted sequence reach the bad card? Can one road wait forever? | A trace, a repair and the missing service promise that lets a faulty design pass. |
 | III · [Lean 4](03-lean-4.html) · 8 pages | Why does every repaired step leave at least one lamp red? | A checked proof by cases, a rejected branch and a regression test design for both request orders. |
 
 ## Try the four mistakes
 
 Use the [two-page practice sheet](practice.html) before reading the papers
-or at the end of a workshop. Give learners page 1 by itself. Have them
-predict which checks pass and which fail. Then use page 2 to compare
-their explanations with the evidence. Finish by asking which mistake
-could slip through a review on their own team.
+or at the end of a workshop. Start with page 1 alone. Predict which
+checks pass, then compare the results on page 2 with the evidence.
+Which mistake could slip through your next review?
 
 ## Follow one fault across the series
 
@@ -43,7 +39,7 @@ browser and use the links above the cover to switch papers. Keep
 For A4 PDFs, print at 100% with background graphics enabled and browser
 headers and footers disabled.
 
-- Paper I needs only four scraps of paper. Try [workshop 1](../workshops/index.html#1/1) with a partner.
+- Paper I needs only four scraps of paper. Try [workshop 1](../workshops/index.html#1/1).
 - Paper II starts with [OneWay.tla](../models/tla/OneWay.tla). The direct check needs Java and the TLA+ tools JAR. Compare [overlap enabled](../models/tla/OneWayBroken.cfg) with [overlap disabled](../models/tla/OneWay.cfg).
 - Paper III starts with Lean 4.19.0 and practice copies of [Snapshot.lean](../exercises/Snapshot.lean) and [Grants.lean](../exercises/Grants.lean). Check your work against the [worked solution](../solutions/01-grants.md) and [reachable-state proof](../models/lean/OneWay.lean).
 

@@ -1,14 +1,10 @@
 # 0. Can these two lights be green together?
 
-Mara pauses the traffic simulator and asks you to find a bug in a
-photograph. You reach for the event log. She closes it.
+Freeze the simulator. Hide the log. Can a single picture prove
+that the rule “at least one lamp is red” has been broken?
 
-“Just this one frame. Could you prove me wrong if I said at least
-one lamp was red?”
-
-Follow the yellow car to the right and the blue car down. Decide what
-would have to be in the picture. If you’d like to play through the
-[original code review](../foundations/00-why.md) first, bring two hands.
+Follow the yellow car to the right and the blue car down.
+For a warm-up, [try the two buttons](../foundations/00-why.md).
 
 ![One-way crossing. The yellow car faces east, the blue car faces south and both signals say STOP.](../diagrams/scenes/start.jpg)
 
@@ -83,7 +79,7 @@ That command checks the course files. Use `lean` to check your own copy.
 
 ## From one photograph to a whole run
 
-Mara opens the log again. “Okay. Which button got us here?”
+Now open the log. Which button produced this picture?
 Your proof never mentioned a button. **Can the controller ever get there?** A rule that
 holds initially and in every state the controller can reach is an
 *invariant*. In [stage 1](01-one-way.md) you will check the events that
@@ -96,7 +92,7 @@ then describe a test for a real implementation.
 | Evidence | Question to ask |
 | --- | --- |
 | State diagram | What can the controller remember, and which event changes it? |
-| Sequence diagram | Who acts, and in which order? |
+| Sequence diagram | Which events occur, and in what order? |
 | TLA+ and TLC | Which reachable sequence breaks this rule within this model? |
 | Lean 4 | Which assumptions and cases justify the claim? |
 | Runtime regression test | Can the selected failure occur at the implementation boundary? |

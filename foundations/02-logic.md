@@ -1,16 +1,16 @@
 # F2 · The math behind four cards
 
-“East,” you say. Mara writes `{"East"}`. You write `⟨true, false⟩`.
-You’ve both described the same picture. Then she turns the paper
-upside down and asks, “Does the order matter?”
+Here are two ways to record east green and south red. One uses
+`{"East"}`. The other uses `⟨true, false⟩`. Can swapping the entries
+change which road gets green?
 
 Try swapping the names in `{"East", "South"}`. The same two roads
 still have green. That’s a **set**. Order and duplicates don’t matter.
 Now swap the two answers in `⟨true, false⟩`. You just gave the other
-driver permission. A pair has an order. We always put east first.
+road permission. A pair has an order. We always put east first.
 
 You’ll meet the set in TLA+ and the pair in Lean. Keep this table as
-a translation guide. Empty braces mean nobody has green.
+a translation guide. Empty braces mean both lights are red.
 
 | Card | Set of green directions | Pair `⟨east, south⟩` | At least one red? |
 | --- | --- | --- | --- |
@@ -26,9 +26,8 @@ card is red.” Substitute D to get a false statement.
 
 ## How many ways can we say the same thing?
 
-You wrote “never both green.” Mara wrote “at least one red.”
-Before arguing about wording, use the four cards to look for a
-picture where one of you would say yes and the other would say no.
+Compare “never both green” with “at least one red.” Try to find
+a card where the two rules disagree.
 
 Let E mean “east is green” and S mean “south is green.” Read each row
 aloud. With two colors, “east is red” means “east is not green.”
@@ -47,7 +46,7 @@ is **implication**. It places a condition on cards where east is green.
 When east is red, this rule makes no demand on south. It says nothing
 about what happens next.
 
-**Try it.** A reviewer suggests “exactly one lamp is green.” Would that
+**Try it.** Try “exactly one lamp is green.” Would that
 make a good replacement for the rule?
 
 <details>
@@ -68,7 +67,7 @@ A **quantifier** sets the scope of a claim.
 
 Try changing “every reachable card” to “every card in the table.”
 One card refutes the new statement. Which one? Could the existence
-of a path to B guarantee that every waiting eastbound driver gets a turn?
+of a path to B guarantee that east eventually gets a turn?
 
 <details>
 <summary>Check both answers</summary>

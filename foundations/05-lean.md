@@ -1,14 +1,12 @@
 # F5 · Read a Lean 4 goal
 
-“Pick any button,” Mara says. “After East, I can point to South.
-After South, I can point to East. After Clear, I can point to either.”
+Play a quick game. After every move, point to one red lamp.
+After East, point to South. After South, point to East.
+After Clear, take your pick.
 
-What is she pointing at? A red lamp. If she can always find one,
-both lamps can’t be green together. You just heard a proof by cases.
-
-Now suppose someone edits the South button and forgets to update
-that explanation. Lean can check whether it still works. We’ll start
-by teaching it what we mean by a red lamp.
+Those three answers cover every move in the repaired controller.
+That’s a proof by cases. Now change the South rule without changing
+the proof. Will the argument still work? Lean can check it.
 
 ## Values and claims
 
@@ -83,7 +81,7 @@ state together explain the invariant here.
 
 You will see an error the first time you try the starter exercise.
 That’s intentional. Leave the file open and find the very last goal.
-What would you try if you were explaining it to Mara?
+Which part can you check by hand?
 
 | Message | What to investigate first |
 | --- | --- |
@@ -91,7 +89,7 @@ What would you try if you were explaining it to Mara?
 | `⊢ False` after simplifying a concrete lamp pair | Check the pair by hand. Two greens contradict the claim. |
 | `type mismatch` | Compare what the proposed evidence says with what the theorem requires. |
 
-**Try it.** Suppose a classmate has shown only that `Safe t` holds
+**Try it.** Suppose the proof shows only that `Safe t` holds
 after every grant. Does this let you tell which lamp turned green?
 
 <details>

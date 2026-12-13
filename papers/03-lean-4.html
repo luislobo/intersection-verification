@@ -11,22 +11,22 @@
 <header>Intersection Verification <span>White paper 03 / 03</span></header>
 <span class="label">Engineering for developers &nbsp; · &nbsp; Luis Lobo</span>
 <h1>Lean 4</h1>
-<p class="lead">“I’ll approve the change if you can tell me which lamp stays red.”</p>
+<p class="lead">Pick any move in the repaired controller. Can you always point to a red lamp?</p>
 <figure class="plate">
 <img src="../diagrams/scenes/overlap.jpg" alt="Both lamps show GO and the two crossing routes meet at a red cross.">
 <figcaption><b>The disputed step</b>East already has green. A second grant switches on South. Which line in our argument would have to justify the result?</figcaption>
 </figure>
-<p>“Easy,” Mara says. “When I grant East, South stays red. When I grant South, East stays red. When I clear the lights, take your pick.”</p>
-<p>You glance back at the diagram. That’s every move in the repaired simulator. You’ve just heard a perfectly good proof by cases. It took about seven seconds.</p>
-<p>Now imagine reading that same comment six months from today. Somebody has changed the South rule. Does the explanation still hold?</p>
-<aside>Let’s give that little conversation to Lean 4. We’ll change the rule under it and see which sentence Lean can no longer accept.</aside>
+<p>Try Grant East. South stays red. Try Grant South. East stays red. Try Clear. Take your pick.</p>
+<p>That’s every move in the repaired simulator. You’ve just built a proof by cases in three short sentences. Each one names a red lamp.</p>
+<p>Now change one line. Grant South can leave East green. Which sentence stops being true? What happens if the rules change again six months from now?</p>
+<aside>Let’s write those three cases in Lean 4. A failed proof will point straight to the broken case. Later we’ll try a different bug and see why the same proof still passes.</aside>
 <p>Start with one picture and a pen. For the hands-on version, use the course files and Lean 4.19.0. This can be your first proof.</p>
 <footer>Part III &nbsp; / &nbsp; Lean 4 <span>01 &nbsp; / &nbsp; 08</span></footer>
 </article>
 <article>
 <header>Intersection Verification <span>01 &nbsp; / &nbsp; The claim</span></header>
 <h2>Point to one red lamp</h2>
-<p class="lead">Mara shows you a photograph and covers the East lamp with her hand. South is red. Do you need to see what’s under her hand?</p>
+<p class="lead">Cover the East lamp in a picture where South is red. Can you rule out two greens without looking under the cover?</p>
 <p>You already know they can’t both be green. That’s the trick behind this whole proof. Give each lamp a yes-or-no field. Is it green? Put East first. The angle brackets below the code hold both answers in that order.</p>
 <pre data-source="exercises/Snapshot.lean">structure Lamps where
   east : Bool
@@ -41,7 +41,7 @@ def Safe (s : Lamps) : Prop := s.east = false ∨ s.south = false</pre>
 <tr><td>South only</td><td><code>⟨false, true⟩</code></td><td>East is red</td></tr>
 <tr class="danger"><td>Both</td><td><code>⟨true, true⟩</code></td><td>Neither equality holds</td></tr>
 </table>
-<h3>What would convince a skeptical reviewer?</h3>
+<h3>Which half of the rule holds?</h3>
 <p>The starter asks for <code>Safe ⟨true, false⟩</code>. Substitute both field values. The left side of the “or” becomes <code>true = false</code>. The right side becomes <code>false = false</code>. You already know which side supplies the evidence.</p>
 <aside><strong>Try the reverse.</strong> With only South green, which equality can you use? With both red, could two different arguments establish the very same proposition?</aside>
 <footer>Part III &nbsp; / &nbsp; Lean 4 <span>02 &nbsp; / &nbsp; 08</span></footer>
@@ -68,8 +68,8 @@ lean practice/Snapshot.lean</pre>
 </article>
 <article>
 <header>Intersection Verification <span>03 &nbsp; / &nbsp; Cases</span></header>
-<h2>Write down Mara’s seven seconds</h2>
-<p>Open <code>practice/Grants.lean</code>. Mara named three moves. Can you find all three here? Each line after <code>where</code> is a <strong>constructor</strong>, a way to show that a step is allowed. Read <code>Step</code> as “we can go from this picture to that one.”</p>
+<h2>Three moves, three cases</h2>
+<p>Open <code>practice/Grants.lean</code>. The simulator has three moves. Can you find all three here? Each line after <code>where</code> is a <strong>constructor</strong>, a way to show that a step is allowed. Read <code>Step</code> as “we can go from this picture to that one.”</p>
 <pre data-source="exercises/Grants.lean">inductive Step : Lamps → Lamps → Prop where
   | grantEast : Step ⟨false, false⟩ ⟨true, false⟩
   | grantSouth : Step ⟨false, false⟩ ⟨false, true⟩
@@ -90,7 +90,7 @@ lean practice/Snapshot.lean</pre>
 <article>
 <header>Intersection Verification <span>04 &nbsp; / &nbsp; A rejected branch</span></header>
 <h2>Six months later, in one edit</h2>
-<p>Put the old bug back. Replace the South line in your practice copy with the arrow from TLC. Leave the proof alone. Which sentence from Mara’s explanation would you cross out?</p>
+<p>Put the old bug back. Replace the South line in your practice copy with the arrow from TLC. Leave the proof alone. Which of the three sentences on page 1 breaks?</p>
 <pre data-lean="bad-rule">  | grantSouth : Step ⟨true, false⟩ ⟨true, true⟩</pre>
 <div class="rail"><span>All red</span>→<span>East only</span>→<span class="bad">Both green</span></div>
 <p>Rerun <code>lean practice/Grants.lean</code>. Lean identifies the branch whose destination no longer satisfies <code>Safe</code>.</p>
@@ -108,7 +108,7 @@ lean practice/Snapshot.lean</pre>
 <article>
 <header>Intersection Verification <span>05 &nbsp; / &nbsp; Reachability</span></header>
 <h2>What about click number 10,000?</h2>
-<p>“Tell me the last button you pressed,” Mara says. You hand her a log with ten thousand entries. She skips straight to the bottom. Is that cheating? Open <code>models/lean/OneWay.lean</code>.</p>
+<p>Take a log with ten thousand entries. Cover everything except the last move. Is that enough to establish that the final picture is safe? What if the log is empty? Open <code>models/lean/OneWay.lean</code>.</p>
 <pre data-source="models/lean/OneWay.lean">inductive Reachable : Lamps → Prop where
   | start : Reachable ⟨false, false⟩
   | next {s t : Lamps} : Reachable s → Step s t → Reachable t</pre>
@@ -129,13 +129,13 @@ lean practice/Snapshot.lean</pre>
 <h2>The bug our proof happily accepted</h2>
 <p>Here’s a mistake we found while reviewing the course. We could break East and still pass <code>step_safe</code>. Try it. Append this line to the repaired <code>practice/Grants.lean</code> and run it. Then change the destination of <code>grantEast</code> to <code>⟨false, false⟩</code>. Run it again.</p>
 <pre data-lean="effect">theorem east_grant : Step ⟨false, false⟩ ⟨true, false⟩ := Step.grantEast</pre>
-<p>“Which lamp is red?” Both, so the safety proof works. “Did East get green?” No. Lean reports a type mismatch on the new line. Restore the destination and rerun.</p>
+<p>Both lamps are red, so the safety proof works. But the East grant failed. Lean reports a type mismatch on the new line. Restore the destination and rerun.</p>
 <table>
 <tr><th>Rule</th><th>Every step safe?</th><th>Exact East transition?</th></tr>
 <tr><td>East alone</td><td>Yes</td><td>Yes</td></tr>
 <tr class="danger"><td>East grant does nothing</td><td>Yes</td><td>No</td></tr>
 </table>
-<p>The new theorem asks for that exact transition. It says the move exists. It leaves open whether anyone ever chooses it or whether other outcomes are possible. For a grant with several possible results, check <em>every</em> result.</p>
+<p>The new theorem asks for that exact transition. It says the move exists. It leaves open whether the controller ever takes it or whether other outcomes are possible. For a grant with several possible results, check <em>every</em> result.</p>
 <h3>Inspect the proof’s dependencies</h3>
 <pre data-output="axioms">'OneWay.no_conflicting_green' depends on axioms: [propext]</pre>
 <p>This is the result of <code>#print axioms no_conflicting_green</code> in the checked file. <code>propext</code> is propositional extensionality, a standard Lean axiom that lets logically equivalent propositions be treated as equal.</p>
@@ -145,7 +145,7 @@ lean practice/Snapshot.lean</pre>
 <article>
 <header>Intersection Verification <span>07 &nbsp; / &nbsp; Evidence in practice</span></header>
 <h2>Back to the Approve button</h2>
-<p>“Well?” Mara asks. You slide the coffee-stained card across the desk. “One more test before I approve. Show me that the real buttons can’t get us here.”</p>
+<p>The original two tests still pass. Before approving the change, bring back the missing test. Does the running simulator block the second grant in both orders?</p>
 <table>
 <tr><th>Evidence</th><th>Question it answers</th></tr>
 <tr><td>TLC trace</td><td>Which events reached the bad pair from the initial state?</td></tr>

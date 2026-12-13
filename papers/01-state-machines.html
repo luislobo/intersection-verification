@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="Luis Lobo">
-<title>State machines · Who pressed Reset?</title>
+<title>State machines · What happens without Reset?</title>
 <link href="paper.css" rel="stylesheet">
 <body>
 <nav aria-label="White papers"><a href="01-state-machines.html" aria-current="page">01 &nbsp;State machines</a><a href="02-tla-and-tlc.html">02 &nbsp;TLA+ and TLC</a><a href="03-lean-4.html">03 &nbsp;Lean 4</a><a href="practice.html">Practice</a></nav>
@@ -11,26 +11,26 @@
 <header>Intersection Verification <span>White paper 01 / 03</span></header>
 <span class="label">Engineering for developers &nbsp; · &nbsp; Luis Lobo</span>
 <h1>State machines</h1>
-<p class="lead">Two tests pass. Your finger is on Approve. Then someone asks who pressed Reset.</p>
-<p>It’s Friday afternoon. Mara rolls her chair over to your desk with a tiny traffic simulator open on her laptop. “Can I borrow you for five minutes?”</p>
-<p>You know what those five minutes usually cost. Still, it’s a small change. Two one-way streets, one light each. You can see the entire test suite without scrolling.</p>
+<p class="lead">Two green checks. Two red lights at the start of each test. One missing test.</p>
+<p>The simulator fits on a single screen. Two one-way streets cross in the middle. One button turns the East lamp green. Another does the same for South. Reset puts both back on red.</p>
+<p>Here are the two passing tests. Read each one from the starting picture on the left.</p>
 <div class="sequence">
 <figure><img src="../diagrams/scenes/start.jpg" alt="Both approaches show STOP."><figcaption>Each test starts here</figcaption></figure>
 <figure><img src="../diagrams/scenes/east.jpg" alt="East alone has permission to enter."><figcaption>Test 1 · East passes</figcaption></figure>
 <figure><img src="../diagrams/scenes/south.jpg" alt="South alone has permission to enter."><figcaption>Test 2 · South passes</figcaption></figure>
 </div>
-<p>Mara clicks East. The yellow car gets a green light. She clicks Reset, then South. Now the blue car gets a green light. Exactly what the tests promised.</p>
-<p>“Hang on. Who presses Reset out on the street?”</p>
-<p>She resets the demo one last time. “Want to try it without?”</p>
-<aside><strong>Your turn.</strong> Each button checks its own light. If it’s red, the button turns it green and leaves the other light alone. Press East, then South. Draw what the two drivers see.</aside>
-<p class="credit">A fictional code review built around a bug you can reproduce. Bring a pen and four scraps of paper.</p>
+<p>Now try one tiny edit. Keep the clicks in exactly the same order. Leave out the reset between them.</p>
+<div class="rail"><span>Both red</span>→<span>Grant East</span>→<span>Grant South</span></div>
+<p>Pause after the first click. East is green. South is still red. What will stop South from turning green too?</p>
+<aside><strong>Make a prediction.</strong> Each button checks its own lamp. If it’s red, the button turns it green and leaves the other lamp alone. Draw the result before you turn the page.</aside>
+<p>Bring four scraps of paper. They’re enough to reproduce the bug and explain why the fix works.</p>
 <footer>Part I &nbsp; / &nbsp; State machines <span>01 &nbsp; / &nbsp; 06</span></footer>
 </article>
 <article>
 <header>Intersection Verification <span>01 &nbsp; / &nbsp; The model</span></header>
 <h2>Borrow four sticky notes</h2>
-<p class="lead">“I thought South would wait,” Mara says. “Show me the line that makes it wait,” you say.</p>
-<p>Let’s slow the demo down. East goes right, South goes down. A green light gives a driver permission to enter. We’ll call that decision a <strong>grant</strong>. For now, the cars stay put.</p>
+<p class="lead">If you expected South to wait, look for the rule that makes it wait. Can you find one?</p>
+<p>Let’s slow the demo down. East goes right, South goes down. A green light grants permission to enter. We’ll call that decision a <strong>grant</strong>. For now, the cars stay put.</p>
 <p>Draw a pair of lamps on each note, East first. These are all the pictures the simulator can show. Each picture is a <strong>state</strong>. You can name it by listing just the green lights inside braces.</p>
 <table>
 <tr><th>Card</th><th>East</th><th>South</th><th>Set of green lamps</th></tr>
@@ -48,8 +48,8 @@
 </article>
 <article>
 <header>Intersection Verification <span>02 &nbsp; / &nbsp; The failure</span></header>
-<h2>“We didn’t even click fast.”</h2>
-<p>Both drivers see green. You can wait a whole minute between clicks and still get the same result. Trace your route with a finger, then follow the route you didn’t take.</p>
+<h2>A minute between clicks</h2>
+<p>Both lamps turn green. You can wait a whole minute between clicks and still get the same result. Trace your route with a finger, then follow the route you didn’t take.</p>
 <figure>
 <svg viewBox="0 0 660 249" role="img" aria-label="Two grant paths from Neither through East or South to Both">
 <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffffff"/></marker></defs>
@@ -64,7 +64,7 @@
 </figure>
 <h3>Which arrows did the tests actually travel?</h3>
 <p>Circle the two arrows leaving Neither. That’s the entire territory covered by the passing tests. Each reset takes you back to the left edge of the picture, just when things are about to get interesting.</p>
-<p>“At most one green” is a claim we want to hold in every state we can get to. Engineers call that an <strong>invariant</strong>. Drawing Both on a sticky note shows we can imagine it. Following the arrows from Neither proves it’s <strong>reachable</strong>.</p>
+<p>“At most one green” is a claim we want to hold in every state we can get to. That kind of claim is an <strong>invariant</strong>. Drawing Both on a sticky note shows we can imagine it. Following the arrows from Neither proves it’s <strong>reachable</strong>.</p>
 <p>That little walk is a <strong>counterexample</strong>. It’s also as short as it can be. You start with zero greens and each click adds at most one. Two clicks, three pictures, one bug.</p>
 <aside><strong>Regression case.</strong> Grant East, keep it active and request South. Inspect both lamps immediately. Repeat with the directions swapped. A later Clear could hide the violation if you inspect only the final state.</aside>
 <footer>Part I &nbsp; / &nbsp; State machines <span>03 &nbsp; / &nbsp; 06</span></footer>
@@ -72,8 +72,8 @@
 <article>
 <header>Intersection Verification <span>03 &nbsp; / &nbsp; The repair</span></header>
 <h2>Give both buttons a better question</h2>
-<p>“Easy,” Mara says. “I’ll make South check East too.” Put a finger over the top path. Can you still get to Both along the bottom?</p>
-<p>Give <em>both</em> handlers the same guard. “Are both lights red?” Cross out the two arrows into Both. From each single green, draw a Clear arrow back to Neither. Try to find a way off this table.</p>
+<p>Try the smallest fix first. Make South check both lamps. Cover the upper path in the diagram. Can you still get to Both along the bottom?</p>
+<p>Give <em>both</em> handlers the same guard. Require both lights to be red. Cross out the two arrows into Both. From each single green, draw a Clear arrow back to Neither. Try to find a way off this table.</p>
 <table>
 <tr><th>Current card</th><th>Grant East</th><th>Grant South</th><th>Clear</th></tr>
 <tr><td>Neither</td><td>East only</td><td>South only</td><td>Disabled</td></tr>
@@ -82,7 +82,7 @@
 </table>
 <p>Disabled means the action supplies no transition. A caller might wait or receive a rejection. This small machine says nothing about that interface. It also permits the lamps to remain as they are while time passes.</p>
 <h3>Why three cards are enough</h3>
-<p>Mara slides the Both card under her coffee mug. “Bet you can’t make me lift this.” You could spend the afternoon trying longer sequences. Instead, ask what the <em>first</em> step off the table would have to look like. You start on Neither. Every possible move from every row lands on another row here. Staying put keeps you here too.</p>
+<p>Slide the Both card under a mug. Could any sequence of clicks force you to lift it? Look for the <em>first</em> move that would leave the table. You start on Neither. Every possible move from every row lands on another row here. Staying put keeps you here too.</p>
 <p>Each row has at most one green. We’ve accounted for every move, however long you play. And you can visit all three rows in at most one grant from the start.</p>
 <h3>Before you take that bet</h3>
 <p>We treated checking and granting as one indivisible action. Suppose two workers each read an empty set before either writes. If each then switches on a different lamp, the forbidden card returns. The implementation has split our arrow into smaller steps.</p>
@@ -91,8 +91,8 @@
 </article>
 <article>
 <header>Intersection Verification <span>04 &nbsp; / &nbsp; Missing requirements</span></header>
-<h2>“Can I have my green light back?”</h2>
-<p>Mara clicks East. The simulator reports success. The yellow car is still staring at a red lamp. The conflict check passes. Which part of that story is impossible?</p>
+<h2>Success. Both lamps are still red.</h2>
+<p>Click East. The log shows a successful grant. Both lamps stay red. The conflict check passes. Which of those three observations has to be wrong?</p>
 <p>This one came from reviewing the course itself. We changed the East grant to leave both lamps red. Our safety proof still passed. Read its promise again. How many green lights does “at most one” allow?</p>
 <p>Take a picture before and after one grant, before any Clear. Then open the log and ask whether a grant was issued.</p>
 <table class="observations">
@@ -103,15 +103,15 @@
 </table>
 <p>The first two pictures are identical. The log lets us tell waiting from a broken promise. Once this grant is issued, we expect East alone to be green. The last row shows the repair.</p>
 <h3>How long has the blue car been there?</h3>
-<p>Suppose South gets the first green. From then on the controller repeats “Grant East, Clear” forever. Every grant has the right effect, every snapshot is safe, and a South driver arriving after that first turn can wait forever.</p>
+<p>Suppose South gets the first green. From then on the controller repeats “Grant East, Clear” forever. Every grant has the right effect, every snapshot is safe, and the South queue can wait forever after that first turn.</p>
 <p><strong>Safety</strong> rules out an unwanted event. <strong>Liveness</strong> asks for something to happen eventually. With constant demand, ask for each road to receive green repeatedly. Alternation can choose the next winner. We must also say what makes the controller keep taking steps. Even then, eventual service gives no deadline in seconds.</p>
-<aside><strong>Save this puzzle for the cinema.</strong> Ana and Ben both get tickets for seat B3. The database shows one owner. What would you have to remember to spot the double sale? Bring your answer to Paper II.</aside>
+<aside><strong>Save this puzzle for the cinema.</strong> Two tickets show seat B3. The database shows one booking ID. What would you have to remember to spot the double sale? Bring your answer to Paper II.</aside>
 <footer>Part I &nbsp; / &nbsp; State machines <span>05 &nbsp; / &nbsp; 06</span></footer>
 </article>
 <article>
 <header>Intersection Verification <span>05 &nbsp; / &nbsp; From paper to evidence</span></header>
-<h2>Five minutes, give or take</h2>
-<p>There’s a coffee ring on Both. “What if I forgot an arrow?” Mara asks. Keep your notes. We’ll give the rules to a model checker, TLC, and see which cards it finds. TLA+ is the language we’ll use to describe the rules.</p>
+<h2>Did we miss an arrow?</h2>
+<p>A missing arrow could make our argument look airtight. Keep the cards. In Paper II we’ll describe the rules in TLA+ and let its model checker, TLC, find the reachable cards. Can it reproduce the failure before we try the fix?</p>
 <table>
 <tr><th>Bring from this paper</th><th>Question for the next paper</th></tr>
 <tr><td>The set of green lamps</td><td>Which values can the state variable hold?</td></tr>

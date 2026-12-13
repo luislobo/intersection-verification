@@ -1,11 +1,9 @@
 # 2. Two-way street × one-way street
 
-“All red,” you say. “South can go.”
-
-Mara freezes the simulator. “Look again.”
+All three lights are red. Is it safe to give South a green light?
 
 Cover the center of the picture and read just the lamps. Make your
-decision. Now move your hand. Would you still wave southbound traffic through?
+prediction. Now uncover the crossing. Does your answer change?
 
 ![All three lamps are red. An eastbound car is still in the crossing, in the lower of two horizontal lanes.](../diagrams/scenes/clearance.jpg)
 

@@ -1,20 +1,15 @@
 # 8. The ticket exists. The response disappeared.
 
-Rewind to the booking screen. Ana taps Confirm. The spinner turns.
-And turns. A message asks her to try again.
+Tap Confirm. The spinner turns. And turns. The ticket exists,
+but the reply is lost. Would a second tap issue a second ticket?
 
-Would you tap it? What if you’d just paid for four tickets? Keep the
-model to one seat, B3, and write down what you’d want to know before
-risking a second click.
-
-Behind the scenes the cinema issued Ana’s ticket. The reply got lost.
-Her browser retries. Later she cancels, Ben books B3 and an old copy
-of Ana’s cancellation arrives. How many tickets did we issue for Ana?
-Whose name should be on the seat now?
+Now cancel the first booking and reserve B3 under a new key.
+An old copy of the cancellation arrives. Which booking survives?
+Write down the ticket count and the active key before running the lab.
 
 Malcolm Featonby's [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
 inspired the request identity and delayed-message exercises. Here one
-unique reservation key names one buyer's intent for a single seat.
+unique reservation key names one booking attempt for a single seat.
 A retry carries the original key. A new attempt after expiry needs a
 fresh key.
 
@@ -37,15 +32,15 @@ event directly. No clock or timer delivery guarantee is assumed.
 
 ## Round 5 · Lose the response
 
-![The ledger lists Ana for B3 with one confirmed ticket.](../diagrams/scenes/ticket.jpg)
+![The ledger lists A for B3 with one confirmed ticket.](../diagrams/scenes/ticket.jpg)
 
-Cover the ledger. From Ana’s side of the screen, can you distinguish
+Cover the ledger. From the browser alone, can you distinguish
 a lost reply from a request that never reached the cinema? Uncover it.
-Which piece of evidence should the service give her on the next try?
+Which piece of evidence should the service return on the next try?
 
 ```mermaid
 sequenceDiagram
-    participant A as Ana
+    participant A as Client A
     participant S as Booking service
     participant L as Ticket ledger
     A->>S: Confirm key 1
@@ -60,12 +55,12 @@ sequenceDiagram
 An **idempotent** confirmation makes repeating the same request safe
 for the ticket count. The first commit issues the ticket. `Retry`
 represents the first repeated request that obtains a reply. Between
-these events the buyer lacks a response, even though the service has
+these events the client lacks a response, even though the service has
 already committed. We abstract the transport and any earlier lost replies.
 
 ## Round 6 · Count effects
 
-A set of names cannot distinguish two tickets issued to Ana. The
+A set of IDs hides duplicate tickets for the same ID. The
 [booking model](../models/tla/Booking.tla) uses a count for each key
 instead. `AtMostOnce` limits that count to one. A service that always
 refuses to issue tickets could still pass. Which positive check from
@@ -79,8 +74,8 @@ starting at zero. Which side now equals two?
 
 ## Round 7 · Cancel out of order
 
-Mara puts a scrap of paper on your desk. “Car 1 left.” You thought
-you were done with the intersection. Which booking is car 2?
+Remember the duplicate departure message for car 1? Which key is
+playing the part of car 2 in this experiment?
 
 Use two paper keys. Play `Hold(1) → Commit(1) → Cancel(1) → Hold(2)`.
 Now deliver `Cancel(1)` again. The active key and the set of released
@@ -91,7 +86,7 @@ been released still owns the seat.
 <details>
 <summary>Diagnose the late cancellation</summary>
 
-A handler that clears by seat loses Ben's hold on the second cancellation.
+A handler that clears by seat loses the new hold on the second cancellation.
 Only key 1 has been released. Key 2 must still be active. Compare this
 with [a stale vehicle departure](06-replay.md). Lean's `old_cancel`
 proves the same local argument for distinct natural-number keys.
@@ -119,9 +114,9 @@ cat "$lab/run/lesson-8/runtime.log"
 [The Python example](../examples/booking.py) treats each method as
 one atomic action. [Its tests](../tests/test_booking.py) check lost
 replies, expiration, late delivery and a request reusing a key with
-a different buyer. A historical receipt records a past purchase.
+a different account. A historical receipt records a past purchase.
 Looking it up never restores a canceled booking. The fixed TLA+ model
-assumes a key already identifies its owner. The buyer mismatch check
+assumes a key already identifies its owner. The account mismatch check
 exists at the Python boundary.
 
 **Design challenge.** Move ticket printing to another service. Let it
