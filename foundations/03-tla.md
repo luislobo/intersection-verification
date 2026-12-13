@@ -1,9 +1,14 @@
 # F3 · Read a TLA+ specification
 
-TLA+ is a language for describing possible behaviors. TLC is a program
-that can explore a model written in that language. In this chapter,
-play the part of TLC. Pick a before card and a proposed after card.
-Decide whether the specification allows the step.
+Mara draws an arrow from B (east only) to D (both green).
+“Old version or new version?” she asks.
+
+Keep B in your left hand and D in your right. When the symbols start
+looking like punctuation soup, come back to those hands. The entire
+question is whether one move can take you from left to right.
+
+TLA+ is the language we’ll use to describe the moves. TLC is the
+program that explores them. For the next few minutes, you’re TLC.
 
 Open [OneWay.tla](../models/tla/OneWay.tla) alongside this page.
 It uses the green set from [the four cards](02-logic.md).
@@ -23,6 +28,9 @@ start. Only card A has an empty green set.
 [OneWay.cfg](../models/tla/OneWay.cfg) sets it to `FALSE`.
 
 ## Test a pair of cards
+
+Read the last line first. The little tick in `green'` means “look at
+your right hand.” The other `green` is the card in your left.
 
 ```tla
 GrantSouth ==

@@ -1,22 +1,25 @@
 # Intersection verification
 
-Start with two lamps and a question. Can both turn green? Write your first
-Lean 4 proof about a single snapshot, then use TLA+ and TLC to find the
-sequence that breaks the rule. As the roads get more complex, follow a
-vehicle through the crossing and reproduce a stale sensor event in Python.
+“Can I borrow you for five minutes?” Mara wants a second pair of eyes
+on her traffic simulator. She clicks **East**. Green. She resets the
+simulator and clicks **South**. Green again. Both tests pass.
+
+**Who presses Reset out on the street?**
 
 ![One-way crossing. The yellow car faces east, the blue car faces south and both signals say STOP.](diagrams/scenes/start.jpg)
 
 ## Foundations
 
-**New to both tools?** [Start with the seven Foundations chapters](foundations/README.md).
-Use four paper cards to find a bug that two passing tests miss. Learn
-the logic behind TLA+, how TLC explores a model and what Lean checks
-in a proof. You can read the whole sequence without installing anything.
+[Take the review](foundations/00-why.md). You’ll need a pen and four
+scraps of paper. If you’d like to try the buttons first, open
+[the crossing](labs/index.html) locally. Choose **Independent lamps**.
+Grant east, then south. Leave **Clear** alone.
 
-The final chapter asks [why two red lights can pass every conflict
-check](foundations/06-all-red.md). Run the experiment to see the
-counterexample when you add the missing requirement.
+Mara and the review are fictional. The failures are ones you can reproduce.
+In [seven short chapters](foundations/README.md), you’ll draw the bug, ask
+a model checker to find it and learn to read a proof. Along the way,
+you’ll meet [a bug our own safety proof missed](foundations/06-all-red.md).
+You can read the whole story without installing anything.
 
 ## White papers
 

@@ -1,9 +1,14 @@
 # F5 · Read a Lean 4 goal
 
-TLC gave you a walk through the intersection. Now imagine a reviewer
-says, “Show me why the rule holds, whichever step I choose.” In Lean
-you can state the claim precisely and give a proof. Lean checks the
-proof against that claim.
+“Pick any button,” Mara says. “After East, I can point to South.
+After South, I can point to East. After Clear, I can point to either.”
+
+What is she pointing at? A red lamp. If she can always find one,
+both lamps can’t be green together. You just heard a proof by cases.
+
+Now suppose someone edits the South button and forgets to update
+that explanation. Lean can check whether it still works. We’ll start
+by teaching it what we mean by a red lamp.
 
 ## Values and claims
 
@@ -74,7 +79,11 @@ account for every branch, including the one you might have forgotten
 to test. A proof about one step and an argument for the starting
 state together explain the invariant here.
 
-## Read three different errors
+## An error message is a clue
+
+You will see an error the first time you try the starter exercise.
+That’s intentional. Leave the file open and find the very last goal.
+What would you try if you were explaining it to Mara?
 
 | Message | What to investigate first |
 | --- | --- |

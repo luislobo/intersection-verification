@@ -1,8 +1,14 @@
 # F1 · Draw the controller before writing it
 
-Cut out four scraps of paper. Write one pair of lamp colors on each.
-Put east first and south second. Each card is a **state**, a snapshot
-of everything this model remembers.
+Mara reaches for a marker. “I’ll fix South so it checks East too.”
+
+Before she does, try the two buttons in the opposite order. There’s a
+reason to fix both. Let’s draw it somewhere we can’t accidentally
+reset it.
+
+Give yourself four cards. On each, draw east on the left and south on
+the right. A card is a **state**, a snapshot of everything this little
+controller remembers.
 
 | Card | East | South |
 | --- | --- | --- |
@@ -24,8 +30,8 @@ answers “may this happen now?” An **update** tells you which card to
 pick next. A driver can request south while east is green. The grant
 itself is disabled. Our model does not yet record pending requests.
 
-**Try it.** Draw every allowed arrow starting at A. Follow the arrows
-and repeat until you find no new cards. Can you visit D?
+Slide D under a mug. Start at A and draw every allowed arrow. Repeat
+from each new card you reach. Will you ever have to lift the mug?
 
 <details>
 <summary>Compare your graph</summary>
@@ -48,7 +54,10 @@ controller can also stay where it is.
 
 </details>
 
-## How a drawing becomes an argument
+## How long do we have to keep playing?
+
+“Ten moves?” you ask. Mara shakes her head. “You could do ten million
+and I’d still want to know what happens on the next one.”
 
 A **trace** is one walk through the graph. The walk A → B → A → C
 contains four observations but only three distinct states. You can

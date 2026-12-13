@@ -1,35 +1,55 @@
 # F0 · Two passing tests and a collision course
 
-Two one-way streets cross. One lamp controls traffic going east, the
-other controls traffic going south. A green lamp gives permission to
-enter. A **grant** is the controller’s decision to give that permission. Ignore turn signals, timing and cars already inside for now.
+You’ve probably reviewed a change like this. Small diff. Sensible
+variable names. A test for each new handler. You’re halfway through
+typing “Looks good” when your teammate reaches for the mouse.
+
+“Want to see it run?”
+
+Mara’s simulator has two one-way streets. Follow the yellow car to the
+right and the blue car down. Where do those paths meet?
 
 ![One-way crossing. The yellow car faces east, the blue car faces south and both signals say STOP.](../diagrams/scenes/start.jpg)
 
-You're reviewing a change to the controller. Both tests pass.
+A green light gives one driver permission to enter. We’ll call the
+decision to give that permission a **grant**. Watch the first column
+while Mara runs her tests.
 
 | Starting lamps | Event | Observed result |
 | --- | --- | --- |
 | Both red | Grant east | Only east is green |
 | Both red | Grant south | Only south is green |
 
-Each lamp has its own handler. A handler checks that its own lamp is
-red before turning it green. It leaves the other lamp alone.
+She presses Reset between tests, as any careful developer would.
 
-**Try it.** Run the first test with your finger on the map. Now run the
-second **without resetting the lights**. What third test would you write?
+Here’s the entire rule for each button. Look at **your own** lamp.
+If it’s red, turn it green. Leave the other lamp alone.
+
+Try it with your hands. A fist means red. An open hand means green.
+Your left hand plays east, your right hand plays south. Start with
+two fists. Grant east.
+Leave your left hand exactly where it is. Now grant south.
+
+**How many open hands are you looking at?** Which line in the tests
+would have caught that?
 
 <details>
 <summary>Check your prediction</summary>
 
-The first grant leaves south red. South's handler sees red, so it turns
-south green. Both lamps are now green. A third test can submit the two
-grants in order and check the lamps after each event. Repeat in reverse
-order. The bug needs no simultaneous requests.
+Two. Both drivers have permission. Neither test caught it because each
+one began with two fists. And you had time to read a whole sentence
+between grants. We can rule out “the clicks were too close together.”
+
+Keep the two original tests. Add a third that asks for south while east
+is still green. Inspect both lamps immediately. Then swap the order.
 
 </details>
 
-## Three ways to investigate one bug
+## “Should I delete the reset?”
+
+Keep it. You want each test to start in a known state. What’s missing
+is a test that tells a longer story. Mara adds it, watches it fail,
+and asks a harder question. “What other stories did we forget?”
 
 A **model** is a deliberate simplification. Ours remembers permissions.
 A **specification** describes what changes are allowed. A **property**
@@ -48,7 +68,7 @@ the question it answers.
 
 ## Your first review
 
-A teammate says, “We checked the lights. Cars can never collide.”
+Mara drafts a release note. “We checked the lights. Cars can never collide.”
 What information would you need before you could agree?
 
 <details>

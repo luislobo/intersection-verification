@@ -1,13 +1,19 @@
 # F4 · Follow TLC through the intersection
 
-Imagine a pile of cards waiting to be checked. Start with A. Each time
-you pick a card, check the invariant and follow every enabled action.
-Put newly discovered cards in the pile. Keep a record of the arrow
-that first led to each one so you can explain a failure.
+You’re halfway through drawing A → B → A → B when Mara asks how
+much paper you brought.
 
-This is a paper version of a **model check**. TLC can explore the
-reachable states of this finite model, even though a driver could see
-the cycle repeat forever.
+Try two piles instead. Label them **to do** and **done**. Put A in
+the first pile. Pick it up, check the rule, and try every move the
+repaired controller allows. Write down each new card and the arrow
+that got you there. Put new cards in **to do**. Move A to **done**.
+
+When Clear takes you back to A, where is that card already? You can
+skip exploring its exits again because all the facts that affect the
+next move are written on the card.
+
+You just started a **model check**. Finish the piles and compare
+your work with this run.
 
 | Card examined | Newly discovered cards | Still to examine |
 | --- | --- | --- |
@@ -51,6 +57,10 @@ same guard. Reversing the order would otherwise reproduce the problem.
 </details>
 
 ## A search can finish while a driver waits
+
+Now sit in the yellow car. Watch the blue car go. Then another.
+Then a third. If you could call the person who wrote the controller,
+what would you tell them about their three perfectly safe cards?
 
 ```mermaid
 flowchart LR

@@ -1,9 +1,9 @@
 # Foundations · Learn with one intersection
 
-New to formal verification? Start with [two passing tests](00-why.md).
-You need a pencil and four scraps of paper. The diagrams and short
-exercises work without installing software. F6 includes an optional
-replay with the same tools as the labs.
+Start with [two passing tests](00-why.md). You’re the second reviewer
+on Mara’s simulator. Keep four scraps of paper handy and a pencil within
+reach. The first six chapters work on paper. The seventh
+includes an optional experiment you can run yourself.
 
 ![One-way crossing. The yellow car faces east, the blue car faces south and both signals say STOP.](../diagrams/scenes/start.jpg)
 

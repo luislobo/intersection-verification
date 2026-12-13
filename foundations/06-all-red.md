@@ -1,13 +1,18 @@
 # F6 · The grant that did nothing
 
-The controller reports that it granted east. A driver sends you two
-photos. Both lamps are red in both photos. The dashboard says that every
-check for conflicting greens passed.
+Mara sends you two screenshots of the simulator. You reply, “You sent
+the same one twice.”
+
+“Look at the timestamps.”
+
+In the first picture the yellow car is waiting. In the second it’s
+still waiting. Between the two, the controller logged an east grant.
+Every check for conflicting greens passed.
 
 ![One-way crossing. The yellow car faces east, the blue car faces south and both signals say STOP.](../diagrams/scenes/start.jpg)
 
-**Which of those three observations must be wrong?** Make a prediction
-before you read on.
+**Which would you distrust first, the pictures, the log or the check?**
+Write that down. Here’s a possible reconstruction.
 
 ```mermaid
 sequenceDiagram
@@ -20,11 +25,16 @@ sequenceDiagram
     M-->>C: No conflicting greens
 ```
 
-All three can be true. The monitor asks whether both lamps are green
-together. It has no reason to complain about two red lamps. We found
-this gap while reviewing the [grant exercise](../exercises/Grants.lean).
-Changing just the result of `grantEast` to all red left the safety proof
-intact. Here we reproduce that change in both tools.
+All three can be right. The monitor asks whether both lamps are green
+together. Two red lamps give it nothing to complain about.
+
+**This part really happened.** While reviewing the
+[grant exercise](../exercises/Grants.lean), we changed the result of
+`grantEast` to all red. Our safety proof still passed. Read the theorem
+and try to find a word in it that promises the yellow car can go.
+
+If you can’t find one, you’ve found the problem. Let’s add that
+promise and see whether the very same bug survives.
 
 ## Keep the bug and change the question
 

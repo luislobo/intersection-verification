@@ -1,9 +1,16 @@
 # F2 · The math behind four cards
 
-Write down just the directions showing green. This **set** is a collection
-where order and duplicates do not matter. The empty set `{}` means
-every lamp is red. Another way to record the same information is a pair
-of yes/no values, one per lamp. In a pair, order matters.
+“East,” you say. Mara writes `{"East"}`. You write `⟨true, false⟩`.
+You’ve both described the same picture. Then she turns the paper
+upside down and asks, “Does the order matter?”
+
+Try swapping the names in `{"East", "South"}`. The same two roads
+still have green. That’s a **set**. Order and duplicates don’t matter.
+Now swap the two answers in `⟨true, false⟩`. You just gave the other
+driver permission. A pair has an order. We always put east first.
+
+You’ll meet the set in TLA+ and the pair in Lean. Keep this table as
+a translation guide. Empty braces mean nobody has green.
 
 | Card | Set of green directions | Pair `⟨east, south⟩` | At least one red? |
 | --- | --- | --- | --- |
@@ -17,7 +24,11 @@ A **proposition** is a statement you can ask to be proved, such as
 proposition. For example, `Safe(card)` means “at least one lamp on this
 card is red.” Substitute D to get a false statement.
 
-## Translate a sentence
+## How many ways can we say the same thing?
+
+You wrote “never both green.” Mara wrote “at least one red.”
+Before arguing about wording, use the four cards to look for a
+picture where one of you would say yes and the other would say no.
 
 Let E mean “east is green” and S mean “south is green.” Read each row
 aloud. With two colors, “east is red” means “east is not green.”
