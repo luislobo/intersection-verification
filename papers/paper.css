@@ -1,0 +1,82 @@
+:root{--ink:#101c34;--paper:#ffffff;--accent:#123fc4;--ice:#bcdeff;--sky:#95d7ff;--line:#c7d1e0;--mono:Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#e1e8f4;font:12pt/1.43 Georgia,"Times New Roman",serif}
+article{display:flex;flex-direction:column;width:min(210mm,100%);min-height:297mm;padding:15mm 18mm 13mm;margin:24px auto;background:var(--paper);box-shadow:0 6px 20px #0c36351c}
+header,footer,.label,figcaption,th{font:bold 9.7pt/1.3 var(--mono);letter-spacing:.035em;text-transform:uppercase}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:1em;border-top:1px solid var(--ink);padding-top:3mm}
+header{border-width:3px;margin-bottom:10mm}
+footer{margin-top:auto;font-size:9pt}
+header span,.label,footer span,a{color:var(--accent)}
+h1,h2,h3,p,figure{margin:0}
+h1,h2{font-weight:normal;letter-spacing:-.045em;line-height:1.06;text-wrap:balance;margin-bottom:6mm}
+h1{font-size:50pt}
+h2{font-size:32pt}
+h3{font-size:16pt;margin:3mm 0 2mm;letter-spacing:-.02em}
+p{margin-bottom:3mm;text-wrap:pretty}
+strong{font-weight:bold}
+.lead{font-size:15pt;line-height:1.34;letter-spacing:-.012em;margin-bottom:5mm}
+.label{display:block;margin-bottom:4mm}
+figure{margin:3mm 0 5mm;break-inside:avoid}
+figcaption{font-weight:normal;text-transform:none;letter-spacing:0;font-size:9.5pt;margin-top:2mm}
+svg{display:block;width:100%;background:#0b172c;font-family:Candara,"Trebuchet MS",sans-serif}
+table{border-collapse:collapse;width:100%;margin:3mm 0 5mm;font:12pt/1.3 Candara,"Trebuchet MS",sans-serif}
+td,th{padding:2.5mm 3mm;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{background:var(--ink);color:white}
+td:first-child{font-weight:bold}
+.danger{background:#ffe1e7}
+aside{margin:3mm 0 5mm;padding:4mm 5mm;border-left:1.2mm solid var(--accent);background:#edf3ff;font:13pt/1.36 Candara,"Trebuchet MS",sans-serif}
+code,pre{font: .9em/1.45 var(--mono)}
+pre{padding:4mm 5mm;background:#0b172c;color:var(--ice);white-space:pre-wrap;overflow-wrap:anywhere;margin:2mm 0 4mm}
+.refs p{font:11.2pt/1.33 Candara,"Trebuchet MS",sans-serif;margin-bottom:2.5mm}
+.title{background:#0b172c;color:var(--paper)}
+.title header,.title footer{border-color:var(--ice)}
+.title span{color:var(--sky)}
+.title .lead{font-size:20pt}
+.sequence{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin:7mm 0}
+.sequence figure{margin:0}
+.sequence img{display:block;width:100%;border-radius:2mm}
+.sequence figcaption{font-size:11pt;color:var(--sky);font-weight:bold}
+@media screen and (max-width:620px){.sequence{grid-template-columns:1fr;gap:6mm}}
+.title h3{color:var(--ice)}
+.title footer{margin-top:auto}
+@media screen and (max-width:700px){
+ article{min-height:auto;padding:7vw;margin:0 0 12px}
+ h1{font-size:10vw}h2{font-size:8vw}header,footer{font-size:8pt}
+ article>*{min-width:0;overflow-wrap:anywhere}
+ td,th{font-size:10pt;padding:1.5mm 1mm;letter-spacing:0}
+ table{table-layout:fixed}
+ .observations{table-layout:auto}
+ .observations td,.observations th{font-size:9pt;padding:1.5mm .7mm}
+ th{hyphens:auto}footer{margin-top:6mm}
+}
+@page{size:A4;margin:0}
+@media print{
+ html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ article{margin:0;box-shadow:none;break-after:page;height:297mm}
+ article:last-of-type{break-after:auto}
+}
+nav{display:flex;justify-content:center;gap:2em;margin:1.2em auto;width:min(100%,210mm);font: bold 11pt/1.3 var(--mono)}
+nav a{text-decoration:none;padding:.6em .1em;border-bottom:3px solid transparent}
+nav a:hover,nav a[aria-current]{border-color:var(--accent)}
+nav a[aria-current]{color:var(--ink)}
+code,pre{font-family:Consolas,"DejaVu Sans Mono","Liberation Mono",monospace;font-size:10.5pt}
+pre{border-radius:1.6mm;line-height:1.42;tab-size:2}
+pre.fail{color:#ffd3d9;border-left:1.4mm solid #ee728b}
+pre strong{color:white}
+.plate{display:grid;grid-template-columns:1.45fr 1fr;gap:5mm;align-items:center;margin:4mm 0 6mm}
+.plate img{display:block;width:100%;border-radius:2mm}
+.plate figcaption{color:var(--paper);font:13pt/1.38 Candara,"Trebuchet MS",sans-serif}
+.plate b{display:block;color:var(--sky);font: bold 11pt/1.25 var(--mono);margin-bottom:2mm}
+.title aside{color:var(--ink);background:var(--ice);border-color:var(--sky)}
+.rail{display:flex;gap:3mm;align-items:center;margin:3mm 0 6mm;font:bold 11pt/1.3 var(--mono)}
+.rail span{flex:1;background:#e9f1ff;color:var(--ink);padding:3mm;text-align:center;border-top:1mm solid var(--accent)}
+.rail .bad{background:#ffe1e7;border-color:#951830}
+@media screen and (max-width:700px){
+ nav{font-size:clamp(8pt,2.5vw,11pt);gap:.75em;justify-content:space-evenly}
+ .plate{grid-template-columns:1fr;gap:2mm}
+ .rail{font-size:9pt;gap:1mm}
+ .rail span{padding:2mm 1mm}
+ pre{padding:3mm;font-size:9.5pt}
+ code{font-size:.93em}
+}
+@media print{nav{display:none}}

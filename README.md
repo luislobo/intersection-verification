@@ -20,10 +20,13 @@ counterexample when you add the missing requirement.
 
 ## White papers
 
-[State machines](papers/01-state-machines.html) uses four cards to explain
-how two handlers can each pass a test and still give conflicting greens.
-Read the HTML file locally or print it on A4. The [series guide](papers/README.md)
-connects the worked example to the planned papers on TLA+ and Lean 4.
+Follow one crossing through three short papers. Read them offline in a
+browser or print them on A4. The [series guide](papers/README.md) connects
+the experiments and explains how to reproduce the results.
+
+1. [State machines](papers/01-state-machines.html) — Draw four cards and find the bug that two passing tests miss.
+2. [TLA+ and TLC](papers/02-tla-and-tlc.html) — Trace the conflicting greens, repair the grant and discover how one road can still wait forever.
+3. [Lean 4](papers/03-lean-4.html) — Prove the repaired rules safe, break one branch and see why an all-red controller can still pass the proof.
 
 ## Teach a 30-minute workshop
 

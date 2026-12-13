@@ -4,12 +4,13 @@ The exercises, diagrams and controllers here are teaching models of simplified s
 
 ## Workshops and white papers
 
-The [six workshops](workshops/README.md) and [state machines paper](papers/README.md)
-adapt the course examples for a whiteboard. The first paper uses Lamport’s
-state and step vocabulary, Wayne’s distinction between conflict and eventual
-service, and Prisma’s cinema example. The workshops also draw on the Lean
-team’s proof exercises, Kuppe’s trace validation work and Featonby’s treatment
-of retries. The links below and the slides’ speaker notes identify each source.
+The [six workshops](workshops/README.md) and [three white papers](papers/README.md)
+follow the same crossing. Papers I and II use Lamport’s state and step
+vocabulary, Wayne’s treatment of actions and progress, and Prisma’s cinema
+example. Paper III uses the Lean team’s account of propositions, tactics
+and inductive types. Each paper ends with links for further reading.
+The workshops also draw on Kuppe’s trace validation work and Featonby’s
+treatment of retries. See the speaker notes for individual credits.
 
 ## From cards to specifications
 
@@ -20,6 +21,7 @@ of retries. The links below and the slides’ speaker notes identify each source
 ## Reading proofs
 
 - The Lean team, *Theorem Proving in Lean 4*, [Propositions and Proofs](https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/) and [Tactics](https://lean-lang.org/theorem_proving_in_lean4/Tactics/). Follow how tactics change the proof state, then try the lamp cases in [F5](foundations/05-lean.md).
+- The Lean team, [Inductive Types](https://lean-lang.org/theorem_proving_in_lean4/Inductive-Types/) in *Theorem Proving in Lean 4*. Compare the constructors of `Step` and `Reachable` on pages 4 and 6 of [Paper III](papers/03-lean-4.html).
 - David Thrane Christiansen, [Functional Programming in Lean](https://lean-lang.org/functional_programming_in_lean/). For developers moving from executable definitions to proofs about the functions they wrote.
 - The Lean team, [Validating Proofs](https://lean-lang.org/doc/reference/latest/ValidatingProofs/). Background for the dependency reports printed by the lab checker.
 

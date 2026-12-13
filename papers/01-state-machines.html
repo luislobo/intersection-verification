@@ -4,65 +4,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="author" content="Luis Lobo">
 <title>State machines · How two correct-looking handlers give conflicting greens</title>
-<style>
-:root{--ink:#101c34;--paper:#ffffff;--accent:#123fc4;--ice:#bcdeff;--sky:#95d7ff;--line:#c7d1e0;--mono:Consolas,"Liberation Mono",monospace}
-*{box-sizing:border-box}
-body{margin:0;color:var(--ink);background:#e1e8f4;font:12pt/1.43 Georgia,"Times New Roman",serif}
-article{display:flex;flex-direction:column;width:min(210mm,100%);min-height:297mm;padding:15mm 18mm 13mm;margin:24px auto;background:var(--paper);box-shadow:0 6px 20px #0c36351c}
-header,footer,.label,figcaption,th{font:bold 9.7pt/1.3 var(--mono);letter-spacing:.035em;text-transform:uppercase}
-header,footer{display:flex;justify-content:space-between;align-items:center;gap:1em;border-top:1px solid var(--ink);padding-top:3mm}
-header{border-width:3px;margin-bottom:10mm}
-footer{margin-top:auto;font-size:9pt}
-header span,.label,footer span,a{color:var(--accent)}
-h1,h2,h3,p,figure{margin:0}
-h1,h2{font-weight:normal;letter-spacing:-.045em;line-height:1.06;text-wrap:balance;margin-bottom:6mm}
-h1{font-size:50pt}
-h2{font-size:32pt}
-h3{font-size:16pt;margin:3mm 0 2mm;letter-spacing:-.02em}
-p{margin-bottom:3mm;text-wrap:pretty}
-strong{font-weight:bold}
-.lead{font-size:15pt;line-height:1.34;letter-spacing:-.012em;margin-bottom:5mm}
-.label{display:block;margin-bottom:4mm}
-figure{margin:3mm 0 5mm;break-inside:avoid}
-figcaption{font-weight:normal;text-transform:none;letter-spacing:0;font-size:9.5pt;margin-top:2mm}
-svg{display:block;width:100%;background:#0b172c;font-family:Candara,"Trebuchet MS",sans-serif}
-table{border-collapse:collapse;width:100%;margin:3mm 0 5mm;font:12pt/1.3 Candara,"Trebuchet MS",sans-serif}
-td,th{padding:2.5mm 3mm;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-th{background:var(--ink);color:white}
-td:first-child{font-weight:bold}
-.danger{background:#ffe1e7}
-aside{margin:3mm 0 5mm;padding:4mm 5mm;border-left:1.2mm solid var(--accent);background:#edf3ff;font:13pt/1.36 Candara,"Trebuchet MS",sans-serif}
-code,pre{font: .9em/1.45 var(--mono)}
-pre{padding:4mm 5mm;background:#0b172c;color:var(--ice);white-space:pre-wrap;overflow-wrap:anywhere;margin:2mm 0 4mm}
-.refs p{font:11.2pt/1.33 Candara,"Trebuchet MS",sans-serif;margin-bottom:2.5mm}
-.title{background:#0b172c;color:var(--paper)}
-.title header,.title footer{border-color:var(--ice)}
-.title span{color:var(--sky)}
-.title .lead{font-size:20pt}
-.sequence{display:grid;grid-template-columns:repeat(3,1fr);gap:3mm;margin:7mm 0}
-.sequence figure{margin:0}
-.sequence img{display:block;width:100%;border-radius:2mm}
-.sequence figcaption{font-size:11pt;color:var(--sky);font-weight:bold}
-@media screen and (max-width:620px){.sequence{grid-template-columns:1fr;gap:6mm}}
-.title h3{color:var(--ice)}
-.title footer{margin-top:auto}
-@media screen and (max-width:700px){
- article{min-height:auto;padding:7vw;margin:0 0 12px}
- h1{font-size:10vw}h2{font-size:8vw}header,footer{font-size:8pt}
- article>*{min-width:0;overflow-wrap:anywhere}
- td,th{font-size:10pt;padding:1.5mm 1mm;letter-spacing:0}
- table{table-layout:fixed}
- article:nth-of-type(5) table{table-layout:auto}
- article:nth-of-type(5) td,article:nth-of-type(5) th{font-size:9pt;padding:1.5mm .7mm}
- th{hyphens:auto}footer{margin-top:6mm}
-}
-@page{size:A4;margin:0}
-@media print{
- html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
- article{margin:0;box-shadow:none;break-after:page;height:297mm}
- article:last-child{break-after:auto}
-}
-</style>
+<link href="paper.css" rel="stylesheet">
+<body>
+<nav aria-label="White papers"><a href="01-state-machines.html" aria-current="page">01 &nbsp;State machines</a><a href="02-tla-and-tlc.html">02 &nbsp;TLA+ and TLC</a><a href="03-lean-4.html">03 &nbsp;Lean 4</a></nav>
 <article class="title">
 <header>Intersection Verification <span>White paper 01 / 03</span></header>
 <span class="label">Engineering for developers &nbsp; · &nbsp; Luis Lobo</span>
@@ -148,7 +92,7 @@ pre{padding:4mm 5mm;background:#0b172c;color:var(--ice);white-space:pre-wrap;ove
 <h2>The controller that passes by doing nothing</h2>
 <p class="lead">Break the East grant again. This time let it report success and leave both lamps red. Which rule catches it?</p>
 <p>The conflict invariant still holds. To tell an idle intersection from a failed grant, record an additional fact. Has the controller issued the East grant? In this experiment there is exactly one grant, and we look immediately afterward, before any Clear.</p>
-<table>
+<table class="observations">
 <tr><th>Observation</th><th>Issued?</th><th>Green</th><th>No conflict?</th><th>Grant worked?</th></tr>
 <tr><td>Start</td><td>No</td><td>Neither</td><td>Yes</td><td>Pending</td></tr>
 <tr class="danger"><td>Stuck grant</td><td>Yes</td><td>Neither</td><td>Yes</td><td>No</td></tr>
@@ -164,7 +108,7 @@ pre{padding:4mm 5mm;background:#0b172c;color:var(--ice);white-space:pre-wrap;ove
 <article>
 <header>Intersection Verification <span>05 &nbsp; / &nbsp; From paper to evidence</span></header>
 <h2>Can a tool find the same path?</h2>
-<p>Keep the four cards and the corrected table. In the next paper we will translate each part into TLA+, a language for describing systems that change over time. TLC, its model checker, can explore the finite set of reachable states and report a path that breaks a rule.</p>
+<p>Keep the four cards and the corrected table. Paper II translates each part into TLA+, a language for describing systems that change over time. TLC, its model checker, can explore the finite set of reachable states and report a path that breaks a rule.</p>
 <table>
 <tr><th>Bring from this paper</th><th>Question for the next paper</th></tr>
 <tr><td>The set of green lamps</td><td>Which values can the state variable hold?</td></tr>
@@ -176,7 +120,7 @@ pre{padding:4mm 5mm;background:#0b172c;color:var(--ice);white-space:pre-wrap;ove
 <p>From the <a href="https://github.com/luislobo/intersection-verification">course repository</a>, follow the README setup for Python, Java, TLC and Lean 4. Choose a new output directory. Predict the results before running the command.</p>
 <pre>python3 scripts/check.py --lesson 1 --evidence run-01</pre>
 <p>Inside <code>run-01/lesson-1/</code>, compare <code>OneWayBroken.tlc.log</code> with <code>OneWay.tlc.log</code>. Look for both greens in state 3 and three distinct states after repair. Compare <code>AllRedSafety.tlc.log</code> and <code>AllRedEffect.tlc.log</code> to see the same stuck grant pass one check and fail the other.</p>
-<p><strong>Paper III will return to the argument on page 4.</strong> Lean 4 can check a proof that each permitted kind of step leaves a safe snapshot. We will break the South branch and ask why the proof fails. The trace from Paper II will tell us whether that bad step can actually be reached.</p>
+<p><strong>Paper III returns to the argument on page 4.</strong> Lean 4 can check a proof that each permitted kind of step leaves a safe snapshot. There we break the South branch and ask why the proof fails. The trace from Paper II tells us whether that bad step can actually be reached.</p>
 <div class="refs">
 <h3>Sources and further reading</h3>
 <p>Leslie Lamport, <a href="https://lamport.azurewebsites.net/tla/high-level-view.html">A High-Level View of TLA+</a>, informs the distinction between states, steps and behaviors. Hillel Wayne’s <a href="https://learntla.com/core/temporal-logic.html">Temporal Properties</a> informs the recurring-service example.</p>
@@ -184,4 +128,5 @@ pre{padding:4mm 5mm;background:#0b172c;color:var(--ice);white-space:pre-wrap;ove
 </div>
 <footer>Part I &nbsp; / &nbsp; State machines <span>06 &nbsp; / &nbsp; 06</span></footer>
 </article>
+</body>
 </html>
