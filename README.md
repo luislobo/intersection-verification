@@ -5,6 +5,19 @@ Lean 4 proof about a single snapshot, then use TLA+ and TLC to find the
 sequence that breaks the rule. As the roads get more complex, follow a
 vehicle through the crossing and reproduce a stale sensor event in Python.
 
+## Foundations
+
+**New to both tools?** [Start with the seven Foundations chapters](foundations/README.md).
+Use four paper cards to find a bug that two passing tests miss. Learn
+the logic behind TLA+, how TLC explores a model and what Lean checks
+in a proof. You can read the whole sequence without installing anything.
+
+The final chapter asks [why two red lights can pass every conflict
+check](foundations/06-all-red.md). Run the experiment to see the
+counterexample when you add the missing requirement.
+
+## Hands-on lessons
+
 | Lesson | Road layout | What you will do |
 | --- | --- | --- |
 | [0. Your first Lean proof](lessons/00-start-here.md) | Two conflicting movements | Read a goal, prove one snapshot safe and explain a contradiction |
@@ -57,6 +70,11 @@ runs the same checker on pull requests and pushes to `main`. Download
   It checks `Solved.lean` and its theorem dependencies, then introduces two
   greens in `ExerciseBroken.lean`. Compare `starter.lean.log`,
   `solution.lean.log` and `exercise-broken.lean.log`.
+- **Foundations F6** runs with `--lesson 1`. Inside `lesson-1/` compare
+  `AllRedSafety`, `AllRedEffect` and `GrantEffect`. Each has a TLC log,
+  a generated Lean file and its proof log. The checker requires both
+  tools to accept the no-conflict rule on the stuck grant, reject the
+  incorrect effect and accept the repair.
 - **Lessons 1–4** check the fixed TLC and Lean models and require the
   deliberate faults to reproduce their expected failures. Compare the
   broken TLC trace with `Broken.lean` and `broken.lean.log`.

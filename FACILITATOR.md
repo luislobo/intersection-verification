@@ -9,6 +9,30 @@ Use this series with developers who have written tests and are new to formal met
 | 3 | [Two-way × two-way](lessons/03-two-way.md) | Identify which part of the proof stays useful when a new movement is added |
 | Follow-up | [Capstone](lessons/04-capstone.md) | Produce a failing trace, a corrected rule, and an observable test scenario |
 
+## Before the first lab
+
+Offer [Foundations](foundations/README.md) as pre-reading or a separate
+paper session. Keep the answers folded until each pair has made a
+prediction. No tool installation is needed for the discussion.
+
+1. Give each pair four cards. Ask one person to play each handler in
+   [F0](foundations/00-why.md). Draw the reachable cards with the shared
+   guard in [F1](foundations/01-states.md). Have them translate one card
+   into a set and a Boolean pair using [F2](foundations/02-logic.md).
+2. Ask one person to propose a transition and the other to check the
+   three lines of `GrantSouth` in [F3](foundations/03-tla.md). Switch
+   roles to explain the last arrow in [F4](foundations/04-tlc.md).
+3. Give each pair the goal in [F5](foundations/05-lean.md). Ask them to
+   name the evidence above `⊢` and the claim to its right. Then show the
+   two red lamps in [F6](foundations/06-all-red.md). Have them predict
+   which checks will pass before showing any output.
+
+For the optional live demonstration, run `python3 scripts/check.py --lesson 1`
+with the [lab tools](README.md#run-the-exercises). Ask why adding the
+`issued` flag matters. Can a photograph of two red lamps distinguish
+waiting from a failed grant? Ask for three separate statements about
+conflicts, grant effects and eventual service.
+
 ## First session walkthrough
 
 - **First 10 minutes** — Draw the four snapshots. Ask everyone to mark the
