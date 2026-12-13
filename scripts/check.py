@@ -151,27 +151,7 @@ def check_grant_effect(lean, tlc, evidence):
           "failed east grant and accepted the repair.")
 
 
-def check_lesson(number, java, lean, jar, evidence):
-    model, config, invariant, proof, old, new, broken_case = LESSONS[number]
-    tlc = [java, "-Xmx512m", "-XX:+UseParallelGC", "-cp", str(jar), "tlc2.TLC", "-workers", "1"]
-
-    for broken in (False, True):
-        variant = config + ("Broken" if broken else "")
-        status, output = run(
-            tlc + ["-metadir", str(evidence / variant), "-config", f"{variant}.cfg", f"{model}.tla"],
-            evidence / f"{variant}.tlc.log", cwd=TLA,
-        )
-        if broken:
-            violation = f"Invariant {invariant} is violated."
-            require(status == 12 and violation in output, f"Expected {violation}", output)
-            states = re.findall(r"^State (\d+):", output, re.MULTILINE)
-            require(states, "TLC did not print the counterexample.", output)
-            print(f"  TLC rejected {variant} at state {states[-1]}.")
-        else:
-            reachable = re.search(r"(\d+) distinct states found, 0 states left on queue", output)
-            require(status == 0 and reachable, f"TLC did not finish checking {variant}.", output)
-            print(f"Lesson {number}. TLC checked {reachable[1]} reachable states.")
-
+def check_proof(lean, evidence, proof, old, new, broken_case):
     proof_path = LEAN / f"{proof}.lean"
     status, output = run([lean, str(proof_path)], evidence / "fixed.lean.log")
     require(status == 0 and "warning:" not in output, "The fixed Lean proof failed.", output)
@@ -190,6 +170,53 @@ def check_lesson(number, java, lean, jar, evidence):
     )
     print(f"  Lean rejected the broken {broken_case} rule.")
 
+
+def check_config(tlc, evidence, model, config, expected, *markers):
+    status, output = run(
+        tlc + ["-metadir", str(evidence / config), "-config", f"{config}.cfg", f"{model}.tla"],
+        evidence / f"{config}.tlc.log", cwd=TLA,
+    )
+    require(status == expected and all(marker in output for marker in markers),
+            f"Unexpected result for {config}.", output)
+
+
+def check_service(tlc, lean, evidence):
+    for config in ("Safety", "Rotate"):
+        check_config(tlc, evidence, "Service", config, 0, "No error has been found",
+                     "4 distinct states found, 0 states left on queue")
+    for config, witness in (("PickAny", "Back to state"), ("Stopped", "Stuttering")):
+        check_config(tlc, evidence, "Service", config, 13,
+                     "Temporal properties were violated", witness)
+    print("Lesson 5. TLC found starvation and stuttering. Rotation with progress passed.")
+    check_proof(lean, evidence, "Service", "| .south => .east", "| .south => .south", "south")
+
+
+def check_lesson(number, java, lean, jar, evidence):
+    tlc = [java, "-Xmx512m", "-XX:+UseParallelGC", "-cp", str(jar), "tlc2.TLC", "-workers", "1"]
+
+    if number == 5:
+        return check_service(tlc, lean, evidence)
+
+    model, config, invariant, proof, old, new, broken_case = LESSONS[number]
+    for broken in (False, True):
+        variant = config + ("Broken" if broken else "")
+        status, output = run(
+            tlc + ["-metadir", str(evidence / variant), "-config", f"{variant}.cfg", f"{model}.tla"],
+            evidence / f"{variant}.tlc.log", cwd=TLA,
+        )
+        if broken:
+            violation = f"Invariant {invariant} is violated."
+            require(status == 12 and violation in output, f"Expected {violation}", output)
+            states = re.findall(r"^State (\d+):", output, re.MULTILINE)
+            require(states, "TLC did not print the counterexample.", output)
+            print(f"  TLC rejected {variant} at state {states[-1]}.")
+        else:
+            reachable = re.search(r"(\d+) distinct states found, 0 states left on queue", output)
+            require(status == 0 and reachable, f"TLC did not finish checking {variant}.", output)
+            print(f"Lesson {number}. TLC checked {reachable[1]} reachable states.")
+
+    check_proof(lean, evidence, proof, old, new, broken_case)
+
     if number == 1:
         check_grant_effect(lean, tlc, evidence)
 
@@ -205,10 +232,10 @@ def check_lesson(number, java, lean, jar, evidence):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lesson", type=int, choices=(0, *LESSONS))
+    parser.add_argument("--lesson", type=int, choices=range(6))
     parser.add_argument("--evidence", type=Path, help="store check output in a new directory")
     args = parser.parse_args()
-    numbers = [args.lesson] if args.lesson is not None else [0, *LESSONS]
+    numbers = [args.lesson] if args.lesson is not None else range(6)
     lean = shutil.which("lean")
     require(lean, "Put Lean 4 on PATH.")
     if args.lesson != 0:
@@ -227,7 +254,7 @@ def main():
             lesson_dir.mkdir()
             if number in (0, 1):
                 check_exercise(number, lean, lesson_dir)
-            if number in LESSONS:
+            if number != 0:
                 check_lesson(number, java, lean, jar, lesson_dir)
 
     if args.evidence:
