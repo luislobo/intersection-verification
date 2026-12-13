@@ -2,15 +2,7 @@
 
 Both streets now carry opposing straight movements. The model also serves one protected left turn from the west approach to the north exit. The turn crosses westbound traffic in the model and runs in a group of its own.
 
-```text
-                    N
-          North ↑   │   ↓ South
-                    │
-W ─── East ───────► + ◄──── West ─── E
-        Left ──────↗│
-                    │
-                    S
-```
+![The protected left follows a curved route from west to north. All straight movements have STOP signals.](../diagrams/scenes/turn.jpg)
 
 ## Build a phase plan from compatible movements
 

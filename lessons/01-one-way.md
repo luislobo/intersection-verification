@@ -4,16 +4,9 @@
 exactly three reachable? You will find a bad sequence with TLC and prove
 a rule about every possible controller step in Lean.
 
-Two movements cross at `+`. Eastbound traffic enters from the west. Southbound traffic enters from the north. The first model tracks which directions have permission to enter.
+The two permitted routes cross in the middle. Eastbound traffic enters from the west. Southbound traffic enters from the north. The first model tracks which directions have permission to enter.
 
-```text
-                N
-                │
-                ↓ South
-W ─── East ───► + ─── E
-                │
-                S
-```
+![East has permission to cross. South must wait.](../diagrams/scenes/east.jpg)
 
 ## Give one movement permission
 

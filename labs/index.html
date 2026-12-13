@@ -8,8 +8,8 @@
       box-sizing: border-box;
     }
     body {
-      background: #f5f2e8;
-      color: #143338;
+      background: #ffffff;
+      color: #101c34;
       margin: 0;
       font:
         16px/1.55 'Trebuchet MS',
@@ -39,7 +39,7 @@
       text-transform: uppercase;
     }
     header {
-      border-bottom: 1px solid #b8c4b7;
+      border-bottom: 1px solid #c7d1e0;
       padding-bottom: 14px;
     }
     h1,
@@ -65,20 +65,20 @@
         sans-serif;
       padding: 11px 15px;
       color: inherit;
-      background: #fffdf6;
-      border: 1px solid #93a39a;
+      background: #ffffff;
+      border: 1px solid #8494ac;
       border-radius: 6px;
       cursor: pointer;
     }
     button:hover:not(:disabled),
     select:hover {
-      border-color: #104e48;
-      box-shadow: 0 0 0 1px #104e48;
+      border-color: #123fc4;
+      box-shadow: 0 0 0 1px #123fc4;
     }
     button:focus-visible,
     select:focus-visible,
     a:focus-visible {
-      outline: 3px solid #ef773d;
+      outline: 3px solid #123fc4;
       outline-offset: 3px;
     }
     button:disabled {
@@ -86,9 +86,9 @@
       cursor: default;
     }
     .grant {
-      background: #12645b;
+      background: #123fc4;
       color: #fff;
-      border-color: #12645b;
+      border-color: #123fc4;
     }
     .grid {
       display: grid;
@@ -100,11 +100,11 @@
       width: 100%;
       display: block;
       border-radius: 13px;
-      background: #17423d;
+      background: #142542;
     }
     .panel {
-      background: #fffdf6;
-      border: 1px solid #d7d8ca;
+      background: #ffffff;
+      border: 1px solid #c7d1e0;
       padding: 18px;
       border-radius: 13px;
     }
@@ -115,13 +115,13 @@
     #notice {
       min-height: 75px;
       padding: 11px 13px;
-      background: #dceee3;
+      background: #edf3ff;
       margin: 12px 0;
-      border-left: 4px solid #147363;
+      border-left: 4px solid #123fc4;
     }
     #notice.error {
-      background: #ffdfcd;
-      border-color: #b84217;
+      background: #ffe1e7;
+      border-color: #ac1127;
     }
     #history {
       max-height: 139px;
@@ -133,24 +133,24 @@
     }
     li {
       padding: 4px;
-      border-top: 1px solid #dbdfd6;
+      border-top: 1px solid #c7d1e0;
     }
     pre {
       font:
         15px/1.7 ui-monospace,
         monospace;
       white-space: pre-wrap;
-      color: #bff3db;
-      background: #113337;
+      color: #bcdeff;
+      background: #142542;
       padding: 18px;
       border-radius: 9px;
     }
     #proof {
-      border-top: 1px solid #a6bdb4;
+      border-top: 1px solid #c7d1e0;
       padding: 26px 0;
     }
     button[aria-pressed='true'] {
-      background: #15473f;
+      background: #142542;
       color: #fff;
     }
     #explain {
@@ -158,10 +158,10 @@
     }
     footer {
       font-size: 14px;
-      color: #405656;
+      color: #344b69;
     }
     a {
-      color: #056355;
+      color: #123fc4;
     }
     label {
       display: flex;
@@ -215,42 +215,7 @@
     </div>
     <div class="grid">
       <div>
-        <svg role="img" aria-labelledby="diagram" viewBox="0 0 470 350">
-          <title id="diagram">East and south both red</title>
-          <defs>
-            <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
-              <circle cx="3" cy="3" r=".85" fill="#84a88a" opacity=".5" />
-            </pattern>
-            <g id="car">
-              <rect width="41" height="22" rx="6" fill="#efb961" />
-              <rect x="9" y="2" width="24" height="18" rx="4" fill="#15313b" />
-              <rect x="13" y="2" width="13" height="18" rx="3" fill="#ffd08a" />
-            </g>
-          </defs>
-          <rect width="470" height="350" fill="url(#dots)" />
-          <path d="M0 185H470M255 0V350" stroke="#96ab9b" stroke-width="102" />
-          <path d="M0 185H470M255 0V350" stroke="#233337" stroke-width="92" />
-          <path d="M189 141v88M211 118h88" stroke="white" stroke-width="5" />
-          <path
-            d="M330 185H470M255 250V350"
-            stroke="#a7bbba"
-            stroke-width="2"
-            stroke-dasharray="12 10"
-          />
-          <g fill="#eeeede" font-family="monospace" font-size="17" font-weight="bold">
-            <text x="20" y="116">EAST →</text>
-            <text x="320" y="39">SOUTH ↓</text>
-            <text x="149" y="301" id="eastText" text-anchor="middle">RED</text>
-            <text x="368" y="113" id="southText" text-anchor="middle">RED</text>
-          </g>
-          <use href="#car" x="128" y="174" />
-          <use href="#car" x="70" y="174" />
-          <use href="#car" transform="translate(266 56) rotate(90)" />
-          <g stroke="#0a2224" stroke-width="7">
-            <circle id="east" cx="149" cy="259" r="18" />
-            <circle id="south" cx="368" cy="73" r="18" />
-          </g>
-        </svg>
+        <div id="diagram"></div>
       </div>
       <div class="panel">
         <div class="row"><small id="hint">Choose a grant</small><small id="counter"></small></div>
@@ -298,6 +263,7 @@
       >.
     </footer>
   </main>
+  <script src="../workshops/scenes.js"></script>
   <script>
     const el = (id) => document.getElementById(id)
     const road = { E: 'East', S: 'South' }
@@ -315,16 +281,8 @@
       return !green.size && (rule() !== 'rotate' || d === turn)
     }
     function show(message, error = false) {
-      const names = []
-      for (const key of ['E', 'S']) {
-        const name = road[key].toLowerCase(),
-          go = green.has(key)
-        el(name).setAttribute('fill', go ? '#88fdd6' : '#ff7457')
-        el(name + 'Text').textContent = go ? 'GREEN' : 'RED'
-        names.push(road[key] + ' ' + (go ? 'green' : 'red'))
-        el(key).disabled = !allowed(key)
-      }
-      el('diagram').textContent = names.join(', ')
+      for (const key of ['E', 'S']) el(key).disabled = !allowed(key)
+      el('diagram').innerHTML = trainingScenes.crossing('one', [...green].join(''))
       el('C').disabled = !green.size
       el('notice').textContent = message
       el('notice').className = error ? 'error' : ''

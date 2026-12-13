@@ -4,6 +4,8 @@ The controller reports that it granted east. A driver sends you two
 photos. Both lamps are red in both photos. The dashboard says that every
 check for conflicting greens passed.
 
+![One-way crossing. The yellow car faces east, the blue car faces south and both signals say STOP.](../diagrams/scenes/start.jpg)
+
 **Which of those three observations must be wrong?** Make a prediction
 before you read on.
 

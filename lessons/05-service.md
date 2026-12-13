@@ -10,6 +10,10 @@ and again**. This is a liveness property.
 
 ## Try a schedule
 
+![South has green. The yellow car on East is waiting at red.](../diagrams/scenes/south.jpg)
+
+One snapshot looks safe. How many times could this same snapshot recur before East gets a turn?
+
 Open [the crossing](../labs/index.html) locally in a browser. Select
 free choice, grant south and clear twice. Read the history. Which state
 could the controller return to forever? Select alternating turns and

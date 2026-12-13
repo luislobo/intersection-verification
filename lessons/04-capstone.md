@@ -6,6 +6,10 @@ Use the two-way intersection from lesson 3. Suppose the controller learns that a
 
 ## Build the exercise
 
+![The East and South signals are red. Car 2 is inside and the controller still records ID 2.](../diagrams/scenes/handoff.jpg)
+
+Only the two movements relevant to the delayed message are shown. What should change when a second departure for car 1 arrives?
+
 1. Draw a sequence where the first eastbound vehicle leaves, a second eastbound vehicle enters, and the old departure arrives again. Mark when the next conflicting green would become available.
 2. Extend the state machine to distinguish successive occupants of the same movement. Give each tracked arrival an identifier. An exit message clears a slot only when its identifier matches the current occupant.
 3. Add a bounded TLA+ configuration with two distinct eastbound IDs and at most one retained stale exit message. Check that a conflicting green cannot open while a vehicle remains inside. Keep the message and physical occupancy as separate state so the invariant can expose a false clear.

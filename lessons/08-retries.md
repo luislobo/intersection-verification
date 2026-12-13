@@ -32,6 +32,10 @@ event directly. No clock or timer delivery guarantee is assumed.
 
 ## Round 5 · Lose the response
 
+![The ledger lists Ana for B3 with one confirmed ticket.](../diagrams/scenes/ticket.jpg)
+
+The ledger has one ticket for Ana. The buyer may still be waiting for a reply.
+
 ```mermaid
 sequenceDiagram
     participant A as Ana

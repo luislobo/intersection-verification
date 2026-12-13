@@ -6,6 +6,9 @@ extract it first. The labs use local JavaScript and need no server.
 Changing a policy resets its scenario. Follow the linked lessons to
 run the independent formal checks.
 
+Keep the sibling `workshops` directory with `labs`. Both labs load their
+illustrations and [renderer](../workshops/scenes.js) from it.
+
 | Lab | Try first | Then |
 | --- | --- | --- |
 | [Crossing](index.html) | Grant south and clear twice. Repeat with alternating turns. | [Service](../lessons/05-service.md) |

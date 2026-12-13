@@ -2,14 +2,7 @@
 
 The horizontal street now has opposing straight movements. They use separate paths and may have green together. Southbound still crosses both.
 
-```text
-                   N
-                   ↓ South
-W ─── East ──────► + ─── E
-W ──────────────── + ◄── West ─ E
-                   │
-                   S
-```
+![All three lamps are red. An eastbound car is still in the crossing, in the lower of two horizontal lanes.](../diagrams/scenes/clearance.jpg)
 
 ## Keep track of vehicles after red
 

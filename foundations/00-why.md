@@ -4,14 +4,7 @@ Two one-way streets cross. One lamp controls traffic going east, the
 other controls traffic going south. A green lamp gives permission to
 enter. A **grant** is the controller’s decision to give that permission. Ignore turn signals, timing and cars already inside for now.
 
-```text
-              South
-                ↓
-              [red]
-                │
-East → [red] ───┼───
-                │
-```
+![One-way crossing. The yellow car faces east, the blue car faces south and both signals say STOP.](../diagrams/scenes/start.jpg)
 
 You're reviewing a change to the controller. Both tests pass.
 

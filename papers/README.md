@@ -12,6 +12,9 @@ a safety argument and the all-red challenge. No installation is needed
 to work through the argument. To create a print copy, select A4, 100%
 scale and background graphics. Disable browser headers and footers.
 
+Keep the sibling `diagrams/scenes` folder with the HTML paper for the three
+cover images. The printed PDF embeds those images.
+
 Try [workshop 1](../workshops/index.html#1/1) with a partner. Bring the
 four cards back for the two continuations below. These are outlines for
 future papers.

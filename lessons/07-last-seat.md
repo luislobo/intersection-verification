@@ -4,6 +4,8 @@ An usher scans two valid-looking confirmations for seat B3. The
 database contains one owner. How could both customers have seen a
 success message?
 
+![Seat B3 shows Ben as owner. Ana and Ben both have confirmations for B3.](../diagrams/scenes/cinema.jpg)
+
 [Prisma's cinema reservation example](https://www.prisma.io/docs/orm/v7/prisma-client/queries/transactions#scenario-reserving-a-seat-at-the-cinema)
 inspired this race. Prisma uses a version check. Here we allow no
 releases during the sale, so checking that the seat is still empty

@@ -49,6 +49,8 @@ observation visible to TLC.
 <details>
 <summary>Compare the evidence</summary>
 
+![Row 7 of the faulty trace. The controller records an empty crossing while car 2 is still inside.](../diagrams/scenes/stale.jpg)
+
 | Row | Event | Correct record | Faulty record | Physical occupant |
 | --- | --- | --- | --- | --- |
 | 6 | Close | 2 | 2 | 2 |

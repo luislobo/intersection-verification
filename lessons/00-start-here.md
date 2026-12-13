@@ -8,11 +8,7 @@ Imagine you are reviewing a controller for two one-way streets. Eastbound
 traffic and southbound traffic cross at the same spot. A teammate says
 “the lights are safe.” What would you look for in a photograph to disprove it?
 
-```text
-                 South
-                   ↓
-East ────────────► +
-```
+![One-way crossing. The yellow car faces east, the blue car faces south and both signals say STOP.](../diagrams/scenes/start.jpg)
 
 Our first rule is **at least one lamp must be red**. Either direction can
 have green. Both can wait. Mark the forbidden row before you run Lean.

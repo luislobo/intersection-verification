@@ -9,8 +9,8 @@
     }
     body {
       margin: 0;
-      background: #f4f1e9;
-      color: #152c32;
+      background: #ffffff;
+      color: #101c34;
       font:
         16px/1.55 'Trebuchet MS',
         sans-serif;
@@ -30,7 +30,7 @@
       flex-wrap: wrap;
     }
     header {
-      border-bottom: 1px solid #c2c9c3;
+      border-bottom: 1px solid #c7d1e0;
       padding-bottom: 16px;
     }
     small,
@@ -58,15 +58,15 @@
       font: inherit;
       font-size: 15px;
       border-radius: 7px;
-      border: 1px solid #b5c2bd;
+      border: 1px solid #8494ac;
       padding: 10px 15px;
-      background: #fffefb;
+      background: #ffffff;
       color: inherit;
       cursor: pointer;
     }
     button:hover:not(:disabled),
     select:hover {
-      box-shadow: 0 0 0 2px #45ad9d;
+      box-shadow: 0 0 0 2px #123fc4;
     }
     button:disabled {
       opacity: 0.55;
@@ -74,7 +74,7 @@
     }
     button:focus-visible,
     select:focus-visible {
-      outline: 3px solid #ef884e;
+      outline: 3px solid #123fc4;
       outline-offset: 2px;
     }
     #board {
@@ -89,15 +89,15 @@
       padding: 20px;
     }
     section {
-      background: #15383d;
+      background: #142542;
       color: #fff;
       display: grid;
       align-content: space-between;
       gap: 12px;
     }
     article {
-      background: #fffcf6;
-      border: 1px solid #d7dacd;
+      background: #ffffff;
+      border: 1px solid #c7d1e0;
       display: grid;
       grid-template-columns: 1fr auto;
       align-items: center;
@@ -117,46 +117,26 @@
       font-size: 15px;
     }
     article button {
-      background: #155e56;
+      background: #123fc4;
       color: white;
       border: none;
       font-weight: 600;
     }
-    #seats {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 8px;
-      max-width: 300px;
-      margin: auto;
+    #seats svg {
+      display: block;
       width: 100%;
-      padding: 12px 0;
-    }
-    .seat {
-      height: 30px;
-      border-radius: 9px 9px 5px 5px;
-      background: #416368;
-      border-bottom: 5px solid #34565c;
-      text-align: center;
-      color: #122;
-      font: bold 15px/27px system-ui;
-    }
-    .free {
-      background: #a2f1ce;
-      border-color: #65b68e;
-    }
-    .taken {
-      background: #ffb77e;
-      border-color: #d88759;
+      margin: 14px 0;
+      border-radius: 12px;
     }
     #monitor {
       padding: 14px 18px;
-      background: #d5eadf;
+      background: #edf3ff;
       border-radius: 10px;
       font-weight: 600;
     }
     #monitor.bad {
-      background: #ffd5c1;
-      color: #792403;
+      background: #ffe1e7;
+      color: #831932;
     }
     h2 {
       font-size: 19px;
@@ -168,11 +148,11 @@
     }
     li {
       padding: 5px 3px;
-      border-bottom: 1px solid #daddd5;
+      border-bottom: 1px solid #c7d1e0;
     }
     details {
       margin-top: 18px;
-      border-top: 1px solid #bdc9c4;
+      border-top: 1px solid #c7d1e0;
       padding-top: 14px;
     }
     summary {
@@ -180,11 +160,11 @@
       font-weight: bold;
     }
     a {
-      color: #096056;
+      color: #123fc4;
     }
     .foot {
       font-size: 14px;
-      color: #486362;
+      color: #344b69;
       margin-top: 24px;
     }
     .controls {
@@ -211,16 +191,6 @@
       section,
       article {
         padding: 15px;
-      }
-      #seats {
-        gap: 4px;
-        padding: 2px;
-      }
-      .seat {
-        height: 21px;
-        line-height: 19px;
-        font-size: 12px;
-        border-bottom-width: 3px;
       }
       #board {
         gap: 9px;
@@ -305,6 +275,7 @@
       >. All state stays in this tab.
     </div>
   </main>
+  <script src="../workshops/scenes.js"></script>
   <script>
     const $ = (id) => document.getElementById(id),
       names = ['Ana', 'Ben'],
@@ -345,11 +316,7 @@
     function render() {
       $('owner').textContent = owner ? 'Owner · ' + owner : 'Free'
       $('receipts').textContent = receipts.join(' + ') || 'None'
-      $('seats').innerHTML = Array.from({ length: 15 }, (_, i) =>
-        i === 7
-          ? '<span class="seat ' + (owner ? 'taken' : 'free') + '">B3</span>'
-          : '<span class="seat"></span>',
-      ).join('')
+      $('seats').innerHTML = trainingScenes.cinema(owner,receipts)
       keys.forEach((id, i) => {
         const s = state[i],
           btn = $(id)

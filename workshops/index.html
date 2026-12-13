@@ -39,6 +39,7 @@
 </div>
 <dialog id="panel"><div class="row"><strong class="small" id="label"></strong><button id="close" aria-label="Close">✕</button></div>
 <h2 id="heading"></h2><div id="sessions"></div><p id="cue"></p><div id="sources"></div></dialog>
+<script src="scenes.js"></script>
 <script>
 'use strict'
 const $ = id => document.getElementById(id)
@@ -46,7 +47,11 @@ const two = n => String(n).padStart(2,'0')
 const minutes = [2,4,4,5,4,5,4,2]
 const board = (title,...rows) => ({title,rows})
 const code = (title,...rows) => ({title,rows,code:true})
-const street = (...steps) => ({steps})
+const street = (...steps) => ({layout:'one',steps})
+const mixed = (...steps) => ({layout:'mixed',steps})
+const twoWay = (...steps) => ({layout:'full',steps})
+const replay = (...steps) => ({layout:'replay',steps})
+const sale = (...steps) => ({layout:'cinema',steps})
 const courses = [
 {
 name:'State machines & TLA+', lesson:'01-one-way',
@@ -118,27 +123,32 @@ board('Exit ticket','All allowed step cases','A path from the initial state','An
 name:'Clearance & protected turns',lesson:'03-two-way',sources:[],
 slides:[
 ['Red, but still occupied.','Add a westbound lane. An eastbound car enters just before the lights turn red. When can South get green?',
-street(['EW','East and West allowed'],['EWI','East enters'],['I','Close · car still inside']),'Two-way × one-way',
+mixed(['EW','East and West allowed',{waiting:true}],['EW','East enters',{inside:'East'}],
+      ['','Close · car still inside',{inside:'East'}]),'Two-way × one-way',
 'This is an abstract teaching model. We assume separate straight lanes and reliable knowledge of occupancy. Ask what a lamp photograph leaves out.'],
 ['Remember who is inside.','Keep a set of occupied movements. Close stops new entries. Leave removes a vehicle. Advance opens the next group.',
 board('A snapshot after Close','Current group · East and West','Green · empty','Inside · East'),'The current group survives Close.',
 'Model one slot per movement. Ask learners to distinguish closing an entrance from emptying a room.'],
 ['Guard the handoff.','While draining, all lamps are red. Advance must also wait until the last occupant leaves.',
-street(['I','Close · still occupied'],['I','Advance blocked'],['','East leaves'],['S','Advance to South']),'Check both conditions at the handoff.',
+mixed(['','Close · still occupied',{inside:'East'}],['','Advance blocked',{inside:'East'}],
+      ['','East leaves'],['S','Advance to South']),'Check both conditions at the handoff.',
 'Contrast permission with presence. In the mixed model the repaired guard gives twelve reachable states.'],
 ['Now add a left turn.','Both streets carry opposing traffic. Our model pairs opposite straight movements. The turn from west to north crosses the westbound path.',
-board('Two-way × two-way','East + West','North + South','Protected left alone'),'Close and drain between groups.',
+twoWay(['EW','East + West'],['','Close · drain'],['NS','North + South'],
+       ['','Close · drain'],['L','Protected left alone']),'Close and drain between groups.',
 'Sketch the turn. This compatibility table is a teaching assumption. The rule checks each distinct pair across both green and occupied movements.'],
 ['Draw the early opening.','Give one person a car token. Close the lights after entry. Let Advance ignore occupancy. Stop at the first conflict.',
-street(['EW','Start'],['EWI','Enter East'],['I','Close'],['SI','Advance too early']),'Whiteboard · mark green and inside separately.',
+mixed(['EW','Start',{waiting:true}],['EW','Enter East',{inside:'East'}],
+      ['','Close',{inside:'East'}],['S','Advance too early',{inside:'East'}]),'Whiteboard · mark green and inside separately.',
 'Ask whether a second car has to enter before the requirement fails. Compare the two sets after each action.',
 'State 4 already grants South while East is inside. No southbound car needs to enter.'],
 ['Fix the handoff.','Keep the car token on the board. Write the guard in plain English. Test it with a car present and with the crossing empty.',
 board('Try each condition','Green phase, nobody inside','Draining, East inside','Draining, empty'),'Which snapshot enables Advance?',
 'Ask pairs to drop one guard at a time. Distinguish waiting for an empty crossing from changing a live phase without closing.',
 'Only the last snapshot qualifies. Advance requires draining and an empty inside set.'],
-['Find the bad group.','Start with no occupants and keep it empty. On the board rotate through the three groups shown. Mark the first incompatible pair.',
-board('Deliberately faulty rotation','East + West → Close','North + South → Close','Left + West'),'Count the initial state as state 1.',
+['Find the bad group.','Start with no occupants and keep it empty. Draw each group before stepping to the next one. Mark the first incompatible pair.',
+twoWay(['EW','1 · East + West'],['','2 · Close'],['NS','3 · North + South'],
+       ['','4 · Close'],['LW','5 · Left + West']),'Count the initial state as state 1.',
 'Ask why stricter clearance cannot help. Have learners propose a replacement table and check distinct pairs again.',
 'State 5 offers Left and West together. Put Left in its own group, even if nobody has entered.'],
 ['Two checks to keep.','Name one defect in a transition and one defect in the phase plan. Give each a regression test.',
@@ -184,8 +194,9 @@ name:'Trace replay & stale messages',lesson:'06-replay',
 sources:[['Markus Kuppe · Replaying observations','https://github.com/lemmy/BlockingQueue'],['TLA+ community · Trace validation','https://www.docs.tlapl.us/using:tlc:trace_validation']],
 slides:[
 ['Which car just left?','Car 1 has gone. Car 2 enters the same lane. A duplicate departure message for car 1 arrives. Should the controller clear the lane?',
-street(['E','Car 1 has left'],['EI','Car 2 enters'],['I','Close · delayed message 1']),'Same movement, different occupants',
-'Assign the IDs to volunteers. A physical departure and the receipt of a message are distinct events.'],
+replay(['E','Car 1 has left',{record:0}],['E','Car 2 enters',{inside:2,record:2}],
+       ['','Close',{inside:2,record:2}],['','Delayed message 1',{inside:2,record:2}]),'Same movement, different occupants',
+'Only East and the conflicting South movement are modeled here. Assign the IDs to volunteers. A physical departure and the receipt of a message are distinct events.'],
 ['Keep two records.','The test driver knows which car is physically present. The controller knows only its own record. A delayed message can separate the two.',
 board('After car 2 enters','Physical occupant · 2','Recorded occupant · 2','Message in flight · departure 1'),'Zero will mean an empty slot.',
 'The harness supplies physical ground truth in this experiment. Ask whether ordinary production logs would have that independent observation.'],
@@ -196,15 +207,18 @@ board('One row at a time','Read event and vehicle ID.','Apply the model rule.','
 code('Pseudocode','if recorded == departed','  return empty','return recorded'),'A stale departure must preserve the slot.',
 'The replay uses IDs 1 and 2. Distinguish that concrete example from a theorem with different IDs as a hypothesis.'],
 ['Reconstruct the handoff.','Draw three columns for event, record and physical occupant. Fill in each row. At what point do the last two columns first differ?',
-board('Rows 1–5','1 · Start empty','2 · Enter 1    /    3 · Leave 1','4 · Receive 1    /    5 · Enter 2'),'Whiteboard · separate leaving from receiving.',
+replay(['E','1 · Start empty',{record:0}],['E','2 · Enter 1',{inside:1,record:1}],
+       ['E','3 · Leave 1',{record:1}],['E','4 · Receive 1',{record:0}],['E','5 · Enter 2',{inside:2,record:2}]),'Whiteboard · separate leaving from receiving.',
 'One partner controls events and the other controls records. Delay the message until row 4.',
 'At row 3 the record still says 1 while the lane is empty. Row 4 clears it. Both columns read 2 by row 5.'],
 ['Find the first wrong row.','The faulty controller clears the record on any departure. Replay this log against the ID guard. Which row would you report?',
-code('Observed · record / physical','6   Close          2 / 2','7   Receive 1      0 / 2','8   Advance        0 / 2'),'Cover row 8 while you inspect row 7.',
+replay(['','6 · Close',{inside:2,record:2}],['','7 · Receive 1',{inside:2,record:0}],
+       ['S','8 · Advance',{inside:2,record:0}]),'Pause at row 7 before showing row 8.',
 'Ask for the exact expected value and the observed value. Show that the first wrong update precedes the conflicting grant.',
 'Row 7 is the first mismatch. The guard expects record 2. The implementation reports 0.'],
 ['Write a regression.','Replay the delayed message with the guard restored. Say what happens on the next Advance attempt. Then let car 2 leave.',
-board('Continue the good trace','7 · Receive 1','8 · Attempt Advance','9–11 · Leave 2, Receive 2, Advance'),'Check the record and the visible outcome.',
+replay(['','7 · Receive 1',{inside:2,record:2}],['','8 · Blocked',{inside:2,record:2}],
+       ['','9 · Leave 2',{record:2}],['','10 · Receive 2',{record:0}],['S','11 · Advance',{record:0}]),'Check the record and the visible outcome.',
 'Ask for a test that rejects both a premature grant and a controller that stays blocked after the correct departure.',
 'Keep record 2 at row 7. Block at 8. Clear the record at 10, then allow Advance at 11.'],
 ['What is still unknown?','A complete replay of eleven rows passed. Give a teammate one claim this supports and one new experiment.',
@@ -216,24 +230,26 @@ board('Exit ticket','One schedule','Two vehicle IDs','One duplicated message'),'
 name:'One seat & safe retries',lesson:'08-retries',
 sources:[['Prisma · The cinema reservation race','https://www.prisma.io/docs/orm/v7/prisma-client/queries/transactions#scenario-reserving-a-seat-at-the-cinema'],['Malcolm Featonby · Request identity and retries','https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/']],
 slides:[
-['Who owns the last seat?','Ana and Ben both see seat B7 available. Each receives a confirmation. The database shows just one name.',
-{tickets:true},'One sale, two promises',
+['Who owns the last seat?','Ana and Ben both see seat B3 available. Each receives a confirmation. The database shows just one name.',
+{tickets:true},'Owner · Ben / Two confirmations',
 'Give two people paper tickets. Ask which promise the last database write erased from the visible field.'],
 ['Record the promises.','Keep the current owner and a set of confirmed buyers. In this one-sale model, at most one buyer should receive confirmation.',
 code('OneConfirmation','Cardinality(confirmed) <= 1','{Ana}       →  1','{Ana, Ben}  →  2'),'Count the promises customers can rely on.',
 'There are two buyers and no releases in this first model. The set catches different winners, but hides repeated issuance to the same buyer.'],
-['Check again at claim time.','A previous read can be stale. The guarded claim checks that B7 is still free and assigns it in one indivisible operation.',
+['Check again at claim time.','A previous read can be stale. The guarded claim checks that B3 is still free and assigns it in one indivisible operation.',
 board('Atomic claim','Seat still free?','Assign and confirm together.','Otherwise decline the claim.'),'One winner when both buyers finish.',
 'Compare this with the shared empty-set guard on the lamps. Atomicity is an assumption that a real storage implementation has to support.'],
 ['What if the reply vanishes?','Now track issuance by request key. The sale commits, but the reply is lost. A retry with the same intent should reuse the recorded result.',
 code('Lean 4 · retry_once','issue (issue count)','  = issue count','0 → 1 → 1'),'Idempotence · repeating has the same effect.',
 'Separate the two models. For retries we count tickets per key. A stable request identity and durable result connect a retry to the first issue.'],
 ['Race two buyers.','Assign Ana, Ben and a ledger keeper. Let both buyers read first. Then accept both writes without rechecking. Record owner and promises.',
-board('Whiteboard · seat B7','Ana reads free.','Ben reads free.','Ana claims, then Ben claims.'),'Write down every confirmation.',
+sale(['','Ana reads free',[]],['','Ben reads free',[]],['Ana','Ana claims B3',['Ana']],
+     ['Ben','Ben claims B3',['Ana','Ben']]),'Write down every confirmation.',
 'Cover the final owner until the ledger is complete. Ask if checking a single owner column would have caught the failure.',
 'Ben overwrites Ana. Both hold confirmations. The single owner field still looks valid.'],
 ['Replay with an atomic claim.','Run the same order again. Then reverse the claim order. For each run, mark the winning step and the losing response.',
-board('Two orders after both reads','Ana → Ben','Ben → Ana','Test the set of confirmations.'),'One assignment per run',
+sale(['','Both read free',[]],['Ana','Ana claims B3',['Ana']],['Ana','Ben declined',['Ana']],
+     ['','New run · both read free',[]],['Ben','Ben claims B3',['Ben']],['Ben','Ana declined',['Ben']]),'One assignment per run',
 'Switch roles halfway through. Ask what happens if nobody ever confirms. The finished-sale requirement catches an empty result.',
 'The first claimant wins. The second sees the occupied seat. The final set contains exactly one buyer in either order.'],
 ['Lose the reply.','Issue one ticket under key 1. Hide the reply. Retry key 1, then cancel it. Hold a new reservation under key 2. Deliver cancel 1 again.',
@@ -246,86 +262,6 @@ board('Exit ticket','Which request is this?','What may happen only once?','Where
 'For a booking, repeat the original key and intent. Check that the receipt is unchanged and only one ticket was issued.']
 ]}
 ]
-// Match the two signal heads on the 1536 × 1024 one-way illustration.
-// The cars mark the approaches. This model changes permissions only.
-function oneWay(lamps) {
-  const east = lamps.includes('E')
-  const south = lamps.includes('S')
-  function head(x, y, green, label, dx, dy) {
-    const red = green ? '#391b25' : '#ff404c'
-    const go = green ? '#21f598' : '#0b3124'
-    return `<g transform="translate(${x} ${y})">
-      <rect x="-37" y="-87" width="74" height="174" rx="16" fill="#080f1b" stroke="#e6edf7" stroke-width="4"/>
-      <circle cy="-54" r="22" fill="${red}"/>
-      <circle r="20" fill="#352a16"/>
-      <circle cy="54" r="22" fill="${go}"/>
-      <g transform="translate(${dx} ${dy})" fill="white" font-size="42" font-weight="bold">
-        <rect x="-162" y="-43" width="324" height="86" rx="15" fill="#0b172c" stroke="#fff" stroke-width="3"/>
-        <text x="-137" y="14">${label}</text>
-        <text data-lamp="${label}" x="134" y="14" text-anchor="end" fill="${green?'#64ffb7':'#ff9ca5'}">${green?'GO':'STOP'}</text>
-      </g>
-    </g>`
-  }
-  return `<svg viewBox="0 0 1536 1024" role="img" aria-label="East ${east?'green':'red'}, South ${south?'green':'red'}" font-family="Consolas, monospace">
-    <image width="1536" height="1024" href="one-way.png"/>
-    <g stroke="#071e2b" stroke-width="24" fill="none">
-      ${east?'<path id="east-route" d="M407 507H1198"/>':''}
-      ${south?'<path id="south-route" d="M742 279V790"/>':''}
-    </g>
-    <g stroke="#3bffa7" stroke-width="16" stroke-dasharray="30 16" fill="none">
-      ${east?'<use href="#east-route"/>':''}
-      ${south?'<use href="#south-route"/>':''}
-    </g>
-    ${east&&south?'<circle cx="742" cy="507" r="86" fill="#ac1127" stroke="white" stroke-width="7"/><path d="M700 465L784 549M784 465L700 549" stroke="white" stroke-width="18"/>':''}
-    ${head(446,608,east,'E →',-214,110)}
-    ${head(611,105,south,'S ↓',-214,0)}
-  </svg>`
-}
-function crossing(lamps) {
-  if (session !== 2 && session !== 4) return oneWay(lamps)
-  const on = key => lamps.includes(key)
-  const conflict = on('S') && (on('E') || on('I'))
-  const lane = session===2 ? 255 : 222
-  function car(x,y,angle,color) {
-    return `<g transform="translate(${x} ${y}) rotate(${angle})">
-    <rect x="-36" y="-18" width="80" height="42" rx="12" fill="#080f1c" opacity=".4"/>
-    <rect x="-40" y="-21" width="80" height="42" rx="12" fill="${color}" stroke="#0c1829" stroke-width="2"/>
-    <path d="M-29 -14 H-21 V14 H-29 Z M8 -16 L20 -12 V12 L8 16Z" fill="#233449"/>
-    <path d="M-16 -16 H5 M-16 16 H5" stroke="#0b172c" stroke-width="3"/>
-    <path d="M34 -15v9 M34 6v9" stroke="white" stroke-width="4"/>
-    <path d="M-37 -13v6 M-37 7v6" stroke="#c03d2c" stroke-width="4"/></g>`
-  }
-  function signal(x,y,dir,key) {
-    const green = on(key)
-    return `<g transform="translate(${x} ${y})"><rect width="143" height="42" rx="21" fill="#0b172c"/>
-    <circle cx="22" cy="21" r="12" fill="${green?'#29f19c':'#ff4a57'}"/>
-    <text x="43" y="28" fill="white" font-size="19" font-weight="bold">${dir} ${green?'GO':'STOP'}</text></g>`
-  }
-  return `<svg viewBox="0 0 620 440" role="img" aria-label="East ${on('E')?'green':'red'}, South ${on('S')?'green':'red'}${on('W')?', West green':''}${on('I')?', East inside':''}" font-family="Consolas, monospace">
-  <defs><pattern id="walk" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M15 0H0V15" stroke="#b1bdca" fill="none"/></pattern>
-  <g id="tree"><circle cx="6" cy="7" r="24" fill="#273a51" opacity=".3"/><circle r="24" fill="#5c8971" stroke="#2e504b" stroke-width="2"/><circle cx="-5" cy="-5" r="16" fill="#8daf7d"/><path d="M-9 5L8 -9M0 -1L-5 -12" fill="none" stroke="#44664f" stroke-width="3"/></g>
-  <g id="arrow"><path d="M-26 0H21M5 -16L22 0 5 16" fill="none" stroke="#ffffff" stroke-width="6"/></g></defs>
-  <rect width="620" height="440" fill="#354151"/>
-  <path d="M-10 140H204Q232 140 232 112V-10H-10Z M388 -10V112Q388 140 416 140H630V-10Z M630 300H416Q388 300 388 328V450H630Z M232 450V328Q232 300 204 300H-10V450Z" fill="#d2d9df" stroke="#f7faff" stroke-width="13"/>
-  <path d="M-10 125H196Q217 125 217 105V-10H-10Z M403 -10V105Q403 125 424 125H630V-10Z M630 315H424Q403 315 403 338V450H630Z M217 450V338Q217 315 196 315H-10V450Z" fill="url(#walk)"/>
-  <use href="#tree" x="55" y="49"/><use href="#tree" x="101" y="78"/><use href="#tree" x="166" y="42"/>
-  <use href="#tree" x="569" y="93"/><use href="#tree" x="461" y="374"/><use href="#tree" x="534" y="356"/><use href="#tree" x="573" y="398"/>
-  <use href="#tree" x="53" y="402"/><use href="#tree" x="149" y="395"/>
-  <g stroke="#ffffff" stroke-width="6" stroke-dasharray="9 6" opacity=".8"><path d="M245 118H375M245 319H375M209 154V287M411 154V287"/></g>
-  <path d="M190 ${lane===255?224:156}V285 M245 101H375" stroke="#ffffff" stroke-width="6"/>
-  ${lane===255?'<path d="M0 220H210M409 220H620" stroke="#ffcf4b" stroke-width="3" stroke-dasharray="18 10"/>':''}
-  <use href="#arrow" transform="translate(522 ${lane})"/>
-  <use href="#arrow" transform="translate(310 382) rotate(90)"/>
-  ${on('W')?'<use href="#arrow" transform="translate(100 181) rotate(180)"/>':''}
-  ${on('E')?`<path d="M175 ${lane}H612" stroke="#49ffae" stroke-width="6" stroke-dasharray="14 9"/>`:''}
-  ${on('S')?'<path d="M310 97V425" stroke="#49ffae" stroke-width="6" stroke-dasharray="14 9"/>':''}
-  ${car(on('I')?310:128,lane,0,'#ffca26')}
-  ${car(310,49,90,'#429aff')}
-  ${lane===255?car(481,181,180,'#f2f6ff'):''}
-  ${signal(46,324,'E →','E')}${signal(428,28,'S ↓','S')}
-  ${conflict?`<circle cx="310" cy="${lane}" r="47" fill="none" stroke="#ff445f" stroke-width="6" stroke-dasharray="9 5"/>`:''}
-  </svg>`
-}
 let session=0, page=0, frame=0
 const slide = () => courses[session].slides[page]
 function draw() {
@@ -334,17 +270,7 @@ function draw() {
   $('step').hidden = !steps
   $('frame').textContent = ''
   if (visual.tickets) {
-    $('art').innerHTML = `<svg viewBox="0 0 620 440" role="img" aria-label="Ana and Ben each hold a ticket for seat B7. The owner field shows Ben." font-family="Consolas, monospace">
-    <defs><pattern id="bars" width="17" height="9" patternUnits="userSpaceOnUse"><path d="M1 0V9 M5 0V9 M12 0V9" stroke="#0b172c" stroke-width="2"/><path d="M9 0V9" stroke="#0b172c" stroke-width="3"/></pattern></defs>
-    ${['Ana','Ben'].map((buyer,i)=>`<g transform="translate(78 ${42+i*158}) rotate(${i?3:-3} 230 70)" fill="#0b172c">
-    <path d="M0 0H464V52a16 16 0 0 0 0 32V136H0V84a16 16 0 0 0 0-32Z" fill="${i?'#94ceff':'#e0ecff'}"/>
-    <path d="M326 0V136" stroke="#0b172c" stroke-width="2" stroke-dasharray="6"/>
-    <text x="35" y="38" font-size="20">CINEMA 02  /  20:30</text>
-    <text x="35" y="80" font-size="32" font-weight="bold">${buyer} · Confirmed</text>
-    <rect x="35" y="97" width="247" height="21" fill="url(#bars)"/>
-    <text x="361" y="40" font-size="20">SEAT</text>
-    <text x="357" y="102" font-size="58" font-weight="bold">B7</text></g>`).join('')}
-    <text x="310" y="397" text-anchor="middle" fill="white" font-size="26">Owner field · Ben</text></svg>`
+    $('art').innerHTML = trainingScenes.cinema('Ben',['Ana','Ben'])
     $('caption').textContent=caption
   } else if (visual.machine) {
     $('art').innerHTML = `<svg viewBox="0 0 620 440" role="img" aria-label="From neither, grant East or South. A second grant reaches Both in the faulty model." font-family="Candara, sans-serif" fill="#ffffff" text-anchor="middle" font-size="26">
@@ -361,8 +287,10 @@ function draw() {
     <g font-size="21" fill="#e0ecff"><text x="114" y="137">Grant East</text><text x="506" y="137">Grant South</text><text x="110" y="318">Grant South</text><text x="510" y="318">Grant East</text></g></svg>`
     $('caption').textContent=caption
   } else if (steps) {
-    const [state, label] = steps[frame]
-    $('art').innerHTML = crossing(state)
+    const [state, label, details] = steps[frame]
+    $('art').innerHTML = visual.layout === 'cinema'
+      ? trainingScenes.cinema(state,details)
+      : trainingScenes.crossing(visual.layout,state,details)
     $('frame').textContent = (frame+1)+'/'+steps.length
     $('caption').textContent = label
     $('step').textContent = frame === steps.length-1 ? 'Replay ↺' : 'Step →'

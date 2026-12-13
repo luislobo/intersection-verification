@@ -5,14 +5,7 @@ You need a pencil and four scraps of paper. The diagrams and short
 exercises work without installing software. F6 includes an optional
 replay with the same tools as the labs.
 
-```text
-                    South
-                      ↓
-                    [red]
-                      │
-East ───► [red] ──────┼──────
-                      │
-```
+![One-way crossing. The yellow car faces east, the blue car faces south and both signals say STOP.](../diagrams/scenes/start.jpg)
 
 Keep one question in mind. **What would convince you that a signal
 controller does what you asked?** Each chapter adds one way to answer.

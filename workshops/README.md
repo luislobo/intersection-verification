@@ -19,13 +19,15 @@ stands alone. For a group new to formal methods, teach them in order.
   room. The choice stays in effect as you change slides and sessions.
 - The one-way illustration shows the permissions at each step. Read the
   STOP and GO labels beside the lights. The cars identify the approaches
-  and stay still. A cross marks conflicting grants. The clearance and
-  replay exercises use schematic views so a car can occupy the crossing.
-
+  and stay still. A cross marks a conflict.
+- In workshop 3, track the yellow car after Close. Then follow the protected
+  left from the west approach to the north exit. In workshop 5 compare the
+  ID on the car with the controller record after every message. In workshop 6
+  compare the name on B3 with the two confirmations below it.
 - **M** opens the session picker. Selecting a session resets the clock.
   Use **F** for fullscreen where supported. **Esc** closes a dialog.
 - Advance with **→** or Page Down. Return with **←** or Page Up.
-  Press **S** to advance a street diagram, then replay it. Ask for the
+  Press **S** to advance a scene, then replay it. Ask for the
   next state before each step. A blocked attempt leaves the state unchanged.
 - **N** opens notes and source links **on the shared screen**. Preview them
   before presenting or use a second device. **R** reveals or hides a practice
@@ -52,9 +54,21 @@ sources, with adaptation details in [References](../REFERENCES.md).
 To check the slides, use the [browser test setup](../labs/README.md#optional-browser-regression)
 and run `NODE_PATH="$tools/node_modules" CHROME_BIN=/usr/bin/google-chrome node tests/workshops.cjs`.
 
+## Reproduce the figures
+
+The workshops and labs share [the scene renderer](scenes.js). The overhead
+illustrations provide the street or seating layout. The renderer draws
+permissions, vehicle positions, records and confirmations from the displayed
+state. The scenes are teaching illustrations of the models.
+
+With the same browser test setup, run `node tests/scenes.cjs` with `NODE_PATH`
+and `CHROME_BIN` set as above. Run `node scripts/render-scenes.cjs` with the
+same environment to refresh the [lesson and paper figures](../diagrams/scenes/).
+Check them against the trace before publishing.
+
 ## Rebuild the offline styles
 
-Keep `index.html`, `slides.css` and `one-way.png` together. The presentation
+Keep the entire `workshops` directory together. The presentation
 uses [Tailwind CSS](https://tailwindcss.com/) under its
 [MIT license](TAILWIND-LICENSE.txt). No build or network is needed to present.
 After editing the Tailwind classes or `theme.css`, run from the repository root

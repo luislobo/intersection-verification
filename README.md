@@ -5,6 +5,8 @@ Lean 4 proof about a single snapshot, then use TLA+ and TLC to find the
 sequence that breaks the rule. As the roads get more complex, follow a
 vehicle through the crossing and reproduce a stale sensor event in Python.
 
+![One-way crossing. The yellow car faces east, the blue car faces south and both signals say STOP.](diagrams/scenes/start.jpg)
+
 ## Foundations
 
 **New to both tools?** [Start with the seven Foundations chapters](foundations/README.md).
