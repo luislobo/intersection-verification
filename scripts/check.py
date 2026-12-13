@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +25,9 @@ LESSONS = {
     3: ("Clearance", "TwoWay", "NoConflictingTraffic", "Clearance",
         "| .turn => if twoWayNS then [.left] else []",
         "| .turn => if twoWayNS then [.left, .west] else []", "turn"),
+    4: ("StaleDeparture", "StaleDeparture", "NoConflictingGreenWithOccupant", "StaleDeparture",
+        "if occupant = some departure then none else occupant",
+        "if occupant.isSome then none else occupant", "stale_departure"),
 }
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 
@@ -83,6 +87,15 @@ def check_lesson(number, java, lean, jar, evidence):
         f"Expected Lean to reject the {broken_case} proof case.", output,
     )
     print(f"  Lean rejected the broken {broken_case} rule.")
+
+    if number == 4:
+        status, output = run(
+            [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests",
+             "-p", "test_stale_departure.py", "-v"],
+            evidence / "runtime.log",
+        )
+        require(status == 0, "The capstone runtime regression failed.", output)
+        print("  The runtime regression kept the conflicting green closed after a stale departure.")
 
 
 def main():

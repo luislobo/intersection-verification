@@ -11,6 +11,8 @@ Use this series with developers who have written tests and are new to formal met
 
 Have participants predict the failure before revealing the trace. Read the first and last states aloud, then ask which transition made the last state possible. Give them time to express the fix as a rule before they inspect the source.
 
+Use the [worked capstone](solutions/04-stale-departure.md) after participants submit their own trace and rule. Run `python3 scripts/check.py --lesson 4` to replay the reference. Ask participants to find the first state where the controller reports an empty slot while a vehicle is still inside.
+
 ## What the failures teach
 
 | Lab | Diagnosis | Improvement |
