@@ -1,8 +1,11 @@
 # One crossing, three white papers
 
-East already has green. South asks to go. What must the controller check
-before it says yes? Follow one mistake from a drawing to an execution
-trace and then to a line of proof.
+Mara wants five minutes of your time. Her traffic simulator passes both
+tests, and she’s ready for your review. Try the buttons in a different
+order before you approve. Keep the four cards you draw along the way.
+
+Mara and the review are fictional. The bugs, logs and proofs are
+reproducible. You can start with any paper or follow the story in order.
 
 | Paper | Question | What to bring to a review |
 | --- | --- | --- |
@@ -20,8 +23,8 @@ could slip through a review on their own team.
 
 ## Follow one fault across the series
 
-Start with a pencil. On page 3 of Paper I, cover the diagram and predict
-what happens after Grant East followed by Grant South. On page 4 of
+Start with a pencil. Try the two clicks on the cover of Paper I.
+Compare your drawing with the diagram on page 3. On page 4 of
 Paper II, find your two actions in the three states of the TLC trace.
 On page 5 of Paper III, find the same bad destination in the South branch.
 Why does knowing that East alone was reachable matter?
