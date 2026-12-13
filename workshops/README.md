@@ -13,6 +13,25 @@ stands alone. For a group new to formal methods, teach them in order.
 | [05](index.html#5/1) | Trace replay | Identify the first wrong update and design a regression | [Trace validation](../lessons/06-replay.md) |
 | [06](index.html#6/1) | Seat ownership and request identity | Race two buyers, lose a reply and replay a cancellation | [Last seat](../lessons/07-last-seat.md) and [retries](../lessons/08-retries.md) |
 
+## Give the room a part in the story
+
+Mara is a fictional teammate asking for a quick review. You can play
+her yourself. “Can I borrow you for five minutes?” is enough to start.
+Give the group a chance to predict the next frame before you step.
+If someone spots the bug early, ask them to name the smallest change
+that would make their prediction wrong.
+
+Bring four scraps of paper, two coins and a pen. Put one coin in the
+crossing in session 3. Later, label the coins 1 and 2. Hand over two
+identical “Car 1 left” notes in session 5. Save the second note for
+the cinema cancellation in session 6. For a standalone cinema session,
+start with two tickets labeled B3 and introduce the duplicate note when
+Ben holds the seat.
+
+The [practice sheet](../papers/practice.html) works as a follow-up.
+Give out the question page separately. Ask learners which mistaken
+prediction taught them the most and what evidence changed their minds.
+
 ## Present
 
 - Use the moon or sun control to switch between a bright room and a dark

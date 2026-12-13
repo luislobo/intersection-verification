@@ -199,8 +199,8 @@
     </header>
     <h1>The crossing</h1>
     <p>
-      Two roads always have traffic. Can you keep the lights changing while one driver waits forever? Try
-      granting south, clearing and granting south again.
+      You’re waiting in the yellow car. Both roads have traffic. Grant south, clear, then grant south
+      again. How long could the blue cars keep going while you wait?
     </p>
     <div class="row">
       <label
@@ -230,16 +230,18 @@
       </div>
     </div>
     <p>
-      Switch rules to reset. Free choice and alternating turns use the two policies in lesson 5.
-      Independent lamps can overlap. East fails red recreates the missing grant effect in F6. A finite
-      history can suggest a loop. TLC checks whether it can repeat.
+      Mara wants to show you her two passing tests. Choose <b>Independent lamps</b>. Grant east,
+      then south without clearing. Check the history. Switch rules to reset. Try <b>East fails red</b>
+      for the failed grant in F6, or compare the two lesson 5 policies, Free choice and Alternating
+      turns. A few clicks suggest a loop. TLC checks whether it can repeat.
     </p>
     <section id="proof">
       <small>Lean 4 / Worked example</small>
       <h2>What does each step prove?</h2>
       <p>
-        Follow the one-way exercise. Choose a branch, predict which lamp is red and simplify. These
-        illustrated goals are separate from the live traffic controls above.
+        Play a game. After each move, point to one lamp that’s red. Pick a branch, predict which
+        lamp you’ll point to and simplify. Change the South rule and try again. These illustrated
+        goals are separate from the live traffic controls above.
       </p>
       <div class="row">
         <label
