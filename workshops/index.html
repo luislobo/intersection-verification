@@ -3,95 +3,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Intersection Verification · Six workshops</title>
-<style>
-:root{--paper:#fbf6e9;--ink:#102e30;--mint:#a2efd1;--gold:#ffd275;--orange:#ba3d20;--rule:#b8beb0;--unit:min(1vw,1.78vh);--mono:Consolas,"Liberation Mono",monospace}
-*{box-sizing:border-box}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:Candara,"Trebuchet MS",sans-serif}
-button,a{color:inherit}
-button{font:inherit;cursor:pointer;background:none;border:0;padding:.6em .75em;border-radius:5px;white-space:nowrap}
-button:disabled{opacity:.38;cursor:default}
-button:hover:enabled{background:#15383412}
-button:focus-visible,a:focus-visible{outline:3px solid #e86133;outline-offset:3px}
-button.solid{background:var(--ink);color:white}
-button.solid:hover{background:#235457}
-.shell{width:min(100%,185vh);margin:auto;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;padding:0 4vw;font-size:clamp(15px,1.36vw,26px)}
-header,footer,.row,nav{display:flex;align-items:center;gap:.65em}
-header,footer{justify-content:space-between;min-height:10vh;padding:.6em 0}
-header{border-bottom:1px solid var(--rule)}
-footer{border-top:1px solid var(--rule)}
-.brand{font-family:Georgia,"Times New Roman",serif;font-weight:bold;font-size:1.15em;letter-spacing:-.04em}
-.mark{background:var(--ink);border-radius:1em;display:inline-flex;padding:.32em;gap:.16em;margin-right:.4em;vertical-align:middle}
-.mark i{border-radius:50%;width:.46em;height:.46em;background:#ff7958}
-.mark i+i{background:var(--gold)}
-.mark i:last-child{background:var(--mint)}
-#clock,#count,.small,#time,#kicker,#phase,#frame{font-family:var(--mono);font-size:.88em;font-weight:bold;letter-spacing:.035em}
-#clock{border:1px solid var(--rule);min-width:7.3em}
-#clock.warn{background:var(--gold)}
-main{display:grid;grid-template-columns:.96fr 1.04fr;gap:4%;align-items:center;padding:3vh 0}
-#kicker,#phase,.small{text-transform:uppercase}
-#kicker{color:var(--orange);font-size:max(14px,1.25em);letter-spacing:.06em}
-#phase{background:var(--ink);color:var(--paper);padding:.32em .57em}
-.practice #phase{background:var(--orange)}
-h1,h2,p,figure{margin:0}
-h1,h2{font-family:Georgia,"Times New Roman",serif;font-weight:normal;letter-spacing:-.05em;line-height:1.01;text-wrap:balance}
-h1{font-size:calc(4.75 * var(--unit));margin:.33em 0}
-.cover h1{font-size:calc(5.85 * var(--unit))}
-p{font-size:calc(2.12 * var(--unit));line-height:1.26;text-wrap:pretty}
-#answer{font-size:calc(1.78 * var(--unit));border-left:4px solid var(--orange);margin-top:.55em;padding-left:.65em}
-#reveal{margin-top:.8em;border:1px solid}
-#ruler{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:19vw}
-#ruler i{height:6px;background:#cdd0c3}
-#ruler i:nth-child(4){margin-right:.45em}
-#ruler i.past{background:#6b8c81}
-#ruler i.now{background:var(--orange)}
-figure{background:#103537;color:white;border-radius:8px;overflow:hidden;position:relative}
-#art{min-height:calc(31 * var(--unit));display:grid;align-items:center;background:radial-gradient(#c7f6e81b 1px,transparent 1px) 0 0 / 18px 18px}
-svg{display:block;width:100%;max-height:56vh}
-figcaption{display:flex;align-items:center;justify-content:space-between;gap:.5em;padding:.75em 1.1em;min-height:3.9em;background:#09292b;font-size:1.03em}
-#step{background:var(--mint);color:var(--ink);font-weight:bold}
-#step:hover{background:white}
-#frame{color:var(--gold);margin-right:.6em}
-.board{padding:5% 7%}
-.board b{color:var(--gold);font:bold calc(1.5 * var(--unit)) var(--mono);letter-spacing:.05em;text-transform:uppercase;display:block;margin-bottom:1em}
-.line{display:flex;align-items:center;gap:1em;border-top:1px solid #61858388;padding:.56em 0;font-size:calc(2.07 * var(--unit));line-height:1.22}
-.line i{color:var(--mint);font:normal .73em var(--mono)}
-.code .line{font:calc(1.66 * var(--unit)) / 1.35 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;padding:.6em 0}
-.code .line:last-child{color:var(--mint)}
-dialog{color:var(--ink);background:var(--paper);border:none;border-radius:.6em;padding:2em;width:min(92vw,42em);font-size:clamp(16px,1.45vw,24px)}
-dialog::backdrop{background:#082225ba}
-dialog h2{font-size:2.2em;margin:.28em 0}
-dialog p{font-size:1.15em;margin:.8em 0}
-dialog .row{justify-content:space-between}
-#sessions button{width:100%;text-align:left;border-top:1px solid var(--rule);padding:.68em 0;white-space:normal;font-size:1.15em}
-#sessions span{font: bold .85em var(--mono);color:var(--orange);margin-right:1em}
-#sources{border-top:1px solid var(--rule);padding-top:1em;font-size:.93em;line-height:1.5}
-#topic{flex:1}
-@media (prefers-reduced-motion:no-preference){
-#art>*,#answer{animation:appear .28s ease-out}
-@keyframes appear{from{opacity:.3;transform:translateY(6px)}}
-}
-@media(max-width:800px),(max-aspect-ratio:11/10){
-:root{--unit:1.75vw}
-.shell{display:block;padding:0 5vw}
-main{display:flex;flex-direction:column;gap:1.5em;align-items:stretch;padding:1.5em 0}
-header,footer{min-height:0;flex-wrap:wrap;gap:.4em}
-#topic,#ruler{display:none}
-.brand{width:100%}
-nav{gap:0}
-h1,.cover h1{font-size:clamp(34px,9vw,65px)}
-p,#answer{font-size:clamp(19px,4.7vw,30px)}
-#kicker{font-size:14px}
-.line{font-size:max(17px,4vw)}
-.code .line{font-size:max(14px,3.5vw)}
-.board b{font-size:max(13px,3vw)}
-figcaption{font-size:14px}
-.board{padding:6%}
-button{padding:.7em .55em}
-}
-</style>
-<div class="shell">
+<link rel="stylesheet" href="slides.css">
+<body>
+<div class="shell mx-auto grid min-h-svh grid-rows-[auto_1fr_auto]">
 <header>
-<div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Intersection Verification</div>
+<div class="brand"><span class="mark inline-flex items-center rounded-full align-middle" aria-hidden="true"><i class="bg-[#ff5363]"></i><i class="bg-[#ffcc46]"></i><i class="bg-[#20e798]"></i></span>Intersection Verification</div>
+<label class="theme ml-auto grid cursor-pointer place-items-center rounded-full" title="Toggle dark mode">
+  <input type="checkbox" id="night" aria-label="Dark mode">
+  <svg class="moon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg>
+  <svg class="sun" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></svg>
+</label>
 <nav aria-label="Presenter controls">
 <button id="menu">☰ Sessions</button><button id="notes">Notes</button>
 <button id="clock" title="Start or pause the workshop countdown">▶ 30:00</button>
@@ -99,20 +20,20 @@ button{padding:.7em .55em}
 <button id="full" aria-label="Toggle fullscreen" title="Fullscreen">⛶</button>
 </nav>
 </header>
-<main>
+<main class="grid items-center">
 <section aria-live="polite">
 <div id="kicker"></div>
 <h1></h1><p id="question"></p>
 <button id="reveal" hidden>Reveal answer</button><p id="answer" hidden></p>
 </section>
-<figure>
-<div id="art"></div>
-<figcaption><span aria-live="polite"><span id="frame"></span><span id="caption"></span></span><button id="step">Step →</button></figcaption>
+<figure class="relative overflow-hidden rounded-xl bg-(--panel) text-white">
+<div id="art" class="grid items-center"></div>
+<figcaption class="flex items-center justify-between bg-(--caption)"><span aria-live="polite"><span id="frame"></span><span id="caption"></span></span><button id="step" class="bg-(--sky) font-bold text-(--caption) hover:bg-white">Step →</button></figcaption>
 </figure>
 </main>
 <footer>
 <div class="row"><span id="phase"></span><span id="time"></span> min</div>
-<div id="ruler" aria-hidden="true"></div>
+<div id="ruler" class="grid grid-cols-8 gap-1" aria-hidden="true"></div>
 <nav aria-label="Slide navigation"><button id="prev" aria-label="Previous slide">←</button><span id="count"></span><button id="next" class="solid">Next →</button></nav>
 </footer>
 </div>
@@ -325,48 +246,84 @@ board('Exit ticket','Which request is this?','What may happen only once?','Where
 'For a booking, repeat the original key and intent. Check that the receipt is unchanged and only one ticket was issued.']
 ]}
 ]
+// Match the two signal heads on the 1536 × 1024 one-way illustration.
+// The cars mark the approaches. This model changes permissions only.
+function oneWay(lamps) {
+  const east = lamps.includes('E')
+  const south = lamps.includes('S')
+  function head(x, y, green, label, dx, dy) {
+    const red = green ? '#391b25' : '#ff404c'
+    const go = green ? '#21f598' : '#0b3124'
+    return `<g transform="translate(${x} ${y})">
+      <rect x="-37" y="-87" width="74" height="174" rx="16" fill="#080f1b" stroke="#e6edf7" stroke-width="4"/>
+      <circle cy="-54" r="22" fill="${red}"/>
+      <circle r="20" fill="#352a16"/>
+      <circle cy="54" r="22" fill="${go}"/>
+      <g transform="translate(${dx} ${dy})" fill="white" font-size="42" font-weight="bold">
+        <rect x="-162" y="-43" width="324" height="86" rx="15" fill="#0b172c" stroke="#fff" stroke-width="3"/>
+        <text x="-137" y="14">${label}</text>
+        <text data-lamp="${label}" x="134" y="14" text-anchor="end" fill="${green?'#64ffb7':'#ff9ca5'}">${green?'GO':'STOP'}</text>
+      </g>
+    </g>`
+  }
+  return `<svg viewBox="0 0 1536 1024" role="img" aria-label="East ${east?'green':'red'}, South ${south?'green':'red'}" font-family="Consolas, monospace">
+    <image width="1536" height="1024" href="one-way.png"/>
+    <g stroke="#071e2b" stroke-width="24" fill="none">
+      ${east?'<path id="east-route" d="M407 507H1198"/>':''}
+      ${south?'<path id="south-route" d="M742 279V790"/>':''}
+    </g>
+    <g stroke="#3bffa7" stroke-width="16" stroke-dasharray="30 16" fill="none">
+      ${east?'<use href="#east-route"/>':''}
+      ${south?'<use href="#south-route"/>':''}
+    </g>
+    ${east&&south?'<circle cx="742" cy="507" r="86" fill="#ac1127" stroke="white" stroke-width="7"/><path d="M700 465L784 549M784 465L700 549" stroke="white" stroke-width="18"/>':''}
+    ${head(446,608,east,'E →',-214,110)}
+    ${head(611,105,south,'S ↓',-214,0)}
+  </svg>`
+}
 function crossing(lamps) {
+  if (session !== 2 && session !== 4) return oneWay(lamps)
   const on = key => lamps.includes(key)
   const conflict = on('S') && (on('E') || on('I'))
   const lane = session===2 ? 255 : 222
   function car(x,y,angle,color) {
     return `<g transform="translate(${x} ${y}) rotate(${angle})">
-    <rect x="-36" y="-18" width="80" height="42" rx="12" fill="#09292b" opacity=".4"/>
-    <rect x="-40" y="-21" width="80" height="42" rx="12" fill="${color}" stroke="#143638" stroke-width="2"/>
-    <path d="M-29 -14 H-21 V14 H-29 Z M8 -16 L20 -12 V12 L8 16Z" fill="#174446"/>
-    <path d="M-16 -16 H5 M-16 16 H5" stroke="#103537" stroke-width="3"/>
+    <rect x="-36" y="-18" width="80" height="42" rx="12" fill="#080f1c" opacity=".4"/>
+    <rect x="-40" y="-21" width="80" height="42" rx="12" fill="${color}" stroke="#0c1829" stroke-width="2"/>
+    <path d="M-29 -14 H-21 V14 H-29 Z M8 -16 L20 -12 V12 L8 16Z" fill="#233449"/>
+    <path d="M-16 -16 H5 M-16 16 H5" stroke="#0b172c" stroke-width="3"/>
     <path d="M34 -15v9 M34 6v9" stroke="white" stroke-width="4"/>
     <path d="M-37 -13v6 M-37 7v6" stroke="#c03d2c" stroke-width="4"/></g>`
   }
   function signal(x,y,dir,key) {
     const green = on(key)
-    return `<g transform="translate(${x} ${y})"><rect width="143" height="42" rx="21" fill="#072628"/>
-    <circle cx="22" cy="21" r="12" fill="${green?'#83efbc':'#ff826c'}"/>
+    return `<g transform="translate(${x} ${y})"><rect width="143" height="42" rx="21" fill="#0b172c"/>
+    <circle cx="22" cy="21" r="12" fill="${green?'#29f19c':'#ff4a57'}"/>
     <text x="43" y="28" fill="white" font-size="19" font-weight="bold">${dir} ${green?'GO':'STOP'}</text></g>`
   }
   return `<svg viewBox="0 0 620 440" role="img" aria-label="East ${on('E')?'green':'red'}, South ${on('S')?'green':'red'}${on('W')?', West green':''}${on('I')?', East inside':''}" font-family="Consolas, monospace">
-  <defs><pattern id="walk" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M15 0H0V15" stroke="#749785" fill="none"/></pattern>
-  <g id="tree"><circle cx="6" cy="7" r="24" fill="#123c3b" opacity=".3"/><circle r="24" fill="#5a9b7e" stroke="#244f42" stroke-width="2"/><circle cx="-5" cy="-5" r="16" fill="#82b991"/><path d="M-9 5L8 -9M0 -1L-5 -12" fill="none" stroke="#407b61" stroke-width="3"/></g>
-  <g id="arrow"><path d="M-26 0H21M5 -16L22 0 5 16" fill="none" stroke="#fff7de" stroke-width="6"/></g></defs>
-  <rect width="620" height="440" fill="#244b4e"/>
-  <path d="M-10 140H204Q232 140 232 112V-10H-10Z M388 -10V112Q388 140 416 140H630V-10Z M630 300H416Q388 300 388 328V450H630Z M232 450V328Q232 300 204 300H-10V450Z" fill="#93b69d" stroke="#eadbb3" stroke-width="13"/>
+  <defs><pattern id="walk" width="15" height="15" patternUnits="userSpaceOnUse"><path d="M15 0H0V15" stroke="#b1bdca" fill="none"/></pattern>
+  <g id="tree"><circle cx="6" cy="7" r="24" fill="#273a51" opacity=".3"/><circle r="24" fill="#5c8971" stroke="#2e504b" stroke-width="2"/><circle cx="-5" cy="-5" r="16" fill="#8daf7d"/><path d="M-9 5L8 -9M0 -1L-5 -12" fill="none" stroke="#44664f" stroke-width="3"/></g>
+  <g id="arrow"><path d="M-26 0H21M5 -16L22 0 5 16" fill="none" stroke="#ffffff" stroke-width="6"/></g></defs>
+  <rect width="620" height="440" fill="#354151"/>
+  <path d="M-10 140H204Q232 140 232 112V-10H-10Z M388 -10V112Q388 140 416 140H630V-10Z M630 300H416Q388 300 388 328V450H630Z M232 450V328Q232 300 204 300H-10V450Z" fill="#d2d9df" stroke="#f7faff" stroke-width="13"/>
   <path d="M-10 125H196Q217 125 217 105V-10H-10Z M403 -10V105Q403 125 424 125H630V-10Z M630 315H424Q403 315 403 338V450H630Z M217 450V338Q217 315 196 315H-10V450Z" fill="url(#walk)"/>
   <use href="#tree" x="55" y="49"/><use href="#tree" x="101" y="78"/><use href="#tree" x="166" y="42"/>
   <use href="#tree" x="569" y="93"/><use href="#tree" x="461" y="374"/><use href="#tree" x="534" y="356"/><use href="#tree" x="573" y="398"/>
   <use href="#tree" x="53" y="402"/><use href="#tree" x="149" y="395"/>
-  <g stroke="#efead1" stroke-width="6" stroke-dasharray="9 6" opacity=".8"><path d="M245 118H375M245 319H375M209 154V287M411 154V287"/></g>
-  <path d="M190 ${lane===255?224:156}V285 M245 101H375" stroke="#fff7de" stroke-width="6"/>
-  ${lane===255?'<path d="M0 220H210M409 220H620" stroke="#ffe4ab" stroke-width="3" stroke-dasharray="18 10"/>':''}
+  <g stroke="#ffffff" stroke-width="6" stroke-dasharray="9 6" opacity=".8"><path d="M245 118H375M245 319H375M209 154V287M411 154V287"/></g>
+  <path d="M190 ${lane===255?224:156}V285 M245 101H375" stroke="#ffffff" stroke-width="6"/>
+  ${lane===255?'<path d="M0 220H210M409 220H620" stroke="#ffcf4b" stroke-width="3" stroke-dasharray="18 10"/>':''}
   <use href="#arrow" transform="translate(522 ${lane})"/>
   <use href="#arrow" transform="translate(310 382) rotate(90)"/>
   ${on('W')?'<use href="#arrow" transform="translate(100 181) rotate(180)"/>':''}
-  ${on('E')?`<path d="M175 ${lane}H612" stroke="#98f5c5" stroke-width="6" stroke-dasharray="14 9"/>`:''}
-  ${on('S')?'<path d="M310 97V425" stroke="#98f5c5" stroke-width="6" stroke-dasharray="14 9"/>':''}
-  ${car(on('I')?310:128,lane,0,'#ffcb61')}
-  ${car(310,49,90,'#ff896d')}
-  ${lane===255?car(481,181,180,'#e8ebd8'):''}
+  ${on('E')?`<path d="M175 ${lane}H612" stroke="#49ffae" stroke-width="6" stroke-dasharray="14 9"/>`:''}
+  ${on('S')?'<path d="M310 97V425" stroke="#49ffae" stroke-width="6" stroke-dasharray="14 9"/>':''}
+  ${car(on('I')?310:128,lane,0,'#ffca26')}
+  ${car(310,49,90,'#429aff')}
+  ${lane===255?car(481,181,180,'#f2f6ff'):''}
   ${signal(46,324,'E →','E')}${signal(428,28,'S ↓','S')}
-  ${conflict?`<circle cx="310" cy="${lane}" r="47" fill="none" stroke="#ff755b" stroke-width="6" stroke-dasharray="9 5"/>`:''}
+  ${conflict?`<circle cx="310" cy="${lane}" r="47" fill="none" stroke="#ff445f" stroke-width="6" stroke-dasharray="9 5"/>`:''}
   </svg>`
 }
 let session=0, page=0, frame=0
@@ -378,10 +335,10 @@ function draw() {
   $('frame').textContent = ''
   if (visual.tickets) {
     $('art').innerHTML = `<svg viewBox="0 0 620 440" role="img" aria-label="Ana and Ben each hold a ticket for seat B7. The owner field shows Ben." font-family="Consolas, monospace">
-    <defs><pattern id="bars" width="17" height="9" patternUnits="userSpaceOnUse"><path d="M1 0V9 M5 0V9 M12 0V9" stroke="#103537" stroke-width="2"/><path d="M9 0V9" stroke="#103537" stroke-width="3"/></pattern></defs>
-    ${['Ana','Ben'].map((buyer,i)=>`<g transform="translate(78 ${42+i*158}) rotate(${i?3:-3} 230 70)" fill="#103537">
-    <path d="M0 0H464V52a16 16 0 0 0 0 32V136H0V84a16 16 0 0 0 0-32Z" fill="${i?'#a2efd1':'#ffd275'}"/>
-    <path d="M326 0V136" stroke="#103537" stroke-width="2" stroke-dasharray="6"/>
+    <defs><pattern id="bars" width="17" height="9" patternUnits="userSpaceOnUse"><path d="M1 0V9 M5 0V9 M12 0V9" stroke="#0b172c" stroke-width="2"/><path d="M9 0V9" stroke="#0b172c" stroke-width="3"/></pattern></defs>
+    ${['Ana','Ben'].map((buyer,i)=>`<g transform="translate(78 ${42+i*158}) rotate(${i?3:-3} 230 70)" fill="#0b172c">
+    <path d="M0 0H464V52a16 16 0 0 0 0 32V136H0V84a16 16 0 0 0 0-32Z" fill="${i?'#94ceff':'#e0ecff'}"/>
+    <path d="M326 0V136" stroke="#0b172c" stroke-width="2" stroke-dasharray="6"/>
     <text x="35" y="38" font-size="20">CINEMA 02  /  20:30</text>
     <text x="35" y="80" font-size="32" font-weight="bold">${buyer} · Confirmed</text>
     <rect x="35" y="97" width="247" height="21" fill="url(#bars)"/>
@@ -390,18 +347,18 @@ function draw() {
     <text x="310" y="397" text-anchor="middle" fill="white" font-size="26">Owner field · Ben</text></svg>`
     $('caption').textContent=caption
   } else if (visual.machine) {
-    $('art').innerHTML = `<svg viewBox="0 0 620 440" role="img" aria-label="From neither, grant East or South. A second grant reaches Both in the faulty model." font-family="Candara, sans-serif" fill="#fbf6e9" text-anchor="middle" font-size="26">
-    <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#fbf6e9"/></marker></defs>
-    <text x="310" y="36" fill="#ffd275" font-size="21">Faulty grant paths</text>
-    <g fill="#18484a" stroke="#a2efd1" stroke-width="3">
+    $('art').innerHTML = `<svg viewBox="0 0 620 440" role="img" aria-label="From neither, grant East or South. A second grant reaches Both in the faulty model." font-family="Candara, sans-serif" fill="#ffffff" text-anchor="middle" font-size="26">
+    <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffffff"/></marker></defs>
+    <text x="310" y="36" fill="#e0ecff" font-size="21">Faulty grant paths</text>
+    <g fill="#183b6f" stroke="#94ceff" stroke-width="3">
     <rect x="216" y="57" width="188" height="60" rx="30"/>
     <rect x="48" y="192" width="174" height="60" rx="30"/>
     <rect x="398" y="192" width="174" height="60" rx="30"/>
-    <rect x="216" y="333" width="188" height="60" rx="30" fill="#963720" stroke="#ff9878"/></g>
+    <rect x="216" y="333" width="188" height="60" rx="30" fill="#951830" stroke="#ff99a9"/></g>
     <text x="310" y="96">Neither</text><text x="135" y="231">East only</text><text x="485" y="231">South only</text><text x="310" y="372">Both</text>
-    <g stroke="#fbf6e9" stroke-width="3" marker-end="url(#tip)">
+    <g stroke="#ffffff" stroke-width="3" marker-end="url(#tip)">
     <path d="M250 117L153 185"/><path d="M370 117L467 185"/><path d="M153 253L247 327"/><path d="M467 253L373 327"/></g>
-    <g font-size="21" fill="#ffd275"><text x="114" y="137">Grant East</text><text x="506" y="137">Grant South</text><text x="110" y="318">Grant South</text><text x="510" y="318">Grant East</text></g></svg>`
+    <g font-size="21" fill="#e0ecff"><text x="114" y="137">Grant East</text><text x="506" y="137">Grant South</text><text x="110" y="318">Grant South</text><text x="510" y="318">Grant East</text></g></svg>`
     $('caption').textContent=caption
   } else if (steps) {
     const [state, label] = steps[frame]

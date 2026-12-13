@@ -12,8 +12,32 @@ const url = new URL('../workshops/index.html', pathToFileURL(__filename)).href
     page.on('pageerror', err => errors.push(err.message))
     page.on('request', req => { if (/^https?:/.test(req.url())) errors.push(req.url()) })
     await page.goto(url)
+    await page.waitForSelector('#art image', {timeout: 1200})
+    const photo = await page.locator('#art image').getAttribute('href')
+    assert.ok(await page.evaluate(async src => {
+      const img = new Image()
+      img.src = src
+      await img.decode()
+      return img.naturalWidth === 1536 && img.naturalHeight === 1024
+    }, photo))
+    const palette = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor)
+    const day = await palette()
+    await page.click('#night')
+    assert.notEqual(await palette(), day)
+    const step = page.locator('#step')
+    await step.hover()
+    const colors = await step.evaluate(el => [getComputedStyle(el).color, getComputedStyle(el).backgroundColor])
+    assert.notEqual(colors[0], colors[1])
+    for (const lights of [['STOP', 'STOP'], ['GO', 'STOP'], ['GO', 'GO']]) {
+      assert.deepEqual(await page.locator('#art [data-lamp]').allTextContents(), lights)
+      await page.click('#step')
+    }
+    assert.deepEqual(await page.locator('#art [data-lamp]').allTextContents(), ['STOP','STOP'])
+    await page.click('#night')
+    assert.equal(await palette(), day)
     for (const [width, height] of [[1280, 720], [390, 844]]) {
       await page.setViewportSize({width, height})
+      if (width === 390) await page.click('#night')
       await page.click('#menu')
       assert.equal(await page.locator('#sessions button').count(), 6)
       for (let session = 1; session <= 6; session++) {

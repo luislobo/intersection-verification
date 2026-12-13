@@ -15,6 +15,13 @@ stands alone. For a group new to formal methods, teach them in order.
 
 ## Present
 
+- Use the moon or sun control to switch between a bright room and a dark
+  room. The choice stays in effect as you change slides and sessions.
+- The one-way illustration shows the permissions at each step. Read the
+  STOP and GO labels beside the lights. The cars identify the approaches
+  and stay still. A cross marks conflicting grants. The clearance and
+  replay exercises use schematic views so a car can occupy the crossing.
+
 - **M** opens the session picker. Selecting a session resets the clock.
   Use **F** for fullscreen where supported. **Esc** closes a dialog.
 - Advance with **→** or Page Down. Return with **←** or Page Up.
@@ -44,3 +51,18 @@ sources, with adaptation details in [References](../REFERENCES.md).
 
 To check the slides, use the [browser test setup](../labs/README.md#optional-browser-regression)
 and run `NODE_PATH="$tools/node_modules" CHROME_BIN=/usr/bin/google-chrome node tests/workshops.cjs`.
+
+## Rebuild the offline styles
+
+Keep `index.html`, `slides.css` and `one-way.png` together. The presentation
+uses [Tailwind CSS](https://tailwindcss.com/) under its
+[MIT license](TAILWIND-LICENSE.txt). No build or network is needed to present.
+After editing the Tailwind classes or `theme.css`, run from the repository root
+with Node.js 22 and npm.
+
+```sh
+build=$(mktemp -d)
+npm install --prefix "$build" --ignore-scripts --no-audit --no-fund tailwindcss@4.1.18 @tailwindcss/cli@4.1.18
+cp workshops/index.html workshops/theme.css "$build/"
+"$build/node_modules/.bin/tailwindcss" -i "$build/theme.css" -o workshops/slides.css --minify
+```
