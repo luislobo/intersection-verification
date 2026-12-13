@@ -27,6 +27,8 @@ python3 scripts/check.py
 
 Add `--lesson 1`, `--lesson 2`, or `--lesson 3` to focus on one step. Add `--evidence /path/to/new-directory` to keep the tool output, including complete TLC traces and Lean errors. The verification script checks each fixed and broken variant. If a broken variant fails to reproduce the expected result, the script exits with an error.
 
+GitHub Actions runs the same checker for every pull request and each push to `main`. Open a [Formal verification run](https://github.com/luislobo/intersection-verification/actions/workflows/verification.yml) and download the `verification-evidence` artifact. Each lesson folder contains the fixed and broken TLC logs, the Lean proof logs, and the generated `Broken.lean`. Start with the TLC counterexample and `broken.lean.log` to see which rule caught the fault.
+
 | Lesson | Fixed TLC graph | First invariant violation in the broken model | Lean theorem |
 | --- | ---: | ---: | --- |
 | 1 | 3 reachable states | State 3 | `OneWay.no_conflicting_green` |
