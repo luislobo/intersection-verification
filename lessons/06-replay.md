@@ -9,10 +9,11 @@ The incident report is three lines long.
 Mara opens the controller log. “If I patch the last line, will car 2
 come back?”
 
-You have two accounts of the same drive. One records where the car
-really was in the experiment. The other tells you where the controller
-thought it was. Find the **first** moment they disagree. Only then
-decide which line of code deserves the blame.
+You have the test driver’s view of the road, the controller’s record
+and a model of what the controller should do with each message.
+Try two investigations. When does the record first lag behind the
+road? When does the controller first break a rule? Put a pencil mark
+beside each answer. They might land on different lines.
 
 This exercise adapts [Markus Kuppe's BlockingQueue tutorial](https://github.com/lemmy/BlockingQueue)
 and the [TLA+ trace validation guide](https://www.docs.tlapl.us/using:tlc:trace_validation).
@@ -41,13 +42,35 @@ lab=$(mktemp -d)
 python3 scripts/check.py --lesson 6 --evidence "$lab/run"
 cd "$lab/run/lesson-6"
 cat Valid.tla Faulty.tla
-cat Faulty.tlc.log
 ```
 
 Row 1 is the initial observation. Each tuple gives the event, its
 vehicle ID, the phase, the controller's recorded occupant and the
-physical occupant. Zero means no ID. Cover the final row and compare
-the two traces. Where does the first mismatch appear?
+physical occupant. Zero means no ID.
+
+### Would you file a bug here?
+
+Read just the first four rows of `Valid.tla`. Where do the last two
+columns first disagree? If you’re tempted to file a bug, check which
+message has actually reached the controller.
+
+<details>
+<summary>Why TLC accepts the first disagreement</summary>
+
+At row 3, car 1 leaves. The test driver sees an empty lane. The
+controller still records car 1 until its departure message arrives at
+row 4. Both versions behave this way. The model allows that delay.
+
+If we tried to “fix” this by demanding equal columns at every step,
+we’d reject the working controller too.
+
+</details>
+
+### Now find a rule the controller broke
+
+Compare the rows of `Faulty.tla` with the same rows of `Valid.tla`.
+Stop at the first difference between the two runs. Predict the value
+the controller should have kept. Then run `cat Faulty.tlc.log`.
 
 [Replay.tla](../models/tla/Replay.tla) imports the original actions.
 A trace event selects the action. The **model** calculates the expected
