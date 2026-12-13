@@ -1,0 +1,46 @@
+# Six half-hour workshops
+
+Open [index.html](index.html) locally. Choose **Sessions**, pick one topic,
+and start the 30-minute clock when everyone has paper and a pen. Each session
+stands alone. For a group new to formal methods, teach them in order.
+
+| Session | First 15 minutes | Second 15 minutes | Related material |
+| --- | --- | --- | --- |
+| [01](index.html#1/1) | State machines and TLA+ | Draw the smallest conflict and repair both handlers | [One-way streets](../lessons/01-one-way.md) |
+| [02](index.html#2/1) | Read a Lean 4 goal | Close three cases, break one and challenge a passing proof | [Worked proof](../solutions/01-grants.md) |
+| [03](index.html#3/1) | Clearance and protected turns | Use a token to diagnose an early green and a bad phase plan | [Mixed](../lessons/02-mixed.md) and [two-way](../lessons/03-two-way.md) |
+| [04](index.html#4/1) | Safety and eventual service | Circle a repeating loop and remove a promise | [Fairness](../lessons/05-service.md) |
+| [05](index.html#5/1) | Trace replay | Identify the first wrong update and design a regression | [Trace validation](../lessons/06-replay.md) |
+| [06](index.html#6/1) | Seat ownership and request identity | Race two buyers, lose a reply and replay a cancellation | [Last seat](../lessons/07-last-seat.md) and [retries](../lessons/08-retries.md) |
+
+## Present
+
+- **M** opens the session picker. Selecting a session resets the clock.
+  Use **F** for fullscreen where supported. **Esc** closes a dialog.
+- Advance with **→** or Page Down. Return with **←** or Page Up.
+  Press **S** to advance a street diagram, then replay it. Ask for the
+  next state before each step. A blocked attempt leaves the state unchanged.
+- **N** opens notes and source links **on the shared screen**. Preview them
+  before presenting or use a second device. **R** reveals or hides a practice
+  answer. Moving to another slide hides the answer.
+- The footer shows the planned minutes from the start. The countdown pauses
+  on click and changes color at 15 minutes remaining. Use ↺ to reset it.
+  Slides advance manually. Move to slide 5 at minute 15 and finish at minute 30.
+
+| Minutes | Facilitator move |
+| --- | --- |
+| 00–02 | Ask for a prediction and a reason. |
+| 02–06 | Introduce one representation of the problem. |
+| 06–10 | Walk through a rule. |
+| 10–15 | Explain what the check establishes and where it stops. |
+| 15–19 | Draw or act out the failure in pairs. |
+| 19–24 | Swap roles and trace the decisive step. |
+| 24–28 | Alter the rule or the claim and compare outcomes. |
+| 28–30 | Collect one individual answer. Save longer questions for the lab. |
+
+The slides illustrate selected executions. Run the [course checks](../README.md#run-the-exercises)
+separately for TLC and Lean evidence. The speaker notes credit the teaching
+sources, with adaptation details in [References](../REFERENCES.md).
+
+To check the slides, use the [browser test setup](../labs/README.md#optional-browser-regression)
+and run `NODE_PATH="$tools/node_modules" CHROME_BIN=/usr/bin/google-chrome node tests/workshops.cjs`.

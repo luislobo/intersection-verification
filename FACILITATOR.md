@@ -9,6 +9,10 @@ Use this series with developers who have written tests and are new to formal met
 | 3 | [Two-way × two-way](lessons/03-two-way.md) | Identify which part of the proof stays useful when a new movement is added |
 | Follow-up | [Capstone](lessons/04-capstone.md) | Produce a failing trace, a corrected rule, and an observable test scenario |
 
+For shorter meetings, use the [six 30-minute workshops](workshops/README.md).
+The whiteboard activities need only a browser and paper. Schedule the
+longer tool labs separately.
+
 ## Before the first lab
 
 Offer [Foundations](foundations/README.md) as pre-reading or a separate

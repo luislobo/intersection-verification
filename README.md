@@ -16,6 +16,14 @@ The final chapter asks [why two red lights can pass every conflict
 check](foundations/06-all-red.md). Run the experiment to see the
 counterexample when you add the missing requirement.
 
+## Teach a 30-minute workshop
+
+Open [the slides](workshops/index.html) in a browser from a local checkout
+and select **Sessions**. Each of the six workshops pairs 15 minutes of
+theory with 15 minutes of whiteboard practice. The diagrams, answers and
+speaker notes work offline. See the [presenter guide](workshops/README.md)
+for timing, keyboard controls and links to the checked lessons.
+
 ## Browser labs and references
 
 See [browser setup and tests](labs/README.md). Open [the crossing](labs/index.html) in a browser from a local checkout.
