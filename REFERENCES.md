@@ -32,3 +32,7 @@ Credit the author or project where the idea first appears. Link to the primary s
 ## Cinema reservations
 
 - Prisma, [Reserving a seat at the cinema](https://www.prisma.io/docs/orm/v7/prisma-client/queries/transactions#scenario-reserving-a-seat-at-the-cinema). The [interactive sale](labs/cinema.html) and [lesson 7](lessons/07-last-seat.md) adapt the stale-read example. The lab adds a history of confirmations and models an atomic conditional claim for one sale without releases.
+
+## Retries and late messages
+
+- Malcolm Featonby, AWS Builders' Library, [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/). [Lesson 8](lessons/08-retries.md) applies request identity, repeated responses, changed intent and late messages to a one-seat ledger with two reservation keys. Its atomic methods are an explicit teaching assumption.

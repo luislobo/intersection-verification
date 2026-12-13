@@ -36,11 +36,16 @@ each teaching technique and points to deeper material.
 | [3. Two-way × two-way](lessons/03-two-way.md) | Four straight movements and one left turn | Group compatible movements and isolate the protected turn |
 | [4. Capstone](lessons/04-capstone.md) | Two-way intersection with delayed departure messages | Extend a model, reproduce a new fault, and map it to a regression test |
 
-The [service lab](lessons/05-service.md) follows the capstone. Run
-`python3 scripts/check.py --lesson 5` to compare a starvation loop
-with an execution that stops changing.
-[Trace validation](lessons/06-replay.md) uses `--lesson 6` to compare recorded Python events with the TLA+ model. Its evidence includes replayable `.tla` and `.cfg` files.
-[The last seat](lessons/07-last-seat.md) brings the same reasoning to a booking race. Try [the offline cinema](labs/cinema.html), then check `--lesson 7`.
+## Applied labs
+
+Continue with the same crossing, then use the method in a cinema.
+
+| Lesson | What learners discover | Check |
+| --- | --- | --- |
+| [5. A green light that never comes](lessons/05-service.md) | A safe controller can keep one road waiting forever. | `--lesson 5` |
+| [6. Replay a controller trace](lessons/06-replay.md) | The first wrong observation precedes the conflicting green. | `--lesson 6` |
+| [7. One seat, two confirmations](lessons/07-last-seat.md) | A single database owner can hide two promises. [Try the cinema](labs/cinema.html). | `--lesson 7` |
+| [8. Lost responses and retries](lessons/08-retries.md) | A request identity lets a service distinguish a retry from a new sale. | `--lesson 8` |
 
 The first two lessons include [Lean starters](exercises/). Try each one
 before opening its worked solution. The next labs add vehicle clearance
@@ -63,7 +68,7 @@ To check the published starter and solution, use Python 3.10 or newer.
 python3 scripts/check.py --lesson 0
 ```
 
-**For lessons 1–4**, add Java and the [TLA+ tools JAR](https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4)
+**For lessons 1–8**, add Java and the [TLA+ tools JAR](https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4)
 (version 1.7.4, TLC 2.19). Set the absolute path below and run all lessons.
 
 ```sh
@@ -71,7 +76,7 @@ export TLA2TOOLS_JAR=/absolute/path/to/tla2tools.jar
 python3 scripts/check.py
 ```
 
-Use `--lesson 0` through `--lesson 7` to focus on one lesson. Add
+Use `--lesson 0` through `--lesson 8` to focus on one lesson. Add
 `--evidence /path/to/new-directory` to keep the logs and generated Lean files.
 
 ## What CI checks
@@ -96,6 +101,12 @@ runs the same checker on pull requests and pushes to `main`. Download
   broken TLC trace with `Broken.lean` and `broken.lean.log`.
   The capstone adds `runtime.log` for the Python regressions.
 
+- **Lessons 5–8** check progress assumptions, trace agreement, seat
+  claims and retries. The `lesson-6` folder includes two recorded traces,
+  the TLA+ modules and configuration for replay. Lesson 8 includes the
+  Python transaction tests. The [optional browser checks](labs/README.md)
+  run separately from CI.
+
 | Lesson | Fixed TLC graph | First invariant violation in the broken model | Lean theorem |
 | --- | ---: | ---: | --- |
 | 1 | 3 reachable states | State 3 | `OneWay.no_conflicting_green` |
@@ -111,4 +122,10 @@ This is a formal-methods tutorial for a simulated intersection. The models assum
 
 The TLA+ specs and Lean proofs describe the same rules using different representations. TLC enumerates reachable states of the configured finite model. The Lean proofs in lessons 1–3 cover reachable states. The capstone proves two facts about how one departure changes an occupant record. Read the transition mapping in each lesson to compare the two.
 
-[Leslie Lamport's TLA+ overview](https://lamport.org/tla/high-level-view.html) · [Lean proof validation](https://lean-lang.org/doc/reference/latest/ValidatingProofs/) · [Agentic Engineering workflow](https://github.com/luislobo/agentic-engineering/blob/0cd089b6bd52bbbf29ab92a9cca67de1a7be44a7/skills/agentic-engineering/SKILL.md)
+## References and further resources
+
+The [annotated reading list](REFERENCES.md) credits the teaching ideas
+and explains how the labs adapt them. Start with Leslie Lamport on
+TLA+, Hillel Wayne on temporal properties and the Lean team's proof
+tutorial. The practical examples draw on Markus Kuppe, Prisma and
+Malcolm Featonby.

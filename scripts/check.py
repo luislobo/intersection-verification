@@ -158,11 +158,15 @@ def check_proof(lean, evidence, proof, old, new, broken_case):
     check_axioms(output)
     print("  Lean accepted the fixed proof and its axiom dependencies.")
 
-    source = proof_path.read_text(encoding="utf-8")
+    check_broken_proof(lean, evidence, proof, old, new, broken_case)
+
+
+def check_broken_proof(lean, evidence, proof, old, new, broken_case, name="Broken"):
+    source = (LEAN / f"{proof}.lean").read_text(encoding="utf-8")
     require(source.count(old) == 1, f"Expected exactly one mutation target in {proof}.lean.")
-    mutant = evidence / "Broken.lean"
+    mutant = evidence / f"{name}.lean"
     mutant.write_text(source.replace(old, new), encoding="utf-8")
-    status, output = run([lean, str(mutant)], evidence / "broken.lean.log")
+    status, output = run([lean, str(mutant)], evidence / f"{name.lower()}.lean.log")
     require(
         status != 0 and ("unsolved goals" in output or "type mismatch" in output)
         and broken_case in output,
@@ -233,6 +237,20 @@ def check_seat(tlc, lean, evidence):
     check_proof(lean, evidence, "LastSeat", "if owner.isSome", "if false", "second_buyer")
 
 
+def check_booking(tlc, lean, evidence):
+    check_config(tlc, evidence, "Booking", "BookingFixed", 0,
+                 "25 distinct states found, 0 states left on queue")
+    check_config(tlc, evidence, "Booking", "BookingDuplicate", 12,
+                 "Invariant AtMostOnce is violated.", "State 4: <Retry")
+    check_config(tlc, evidence, "Booking", "BookingStale", 12,
+                 "Invariant KeepCurrent is violated.", "State 6: <Cancel")
+    print("Lesson 8. TLC caught a duplicate issue and a stale cancellation.")
+    check_proof(lean, evidence, "Booking", "then 1 else count", "then 1 else count + 1", "retry_once")
+    check_broken_proof(lean, evidence, "Booking", "active = some key",
+                       "active.isSome", "old_cancel", "StaleCancel")
+    check_runtime(evidence, "test_booking.py")
+
+
 def check_lesson(number, java, lean, jar, evidence):
     tlc = [java, "-Xmx512m", "-XX:+UseParallelGC", "-cp", str(jar), "tlc2.TLC", "-workers", "1"]
 
@@ -245,6 +263,9 @@ def check_lesson(number, java, lean, jar, evidence):
 
     if number == 7:
         return check_seat(tlc, lean, evidence)
+
+    if number == 8:
+        return check_booking(tlc, lean, evidence)
 
     model, config, invariant, proof, old, new, broken_case = LESSONS[number]
     for broken in (False, True):
@@ -274,12 +295,15 @@ def check_lesson(number, java, lean, jar, evidence):
         print("  The runtime regression kept the conflicting green closed after a stale departure.")
 
 
+CHECKED_LESSONS = range(9)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lesson", type=int, choices=range(8))
+    parser.add_argument("--lesson", type=int, choices=CHECKED_LESSONS)
     parser.add_argument("--evidence", type=Path, help="store check output in a new directory")
     args = parser.parse_args()
-    numbers = [args.lesson] if args.lesson is not None else range(8)
+    numbers = [args.lesson] if args.lesson is not None else CHECKED_LESSONS
     lean = shutil.which("lean")
     require(lean, "Put Lean 4 on PATH.")
     if args.lesson != 0:
