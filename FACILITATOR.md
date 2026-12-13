@@ -4,10 +4,36 @@ Use this series with developers who have written tests and are new to formal met
 
 | Session | Reading and lab | Ask participants to show |
 | --- | --- | --- |
-| 1 | [Start here](lessons/00-start-here.md) and [one-way × one-way](lessons/01-one-way.md) | State an invariant and locate its first violation in a trace |
+| 1 | [Start here](lessons/00-start-here.md) and [one-way × one-way](lessons/01-one-way.md) | Prove one snapshot, split a step into cases and locate the failure in a trace |
 | 2 | [Two-way × one-way](lessons/02-mixed.md) | Explain why a red signal and an empty crossing are two separate facts |
 | 3 | [Two-way × two-way](lessons/03-two-way.md) | Identify which part of the proof stays useful when a new movement is added |
 | Follow-up | [Capstone](lessons/04-capstone.md) | Produce a failing trace, a corrected rule, and an observable test scenario |
+
+## First session walkthrough
+
+- **First 10 minutes** — Draw the four snapshots. Ask everyone to mark the
+  forbidden one, run the [snapshot starter](exercises/Snapshot.lean) in
+  their own copy and translate `⊢` into a sentence. Have them finish the
+  proof, turn south green as well and explain why the new goal is `False`.
+- **Next 10 minutes** — Pair up. One person plays east and the other south.
+  Each checks only their own lamp before granting green. Write their moves
+  down in order and find the same two grants in the broken TLC trace.
+- **Next 20 minutes** — Run the [grant starter](exercises/Grants.lean).
+  Pause after `cases step`. Ask which branch repeats the first exercise
+  and why `clear` works for any old state. Finish the branches, break the
+  south grant and restore it. Reveal the [snapshot](solutions/00-snapshot.md)
+  and [grant](solutions/01-grants.md) solutions after each attempt.
+- **Last 5 minutes** — Ask each learner to show a successful rerun and
+  explain the difference between an open goal, a false claim about one
+  state and a reachable counterexample. Ask what an all-red photograph
+  can tell us about vehicles still inside.
+
+Use `lean practice/Snapshot.lean` and `lean practice/Grants.lean` to check
+participants' copies. The Python checker verifies the published materials.
+If someone gets stuck, record the first command or goal they could not
+explain before offering a hint.
+
+## Running the later labs
 
 Have participants predict the failure before revealing the trace. Read the first and last states aloud, then ask which transition made the last state possible. Give them time to express the fix as a rule before they inspect the source.
 
@@ -17,6 +43,7 @@ Use the [worked capstone](solutions/04-stale-departure.md) after participants su
 
 | Lab | Diagnosis | Improvement |
 | --- | --- | --- |
+| 0 | A proof of one snapshot says nothing about the next grant | Turn the other lamp green and check which claim becomes false |
 | 1 | Independent grants can each succeed while a conflicting light is green | Use a shared grant rule. Grant only from all red |
 | 2 | All red stops new entries while previously admitted traffic can remain inside | Track occupancy through `Close` and require an empty crossing at `Advance` |
 | 3 | Waiting for clearance cannot make two incompatible movements safe to grant together | Inspect the phase plan as data and prove that every pair in each green group is compatible |

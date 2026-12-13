@@ -1,35 +1,99 @@
-# 0. Start with one guarantee
+# 0. Can these two lights be green together?
 
-**Goal.** Describe a rule that a developer, a model checker, and a reviewer can all understand.
+Imagine you are reviewing a controller for two one-way streets. Eastbound
+traffic and southbound traffic cross at the same spot. A teammate says
+“the lights are safe.” What would you look for in a photograph to disprove it?
 
-Imagine a crossing with two independently controlled lights. Each light behaves as designed in isolation. Now imagine that both controllers receive a request at the same moment. Write down the first state you would forbid.
+```text
+                 South
+                   ↓
+East ────────────► +
+```
 
-A useful first rule is “Eastbound and southbound must never both have green.” It names observable state and says when the rule must hold. As the system grows, keep that discipline. “The intersection is safe” leaves the rule undefined.
+Our first rule is **at least one lamp must be red**. Either direction can
+have green. Both can wait. Mark the forbidden row before you run Lean.
+
+| East | South | Lean value `⟨east, south⟩` |
+| --- | --- | --- |
+| Red | Red | `⟨false, false⟩` |
+| Green | Red | `⟨true, false⟩` |
+| Red | Green | `⟨false, true⟩` |
+| Green | Green | `⟨true, true⟩` |
+
+## Read your first goal
+
+You only need [Lean 4.19.0](../README.md#run-the-exercises) for this exercise.
+From the repository root, make a personal copy of the [starter](../exercises/Snapshot.lean).
+Keep editing that copy on later runs.
+
+```sh
+mkdir -p practice
+cp -i exercises/Snapshot.lean practice/Snapshot.lean
+lean practice/Snapshot.lean
+```
+
+Expect `error: unsolved goals`. The last line tells you what you owe Lean.
+
+```text
+⊢ Safe { east := true, south := false }
+```
+
+Read `⊢` as “show that.” Point to the row this describes. Which lamp could
+you use as evidence?
+
+Open `practice/Snapshot.lean`. A `structure` groups named fields into a type.
+Here the type is `Lamps` and each field has type `Bool`. The value `true`
+means green. Lean accepts both the named fields above and the short pair
+from the table.
+
+```lean
+def Safe (s : Lamps) : Prop := s.east = false ∨ s.south = false
+```
+
+Read this from left to right. `Safe` takes a snapshot `s` of type `Lamps`.
+Its result has type `Prop`, a statement you can try to prove. The symbol
+`∨` means “or,” including the case where both sides hold. A field like
+`s.east` is a value. The expression `s.east = false` is a claim about it.
+
+## Write a proof, then challenge it
+
+1. Find `theorem east_only_safe`. The claim comes after the colon. The
+   indented lines after `by` tell Lean how to prove it. The starter tactic
+   `skip` leaves the goal untouched.
+2. Replace `skip` with a tactic that simplifies the goal. Use `simp` and
+   give it the definition to expand in square brackets. For a definition
+   named `Ready` you would write `simp [Ready]`. Which name belongs here?
+3. Save and run `lean practice/Snapshot.lean` again. A successful run is
+   silent. If the goal still mentions `Safe`, check the definition name
+   and the indentation. A syntax error tells you to fix the file first.
+4. Keep the proof. Change **only** the pair in the theorem to
+   `⟨true, true⟩`. Predict the result and rerun Lean. This time `⊢ False`
+   means the claim has reduced to a contradiction. Say why neither side
+   of the “or” can hold. Restore `⟨true, false⟩` and check again.
+
+[Compare with the worked calculation](../solutions/00-snapshot.md) once
+you have tried both runs. To replay the published exercise and its failure
+with Python 3.10 or newer, run `python3 scripts/check.py --lesson 0`.
+That command checks the course files. Use `lean` to check your own copy.
+
+## From one photograph to a whole run
+
+You proved a fact about one snapshot. You can write down the forbidden
+pair just as easily. **Can the controller ever get there?** A rule that
+holds initially and in every state the controller can reach is an
+*invariant*. In [stage 1](01-one-way.md) you will check the events that
+change the lamps.
+
+Use the same routine as the intersection grows. Predict a bad sequence,
+observe the failure, diagnose the first wrong step, recheck the repair,
+then describe a test for a real implementation.
 
 | Evidence | Question to ask |
 | --- | --- |
 | State diagram | What can the controller remember, and which event changes it? |
 | Sequence diagram | Who acts, and in which order? |
 | TLA+ and TLC | Which reachable sequence breaks this rule within this model? |
-| Lean 4 | Why does every allowed step preserve the rule under the stated assumptions? |
-| Runtime regression test | Can the selected failure occur at the actual implementation boundary? |
+| Lean 4 | Which assumptions and cases justify the claim? |
+| Runtime regression test | Can the selected failure occur at the implementation boundary? |
 
-## The lab routine
-
-1. **Predict.** Read the road sketch and write a short event sequence that you think can violate the rule. Mark the first unsafe state.
-2. **Observe.** Run the lesson checker. Read the broken TLC trace and the Lean error. Identify which values and proof assumptions changed.
-3. **Diagnose.** Decide whether the failure belongs to a transition guard, missing state, or a bad compatibility rule. State the smallest change that prevents it.
-4. **Recheck.** Run the corrected model and proof. Keep the broken version so a later edit can show that the check still detects the intended defect.
-5. **Transfer.** Describe one test that could reproduce the original failure through a real controller or simulator interface.
-
-Run commands from the repository root. Follow the setup in the README, then keep evidence for the first lab in a new directory.
-
-```sh
-python3 scripts/check.py --lesson 1 --evidence /tmp/intersection-lab-1
-```
-
-`lesson-1/OneWayBroken.tlc.log` holds the counterexample. `lesson-1/broken.lean.log` holds the failed proof case. The fixed logs let you compare what both tools report when the intended rule holds.
-
-You are ready for the first lab when you can point to a state that violates your rule and say what evidence would count as a failure.
-
-[Setup](../README.md#run-the-exercises) · [Lesson 1](01-one-way.md)
+[Setup](../README.md#run-the-exercises) · [Next, one-way streets](01-one-way.md)
