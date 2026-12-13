@@ -10,6 +10,14 @@ trace and then to a line of proof.
 | II · [TLA+ and TLC](02-tla-and-tlc.html) · 8 pages | Can a permitted sequence reach the bad card? Can a driver wait forever? | A trace, a repair and the missing service promise that lets a faulty design pass. |
 | III · [Lean 4](03-lean-4.html) · 8 pages | Why does every repaired step leave at least one lamp red? | A checked proof by cases, a rejected branch and a regression test design for both request orders. |
 
+## Try the four mistakes
+
+Use the [two-page practice sheet](practice.html) before reading the papers
+or at the end of a workshop. Give learners page 1 by itself. Have them
+predict which checks pass and which fail. Then use page 2 to compare
+their explanations with the evidence. Finish by asking which mistake
+could slip through a review on their own team.
+
 ## Follow one fault across the series
 
 Start with a pencil. On page 3 of Paper I, cover the diagram and predict

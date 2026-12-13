@@ -28,6 +28,9 @@ the experiments and explains how to reproduce the results.
 2. [TLA+ and TLC](papers/02-tla-and-tlc.html) — Trace the conflicting greens, repair the grant and discover how one road can still wait forever.
 3. [Lean 4](papers/03-lean-4.html) — Prove the repaired rules safe, break one branch and see why an all-red controller can still pass the proof.
 
+Try the [practice sheet](papers/practice.html) with a partner. Predict the
+results of four faulty changes, then compare your answers with the logs.
+
 ## Teach a 30-minute workshop
 
 Open [the slides](workshops/index.html) in a browser from a local checkout

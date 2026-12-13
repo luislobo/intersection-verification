@@ -80,3 +80,7 @@ pre strong{color:white}
  code{font-size:.93em}
 }
 @media print{nav{display:none}}
+nav{flex-wrap:wrap;row-gap:0}
+.write{border-bottom:1px solid #899bb6;min-height:8mm;margin-bottom:3mm}
+.turn{margin-top:4mm;font:bold 11pt/1.4 var(--mono)}
+@media print{.turn{display:none}}
