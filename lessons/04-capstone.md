@@ -1,8 +1,18 @@
 # 4. Capstone. Prove a change and explain the evidence
 
-**Goal.** Carry a new failure through the state machine, counterexample, proof, and test plan.
+Mara hands you two coins and a scrap of paper. On the paper she’s
+written “Car 1 left.” You move car 1 off the board, put car 2 in the
+same lane and turn the lights red.
 
-Use the two-way intersection from lesson 3. Suppose the controller learns that a vehicle left through a message that can arrive twice or arrive late. A stale message from the previous vehicle must never clear the slot for a vehicle currently inside.
+She hands you a photocopy of the same message.
+
+**What just left the intersection?** If you reached for the second
+coin, you’ve reproduced the bug. The sensor can send a message twice,
+or a perfectly accurate message can arrive late.
+
+Use the two-way intersection from lesson 3. Your job is to keep that
+second coin visible to the controller. Follow the bad message through
+a drawing, an execution trace, a proof and a test.
 
 ## Build the exercise
 
@@ -26,7 +36,10 @@ Only the two movements relevant to the delayed message are shown. What should ch
 | Lean theorem | The assumptions can hold for different old and current IDs. The negative control reaches the case the theorem describes |
 | Runtime test plan | The assertions refer to observable signal and occupancy behavior after the stale event |
 
-**Debrief.** The state machine made a delayed message representable. TLC gave a concrete failing event order. Lean checked the local rule that survives every mismatched exit under its stated assumptions. The runtime test plan maps the problem to an actual event boundary.
+**Hand the two coins to a teammate.** Ask them to replay the order TLC
+found. When they reach for car 2, point to the line of your Lean theorem
+that says why the record should survive. Where would your implementation
+test catch a mistaken removal?
 
 The same issue appears in systems that retry work or process callbacks. A stale completion can clear work owned by a newer attempt. Identify what plays the roles of occupant, slot, and stale message in one system you maintain. [The Agentic Engineering retry example](https://github.com/luislobo/agentic-engineering/pull/4)
 

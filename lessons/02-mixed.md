@@ -1,10 +1,23 @@
 # 2. Two-way street × one-way street
 
-The horizontal street now has opposing straight movements. They use separate paths and may have green together. Southbound still crosses both.
+“All red,” you say. “South can go.”
+
+Mara freezes the simulator. “Look again.”
+
+Cover the center of the picture and read just the lamps. Make your
+decision. Now move your hand. Would you still wave southbound traffic through?
 
 ![All three lamps are red. An eastbound car is still in the crossing, in the lower of two horizontal lanes.](../diagrams/scenes/clearance.jpg)
 
-## Keep track of vehicles after red
+## The car didn’t disappear
+
+The horizontal street now has separate lanes for East and West. Both
+can go straight together. South crosses both paths. That little yellow
+car changes the question we have to ask before opening South.
+
+Try this with a coin. Slide it into the crossing. Turn every light
+red. Leave the coin exactly where it is. Which field in our first
+model could tell you it’s there?
 
 `inside` records the movements with a vehicle still in the crossing. `Close` turns all signals red and keeps the current group. Vehicles can leave while all signals are red. `Advance` opens the next group when `inside` is empty.
 
@@ -46,6 +59,9 @@ sequenceDiagram
 
 Predict the shortest sequence that leaves a vehicle inside when the next phase starts. Write down `Green` and `inside` after both `Close` and `Advance`.
 
+<details>
+<summary>Compare the coin with the trace TLC found</summary>
+
 `Clearance.tla` separates the signal group from occupancy. `NoConflictingTraffic` checks every pair in `Green ∪ inside`. With `Fault = "early"`, `Advance` can open southbound while an eastbound or westbound vehicle still occupies the crossing. TLC found the following trace. Either horizontal movement can play the same role.
 
 | State | Event | Green | Inside |
@@ -56,6 +72,11 @@ Predict the shortest sequence that leaves a vehicle inside when the next phase s
 | 4 | `Advance` | South | East |
 
 The violation occurs as soon as the controller grants a conflicting movement, before any southbound vehicle enters.
+
+Try the same four moves with the repair. The coin is still there.
+Which button should refuse to work? Slide the coin out and try again.
+
+</details>
 
 ## Prove that active movements belong to one group
 

@@ -1,11 +1,16 @@
 # 8. The ticket exists. The response disappeared.
 
-Ana clicks Confirm. The cinema creates a ticket, but the reply is
-lost. Her browser retries. She later cancels, and Ben reserves the
-seat. A delayed copy of Ana's cancellation arrives.
+Rewind to the booking screen. Ana taps Confirm. The spinner turns.
+And turns. A message asks her to try again.
 
-How many tickets did the cinema issue for Ana? Who has the seat now?
-Write your answers before reading any code.
+Would you tap it? What if you’d just paid for four tickets? Keep the
+model to one seat, B3, and write down what you’d want to know before
+risking a second click.
+
+Behind the scenes the cinema issued Ana’s ticket. The reply got lost.
+Her browser retries. Later she cancels, Ben books B3 and an old copy
+of Ana’s cancellation arrives. How many tickets did we issue for Ana?
+Whose name should be on the seat now?
 
 Malcolm Featonby's [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
 inspired the request identity and delayed-message exercises. Here one
@@ -34,7 +39,9 @@ event directly. No clock or timer delivery guarantee is assumed.
 
 ![The ledger lists Ana for B3 with one confirmed ticket.](../diagrams/scenes/ticket.jpg)
 
-The ledger has one ticket for Ana. The buyer may still be waiting for a reply.
+Cover the ledger. From Ana’s side of the screen, can you distinguish
+a lost reply from a request that never reached the cinema? Uncover it.
+Which piece of evidence should the service give her on the next try?
 
 ```mermaid
 sequenceDiagram
@@ -71,6 +78,9 @@ the rule to increment an existing count. Try the proof by hand
 starting at zero. Which side now equals two?
 
 ## Round 7 · Cancel out of order
+
+Mara puts a scrap of paper on your desk. “Car 1 left.” You thought
+you were done with the intersection. Which booking is car 2?
 
 Use two paper keys. Play `Hold(1) → Commit(1) → Cancel(1) → Hold(2)`.
 Now deliver `Cancel(1)` again. The active key and the set of released

@@ -1,15 +1,22 @@
 # 7. One seat, two confirmations
 
-An usher scans two valid-looking confirmations for seat B3. The
-database contains one owner. How could both customers have seen a
-success message?
+The trailers have started. Ana squeezes past six people, finds row B
+and apologizes to Ben.
+
+“I think you’re in my seat.”
+
+Ben turns the brightness up on his phone. B3. Ana holds her screen
+next to his. Same film, same time, same seat.
+
+Imagine you’re the developer on call. The usher wants to know who to
+move. You look up B3. There’s only one name in the database. Before you
+tell Ana she must have made a mistake, what else would you ask to see?
 
 ![Seat B3 shows Ben as owner. Ana and Ben both have confirmations for B3.](../diagrams/scenes/cinema.jpg)
 
-[Prisma's cinema reservation example](https://www.prisma.io/docs/orm/v7/prisma-client/queries/transactions#scenario-reserving-a-seat-at-the-cinema)
-inspired this race. Prisma uses a version check. Here we allow no
-releases during the sale, so checking that the seat is still empty
-in the same atomic operation as the write is enough.
+Remember the two red lights? A single photograph couldn’t tell us
+whether the controller had made a promise. A database row can have
+the same blind spot.
 
 ## Round 1 · One customer
 
@@ -48,6 +55,10 @@ promise. Which observable would your regression test need to keep?
 </details>
 
 ## Round 3 · Move the condition
+
+[Prisma's cinema reservation example](https://www.prisma.io/docs/orm/v7/prisma-client/queries/transactions#scenario-reserving-a-seat-at-the-cinema)
+inspired this race. Prisma uses a version check. Nobody gives up a seat
+during our first sale, so we can use a simpler rule.
 
 Choose **Check and claim atomically**. Replay the race. A claim now
 succeeds only when the seat is still free at the moment of the write.

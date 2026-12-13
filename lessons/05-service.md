@@ -1,8 +1,14 @@
 # 5. A green light that never comes
 
-A southbound bus goes through. The signals clear. Another bus goes through.
-The eastbound driver sees the lights changing but never gets green.
-Which line in the no-conflict rule would stop this?
+The first bus goes by. The lights clear. A second bus goes by. From
+the yellow car you can see the driver of the third bus waving you
+through, but your light is still red.
+
+Mara checks the dashboard. “The controller’s busy. It’s changed the
+lights six times.”
+
+How many more changes would convince you that you’ll get a turn?
+Could you keep that dashboard happy all day while the yellow car waits?
 
 Assume both roads always have demand. Ignore timers and individual
 vehicles. The promise for this lesson is **each road gets green again
@@ -35,7 +41,13 @@ The diagram overlays the bad choice on the alternating cycle. Free
 choice can also start with east. The full model keeps a turn even
 when the controller ignores it.
 
-## Compare four configurations
+## Two fixes that sound convincing
+
+“Make it keep moving,” you suggest. Mara sends another bus through.
+“Fine. Make the roads take turns.” She stops pressing buttons.
+
+Write a rule for each of those tricks. Then see which combination
+survives both. You’ll find the results under four different names.
 
 From the root after [setup](../README.md#run-the-exercises), run
 

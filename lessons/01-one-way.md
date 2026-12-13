@@ -1,14 +1,25 @@
 # 1. One-way street × one-way street
 
-[Stage 0](00-start-here.md) gave us four possible snapshots. Can we make
-exactly three reachable? You will find a bad sequence with TLC and prove
-a rule about every possible controller step in Lean.
+A new reviewer comments on Mara’s simulator. “The two clicks must
+have landed at the same time.” If that’s true, slowing the demo down
+should help.
 
-The two permitted routes cross in the middle. Eastbound traffic enters from the west. Southbound traffic enters from the north. The first model tracks which directions have permission to enter.
+Try the experiment. In [the crossing](../labs/index.html), choose
+**Independent lamps**. Click **Grant east**. Take your hands off the
+keyboard. Go get water if you like. When you come back, click
+**Grant south**. Leave Clear alone.
+
+[Stage 0](00-start-here.md) gave us four possible snapshots. Can we
+keep the two single greens and the all-red start, and make the fourth
+snapshot impossible to reach?
 
 ![East has permission to cross. South must wait.](../diagrams/scenes/east.jpg)
 
-## Give one movement permission
+## Freeze the demo just before the second click
+
+What can the South button see in this picture? If it checks only its
+own light, it sees exactly what it saw at the start. Mark the one
+extra fact you need. Then look for it in the rule below.
 
 The controller starts with both signals red. A grant turns one light green. Returning to all red makes either grant available again.
 
@@ -130,7 +141,10 @@ Run `lean practice/Grants.lean` again. Match `case grantSouth` and
 lamps**, and TLC showed how to reach it. Restore the original constructor
 and rerun Lean. [Compare your proof with the worked solution](../solutions/01-grants.md).
 
-## Explain the whole run
+## Mara sends a log with ten thousand entries
+
+She asks whether you need to check every entry to explain why the
+last picture is safe. What if she sends you an empty log instead?
 
 The controller starts at all red. Every later reachable state has a last
 step. You just proved that every allowed step ends in a safe state, so

@@ -1,8 +1,18 @@
 # 6. Which observation first disagrees with the model?
 
-A green light opens while vehicle 2 is inside. The incident report
-blames `Advance`. You have a record of the controller's decisions.
-Can you show where it first went wrong?
+The incident report is three lines long.
+
+> Car 2 was still in the intersection.
+> South got a green light.
+> Please fix `Advance`.
+
+Mara opens the controller log. “If I patch the last line, will car 2
+come back?”
+
+You have two accounts of the same drive. One records where the car
+really was in the experiment. The other tells you where the controller
+thought it was. Find the **first** moment they disagree. Only then
+decide which line of code deserves the blame.
 
 This exercise adapts [Markus Kuppe's BlockingQueue tutorial](https://github.com/lemmy/BlockingQueue)
 and the [TLA+ trace validation guide](https://www.docs.tlapl.us/using:tlc:trace_validation).
@@ -76,6 +86,10 @@ checker requires all 11 valid observations, so silently replaying a
 short prefix cannot pass. This checks one execution and its deliberate
 fault. Other schedules, lost sensor events and logs from a deployed
 system remain outside the experiment.
+
+**Before closing the report**, rewrite its last line. Name the row, the
+message and the value that should have survived. Would another developer
+know how to reproduce it?
 
 **Try a second fault.** In a copy of the evidence, change only the
 phase on row 6 of `Valid.tla` to `"EastGreen"`. Run

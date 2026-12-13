@@ -1,11 +1,17 @@
 # 9. Graduation project · A shared printer
 
+“Can I borrow you for five minutes?”
+
+This time you’re the one asking. You’ve drawn a box on a whiteboard
+at the library and written **Accepted** inside it. The librarian
+points at the box. “Does that mean I can go pick up my pages?”
+
 The library has one printer, two patrons and a small print server.
 Patrons can submit, cancel or retry a job. A worker accepts one job
 at a time. Completion notices can arrive late or twice. Your team
 must replace the worker without losing track of accepted jobs.
 
-A librarian reports, “My job disappeared when the previous job finished
+The librarian reports, “My job disappeared when the previous job finished
 a second time.” A developer responds, “The printer was never running
 two jobs at once.” Can both be right?
 
@@ -53,6 +59,10 @@ Explain why the chosen boundary matters.
 Give a peer only your setup instructions and the incident report.
 Ask them to reproduce the failure and explain the fix. Then have
 them delay a different event. Record what changed in your understanding.
+
+Go back to the librarian. Explain in two sentences what **Accepted**
+means and what she should do if the pages never come out. Leave out
+the tool names. If you can’t answer yet, which promise is missing?
 
 **Exit question.** If you prevent every job from starting, which
 of your checks still pass? Which check forces the missing behavior
