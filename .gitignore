@@ -2,3 +2,6 @@ __pycache__/
 *.olean
 *.ilean
 .lake/
+
+# Learners edit copies of the Lean starters here.
+/practice/

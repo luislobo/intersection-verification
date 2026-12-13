@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check the fixed and deliberately broken models for each lesson."""
+"""Check the starter exercises, worked proofs and deliberately broken models."""
 
 import argparse
 import os
@@ -9,15 +9,20 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import textwrap
 
 ROOT = Path(__file__).resolve().parents[1]
 TLA = ROOT / "models" / "tla"
 LEAN = ROOT / "models" / "lean"
 
+SOUTH_OVERLAP = (
+    "| grantSouth : Step ⟨false, false⟩ ⟨false, true⟩",
+    "| grantSouth : Step ⟨true, false⟩ ⟨true, true⟩",
+)
+
 LESSONS = {
     1: ("OneWay", "OneWay", "NoConflictingGreen", "OneWay",
-        "| grantSouth : Step ⟨false, false⟩ ⟨false, true⟩",
-        "| grantSouth : Step ⟨true, false⟩ ⟨true, true⟩", "grantSouth"),
+        *SOUTH_OVERLAP, "grantSouth"),
     2: ("Clearance", "Mixed", "NoConflictingTraffic", "Clearance",
         "| advance {g : Group} : Step twoWayNS ⟨g, true, []⟩ ⟨following twoWayNS g, false, []⟩",
         "| advance {g : Group} {xs : List Move} : Step twoWayNS ⟨g, true, xs⟩ ⟨following twoWayNS g, false, xs⟩",
@@ -46,6 +51,63 @@ def require(condition, message, output=""):
         raise SystemExit(f"{message}\n{output}".rstrip())
 
 
+def check_exercise(number, lean, evidence):
+    """Try the published starter, insert the worked proof, then break its rule."""
+    if number == 0:
+        name, solution, theorem = "Snapshot", "00-snapshot", "east_only_safe"
+        goal = "⊢ Safe { east := true, south := false }"
+        old, new = "Safe ⟨true, false⟩", "Safe ⟨true, true⟩"
+        failed_goal = "⊢ False"
+    else:
+        name, solution, theorem = "Grants", "01-grants", "step_safe"
+        goal = "⊢ Safe t"
+        old, new = SOUTH_OVERLAP
+        failed_goal = "case grantSouth\n⊢ False"
+
+    starter = ROOT / "exercises" / f"{name}.lean"
+    source = starter.read_text(encoding="utf-8")
+    status, output = run([lean, str(starter)], evidence / "starter.lean.log")
+    require(status == 1 and output.count("error:") == 1 and "error: unsolved goals" in output
+            and "warning:" not in output and output.count("⊢") == 1
+            and output.rstrip().endswith(goal),
+            f"Expected only the starter goal {goal} in {name}.lean.", output)
+
+    worked = ROOT / "solutions" / f"{solution}.md"
+    blocks = re.findall(r"^```lean\n(.*?)\n```$", worked.read_text(encoding="utf-8"), re.M | re.S)
+    require(len(blocks) == 1 and source.count("  skip\n") == 1,
+            f"Expected one Lean block in {worked.name} and one skip line in {name}.lean.")
+    answer = source.replace("  skip\n", textwrap.indent(blocks[0], "  ") + "\n")
+    answer += f"\n#print axioms {theorem}\n"
+    solved = evidence / "Solved.lean"
+    solved.write_text(answer, encoding="utf-8")
+    status, output = run([lean, str(solved)], evidence / "solution.lean.log")
+    require(status == 0 and "warning:" not in output,
+            f"Worked proof in {worked.name} failed.", output)
+    check_axioms(output, theorem)
+
+    require(answer.count(old) == 1, f"Expected one mutation target in {name}.lean.")
+    broken = evidence / "ExerciseBroken.lean"
+    broken.write_text(answer.replace(old, new), encoding="utf-8")
+    status, output = run([lean, str(broken)], evidence / "exercise-broken.lean.log")
+    require(status == 1 and output.count("error:") == 1
+            and f"error: unsolved goals\n{failed_goal}\n" in output,
+            f"Expected the two-green failure in {name}.lean.", output)
+    print(f"Lesson {number}. Lean reproduced the starter goal, accepted {theorem} "
+          "and rejected two greens.")
+
+
+def check_axioms(output, theorem=None):
+    reports = re.findall(
+        r"^'([^']+)' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])$",
+        output, re.MULTILINE,
+    )
+    require(reports and (theorem is None or any(name == theorem for name, _ in reports)),
+            "Lean did not report the expected theorem dependencies.", output)
+    for _, listed in reports:
+        require(not listed or set(listed.split(", ")) <= ALLOWED_AXIOMS,
+                "Unexpected Lean axiom.", output)
+
+
 def check_lesson(number, java, lean, jar, evidence):
     model, config, invariant, proof, old, new, broken_case = LESSONS[number]
     tlc = [java, "-Xmx512m", "-XX:+UseParallelGC", "-cp", str(jar), "tlc2.TLC", "-workers", "1"]
@@ -70,10 +132,7 @@ def check_lesson(number, java, lean, jar, evidence):
     proof_path = LEAN / f"{proof}.lean"
     status, output = run([lean, str(proof_path)], evidence / "fixed.lean.log")
     require(status == 0 and "warning:" not in output, "The fixed Lean proof failed.", output)
-    axiom_lines = [line for line in output.splitlines() if "axioms" in line]
-    require(axiom_lines, "Lean did not report theorem dependencies.", output)
-    for listed in re.findall(r"depends on axioms: \[([^\]]*)\]", output):
-        require(set(listed.split(", ")) <= ALLOWED_AXIOMS, "Unexpected Lean axiom.", output)
+    check_axioms(output)
     print("  Lean accepted the fixed proof and its axiom dependencies.")
 
     source = proof_path.read_text(encoding="utf-8")
@@ -100,24 +159,30 @@ def check_lesson(number, java, lean, jar, evidence):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lesson", type=int, choices=LESSONS)
+    parser.add_argument("--lesson", type=int, choices=(0, *LESSONS))
     parser.add_argument("--evidence", type=Path, help="store check output in a new directory")
     args = parser.parse_args()
-    jar_value = os.environ.get("TLA2TOOLS_JAR")
-    java = shutil.which("java")
+    numbers = [args.lesson] if args.lesson is not None else [0, *LESSONS]
     lean = shutil.which("lean")
-    require(jar_value and Path(jar_value).is_file(), "Set TLA2TOOLS_JAR to an existing jar file.")
-    require(java and lean, "Put Java and Lean 4 on PATH.")
-    jar = Path(jar_value).resolve()
+    require(lean, "Put Lean 4 on PATH.")
+    if args.lesson != 0:
+        jar_value = os.environ.get("TLA2TOOLS_JAR")
+        java = shutil.which("java")
+        require(jar_value and Path(jar_value).is_file(), "Set TLA2TOOLS_JAR to an existing jar file.")
+        require(java, "Put Java on PATH.")
+        jar = Path(jar_value).resolve()
 
     with tempfile.TemporaryDirectory(prefix="intersection-verification-") as scratch:
         evidence = args.evidence.resolve() if args.evidence else Path(scratch)
         if args.evidence:
             evidence.mkdir(parents=True, exist_ok=False)
-        for number in ([args.lesson] if args.lesson else LESSONS):
+        for number in numbers:
             lesson_dir = evidence / f"lesson-{number}"
             lesson_dir.mkdir()
-            check_lesson(number, java, lean, jar, lesson_dir)
+            if number in (0, 1):
+                check_exercise(number, lean, lesson_dir)
+            if number in LESSONS:
+                check_lesson(number, java, lean, jar, lesson_dir)
 
     if args.evidence:
         print(f"Evidence saved at {evidence}.")

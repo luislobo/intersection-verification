@@ -1,5 +1,9 @@
 # 1. One-way street × one-way street
 
+[Stage 0](00-start-here.md) gave us four possible snapshots. Can we make
+exactly three reachable? You will find a bad sequence with TLC and prove
+a rule about every possible controller step in Lean.
+
 Two movements cross at `+`. Eastbound traffic enters from the west. Southbound traffic enters from the north. The first model tracks which directions have permission to enter.
 
 ```text
@@ -15,6 +19,8 @@ W ─── East ───► + ─── E
 
 The controller starts with both signals red. A grant turns one light green. Returning to all red makes either grant available again.
 
+TLA+ describes the controller as a sequence of states. The variable `green`
+is the set of movements with permission to enter. `{}` means all red.
 Read the south grant as a guard and an update. The unprimed value describes the current green set. The primed value belongs to the next state. In the fixed configuration, the guard requires an empty set.
 
 ```tla
@@ -23,6 +29,10 @@ GrantSouth ==
     /\ (Overlap \/ green = {})
     /\ green' = green \cup {"South"}
 ```
+
+`/\` means “and” and `\/` means “or.” The first condition checks south's
+own lamp. The second requires all red unless the `Overlap` switch is on.
+The final line adds south to the set. Trace the fixed rule in the diagram.
 
 ```mermaid
 stateDiagram-v2
@@ -49,28 +59,87 @@ sequenceDiagram
 
 Predict which two grants will be enough to break the rule if each grant checks only its own lamp. Write down all three states before reading the trace.
 
-In TLA+, `green` is a set. `Init` starts it empty, `GrantEast` and `GrantSouth` add a movement, and `Clear` empties it. `NoConflictingGreen` says the set never contains both directions. Turn on `Overlap` in the supplied broken configuration. TLC finds this shortest trace.
+TLC explores the states reachable under the actions in the TLA+ model.
+The [fixed configuration](../models/tla/OneWay.cfg) has `Overlap = FALSE`.
+The [broken one](../models/tla/OneWayBroken.cfg) sets it to `TRUE`.
+Follow the [setup](../README.md#run-the-exercises) and run both in one go.
+Use a new evidence directory each time.
 
-| State | Event | Green |
-| --- | --- | --- |
-| 1 | Initialize | — |
-| 2 | `GrantEast` | East |
-| 3 | `GrantSouth` | East, South |
-
-## Prove the grant rules preserve safety
-
-The Lean version represents the same set with two Boolean fields. `Step.grantEast` and `Step.grantSouth` start with both fields false. `Step.clear` sends both fields back to false.
-
-Lean expresses the invariant as a proposition. The symbol `∨` means “or.”
-
-```lean
-def Safe (s : Lamps) : Prop := s.east = false ∨ s.south = false
-
-theorem step_safe {s t : Lamps} (step : Step s t) : Safe t := by
-  cases step <;> simp [Safe]
+```sh
+lab=$(mktemp -d)
+python3 scripts/check.py --lesson 1 --evidence "$lab/run"
+cat "$lab/run/lesson-1/OneWayBroken.tlc.log"
 ```
 
-`step_safe` checks each possible resulting state. `no_conflicting_green` covers the initial state and any last step that reaches a later state.
+Look for `Invariant NoConflictingGreen is violated`. Find the first state
+with both directions in `green`. Work back one action. Which condition
+should have stopped it? The checker succeeds when it reproduces the
+expected failures and the corrected versions pass.
+
+<details>
+<summary>Compare your prediction with one shortest trace</summary>
+
+| State | Event | TLA+ `green` | Lean `⟨east, south⟩` |
+| --- | --- | --- | --- |
+| 1 | Initialize | `{}` | `⟨false, false⟩` |
+| 2 | `GrantEast` | `{"East"}` | `⟨true, false⟩` |
+| 3 | `GrantSouth` | `{"East", "South"}` | `⟨true, true⟩` |
+
+The second request sees its own lamp red and ignores the first grant.
+The requests can arrive one after the other. No simultaneous event is
+needed. Reversing the order also exposes the bug in the broken TLA+ model.
+
+</details>
+
+## Prove the next state is safe
+
+Copy [Grants.lean](../exercises/Grants.lean) once, then edit the copy.
+
+```sh
+mkdir -p practice
+cp -i exercises/Grants.lean practice/Grants.lean
+lean practice/Grants.lean
+```
+
+Read the lines above `⊢` as facts you can use. The last line is the goal.
+
+```text
+s t : Lamps
+step : Step s t
+⊢ Safe t
+```
+
+`s` and `t` stand for the before and after snapshots. The lowercase `step`
+is evidence that the controller was allowed to go from `s` to `t`.
+The capitalized `Step` lists the three ways this can happen. Each line
+starting with `|` is a constructor, one way to supply that evidence.
+
+1. Replace `skip` with `cases step`. Run `lean practice/Grants.lean`.
+   The goal splits into three. Write down which lamp is red in each.
+   Which goal have you already solved in stage 0?
+2. Change the line to `cases step with`. Add a line beginning
+   `| grantEast =>` at the same indentation, followed by your snapshot
+   tactic. Do the same for `grantSouth` and `clear s`. The extra `s`
+   names the old state that `clear` accepts. Recheck until Lean is silent.
+3. Keep your proof and replace only the `grantSouth` constructor with
+   the faulty transition below. Predict which branch will fail.
+
+```lean
+  | grantSouth : Step ⟨true, false⟩ ⟨true, true⟩
+```
+
+Run `lean practice/Grants.lean` again. Match `case grantSouth` and
+`⊢ False` to two adjacent rows in the trace. An unfinished proof after
+`cases` still had work to do. Here the failing branch has **two green
+lamps**, and TLC showed how to reach it. Restore the original constructor
+and rerun Lean. [Compare your proof with the worked solution](../solutions/01-grants.md).
+
+## Explain the whole run
+
+The controller starts at all red. Every later reachable state has a last
+step. You just proved that every allowed step ends in a safe state, so
+knowing that last step is enough. Find these two cases in
+[`no_conflicting_green`](../models/lean/OneWay.lean).
 
 ```mermaid
 flowchart LR
@@ -78,12 +147,15 @@ flowchart LR
     B[Grant east, grant south, and clear each leave a red lamp] --> C
 ```
 
-```sh
-python3 scripts/check.py --lesson 1
-```
+The models differ slightly. Lean permits `clear` at all red, which leaves
+the lamps unchanged. TLA+ allows an unchanged state through `[Next]_green`.
+The Lean fault isolates the east-then-south case. The broken TLA+ model allows
+both orders, and TLC can stop at the first violation. Neither model
+promises how long anyone waits.
 
-The Lean negative control grants south while east is already green. The `grantSouth` case reduces to a requirement that one of two green lamps is red. Restore the shared all-red guard and rerun the lab. For an implementation regression test, issue both grants together and check the observable signals after both requests settle. Before moving on, ask what happens if a vehicle is still inside after `Clear`. Lesson 2 adds the state needed to answer that question.
+**Before moving on**, describe an implementation test that requests east
+and then south before any clear. What should the signals show after each
+request? Now imagine an eastbound vehicle still crossing after `Clear`.
+Which fact is missing from both lamps?
 
-[TLA+](../models/tla/OneWay.tla) · [Fixed configuration](../models/tla/OneWay.cfg) · [Broken configuration](../models/tla/OneWayBroken.cfg) · [Lean 4](../models/lean/OneWay.lean) · [Lesson 2](02-mixed.md)
-
-[See the full reachable-state graph](../diagrams/reachable-states.md#1-one-way-streets).
+[TLA+](../models/tla/OneWay.tla) · [Reachable states](../diagrams/reachable-states.md#1-one-way-streets) · [Next, vehicle clearance](02-mixed.md)
