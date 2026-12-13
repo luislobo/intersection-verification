@@ -51,6 +51,12 @@ def require(condition, message, output=""):
         raise SystemExit(f"{message}\n{output}".rstrip())
 
 
+def lean_block(worked):
+    blocks = re.findall(r"^```lean\n(.*?)\n```$", worked.read_text(encoding="utf-8"), re.M | re.S)
+    require(len(blocks) == 1, f"Expected one Lean block in {worked.name}.")
+    return blocks[0]
+
+
 def check_exercise(number, lean, evidence):
     """Try the published starter, insert the worked proof, then break its rule."""
     if number == 0:
@@ -73,10 +79,8 @@ def check_exercise(number, lean, evidence):
             f"Expected only the starter goal {goal} in {name}.lean.", output)
 
     worked = ROOT / "solutions" / f"{solution}.md"
-    blocks = re.findall(r"^```lean\n(.*?)\n```$", worked.read_text(encoding="utf-8"), re.M | re.S)
-    require(len(blocks) == 1 and source.count("  skip\n") == 1,
-            f"Expected one Lean block in {worked.name} and one skip line in {name}.lean.")
-    answer = source.replace("  skip\n", textwrap.indent(blocks[0], "  ") + "\n")
+    require(source.count("  skip\n") == 1, f"Expected one skip line in {name}.lean.")
+    answer = source.replace("  skip\n", textwrap.indent(lean_block(worked), "  ") + "\n")
     answer += f"\n#print axioms {theorem}\n"
     solved = evidence / "Solved.lean"
     solved.write_text(answer, encoding="utf-8")
@@ -106,6 +110,45 @@ def check_axioms(output, theorem=None):
     for _, listed in reports:
         require(not listed or set(listed.split(", ")) <= ALLOWED_AXIOMS,
                 "Unexpected Lean axiom.", output)
+
+
+def check_grant_effect(lean, tlc, evidence):
+    """A no-op east grant preserves safety but fails the promised transition."""
+    solved = (evidence / "Solved.lean").read_text(encoding="utf-8")
+    east = "| grantEast : Step ⟨false, false⟩ ⟨true, false⟩"
+    require(solved.count(east) == 1, "Expected grantEast to turn only east green in Grants.lean.")
+    stuck = solved.replace(east, "| grantEast : Step ⟨false, false⟩ ⟨false, false⟩")
+    claim = lean_block(ROOT / "foundations" / "06-all-red.md")
+    effect = f"\n{claim}\n#print axioms east_grant\n"
+
+    for config, source, theorem in [
+        ("AllRedSafety", stuck, "step_safe"),
+        ("AllRedEffect", stuck + effect, "east_grant"),
+        ("GrantEffect", solved + effect, "east_grant"),
+    ]:
+        status, trace = run(
+            tlc + ["-metadir", str(evidence / config), "-config", f"{config}.cfg", "GrantEffect.tla"],
+            evidence / f"{config}.tlc.log", cwd=TLA,
+        )
+        proof = evidence / f"{config}.lean"
+        proof.write_text(source, encoding="utf-8")
+        code, output = run([lean, str(proof)], evidence / f"{config}.lean.log")
+        if config == "AllRedEffect":
+            after = trace.partition("State 2: <GrantEast ")[2]
+            require(status == 12 and "Invariant EastGrantWorks is violated." in trace
+                    and "issued = TRUE" in after and "green = {}" in after,
+                    "Expected a grant with both lamps still red at state 2.", trace)
+            require(code == 1 and output.count("error:") == 1
+                    and "error: type mismatch" in output and "Step.grantEast" in output,
+                    "Expected Lean to reject the all-red grant result.", output)
+        else:
+            require(status == 0 and re.search(r"\b2 distinct states found, 0 states left", trace),
+                    f"Expected two reachable states for {config}.", trace)
+            require(code == 0 and "warning:" not in output, f"Lean rejected {config}.", output)
+            check_axioms(output, theorem)
+
+    print("  Foundations. Both red passed the conflict checks. TLC and Lean rejected the "
+          "failed east grant and accepted the repair.")
 
 
 def check_lesson(number, java, lean, jar, evidence):
@@ -146,6 +189,9 @@ def check_lesson(number, java, lean, jar, evidence):
         f"Expected Lean to reject the {broken_case} proof case.", output,
     )
     print(f"  Lean rejected the broken {broken_case} rule.")
+
+    if number == 1:
+        check_grant_effect(lean, tlc, evidence)
 
     if number == 4:
         status, output = run(

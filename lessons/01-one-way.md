@@ -19,6 +19,9 @@ W ─── East ───► + ─── E
 
 The controller starts with both signals red. A grant turns one light green. Returning to all red makes either grant available again.
 
+Need a slower introduction? [F3](../foundations/03-tla.md) walks through
+each symbol and [F4](../foundations/04-tlc.md) explains the trace.
+
 TLA+ describes the controller as a sequence of states. The variable `green`
 is the set of movements with permission to enter. `{}` means all red.
 Read the south grant as a guard and an update. The unprimed value describes the current green set. The primed value belongs to the next state. In the fixed configuration, the guard requires an empty set.
@@ -152,6 +155,10 @@ the lamps unchanged. TLA+ allows an unchanged state through `[Next]_green`.
 The Lean fault isolates the east-then-south case. The broken TLA+ model allows
 both orders, and TLC can stop at the first violation. Neither model
 promises how long anyone waits.
+
+The same command also runs [the all-red experiment](../foundations/06-all-red.md).
+It shows why a proof of `Safe t` alone could miss a grant that leaves
+both lights red.
 
 **Before moving on**, describe an implementation test that requests east
 and then south before any clear. What should the signals show after each

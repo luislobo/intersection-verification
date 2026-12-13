@@ -1,5 +1,9 @@
 # 0. Can these two lights be green together?
 
+First encounter with either tool? [Foundations](../foundations/README.md)
+introduces the ideas on paper. For help with a specific proof goal,
+see [F5](../foundations/05-lean.md).
+
 Imagine you are reviewing a controller for two one-way streets. Eastbound
 traffic and southbound traffic cross at the same spot. A teammate says
 “the lights are safe.” What would you look for in a photograph to disprove it?
