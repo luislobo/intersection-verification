@@ -109,8 +109,8 @@ cat "$run/OmitSouth.tlc.log"
 | Back to 3 | Neither | East |
 
 With both promises in `Rotate.cfg`, TLC finds the loop from 3 to 4
-and back. South gets green once, before the loop. A passenger arriving
-at state 3 could wait forever.
+and back. South gets green once, before the loop. A car arriving on
+South at state 3 could wait forever.
 
 `OmitSouth.cfg` drops just `PROPERTY ServeSouth`. The lamps never
 conflict and East keeps getting green. TLC reports `No error has been

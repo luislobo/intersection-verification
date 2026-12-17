@@ -57,8 +57,8 @@ Keep the answer page separate. Which prediction changed after the replay?
 | 02–06 | Introduce one representation of the problem. |
 | 06–10 | Walk through a rule. |
 | 10–15 | Explain what the check establishes and where it stops. |
-| 15–19 | Draw or act out the failure in pairs. |
-| 19–24 | Swap roles and trace the decisive step. |
+| 15–19 | Draw the failure one frame at a time. |
+| 19–24 | Circle the first wrong frame. Trace the step that produced it. |
 | 24–28 | Alter the rule or the claim and compare outcomes. |
 | 28–30 | Collect one individual answer. Save longer questions for the lab. |
 

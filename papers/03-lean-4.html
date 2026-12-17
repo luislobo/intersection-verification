@@ -154,7 +154,7 @@ lean practice/Snapshot.lean</pre>
 </table>
 <h3>One regression in two orders</h3>
 <p>Start all red. Grant East and check for East alone. Request South before Clear. While East remains active, assert that South cannot turn green. Clear, grant South and verify its effect. Reverse the directions. Observe every transition. A final all-red snapshot would hide an earlier conflict.</p>
-<p>Can two workers both read all red before either writes? If so, pause each after its read in a controlled test. Resume both. Watch the writes. That’s a different machine from the one we proved safe. Draw the read and write as separate steps.</p>
+<p>Can two requests both read all red before either writes? If so, pause each after its read in a controlled test. Resume both. Watch the writes. That’s a different machine from the one we proved safe. Draw the read and write as separate steps.</p>
 <h3>Reproduce the course checks</h3>
 <pre>python3 scripts/check.py --lesson 0 --evidence run-00
 python3 scripts/check.py --lesson 1 --evidence run-01</pre>

@@ -83,9 +83,9 @@
 <p>Disabled means the action supplies no transition. A caller might wait or receive a rejection. This small machine says nothing about that interface. It also permits the lamps to remain as they are while time passes.</p>
 <h3>Why three cards are enough</h3>
 <p>Slide the Both card under a mug. Could any sequence of clicks force you to lift it? Look for the <em>first</em> move that would leave the table. You start on Neither. Every possible move from every row lands on another row here. Staying put keeps you here too.</p>
-<p>Each row has at most one green. We’ve accounted for every move, however long you play. And you can visit all three rows in at most one grant from the start.</p>
-<h3>Before you take that bet</h3>
-<p>We treated checking and granting as one indivisible action. Suppose two workers each read an empty set before either writes. If each then switches on a different lamp, the forbidden card returns. The implementation has split our arrow into smaller steps.</p>
+<p>Each row has at most one green. We’ve accounted for every move, however long you play. Each row is reachable with zero or one grant from the start.</p>
+<h3>What if both grants read all red?</h3>
+<p>We treated checking and granting as one indivisible action. Suppose two requests each read an empty set before either writes. If each then switches on a different lamp, the forbidden card returns. The implementation has split our arrow into smaller steps.</p>
 <aside><strong>Design review question.</strong> Which operation makes checking and updating indivisible? If there is none, draw each read and write separately. Repeat the experiment.</aside>
 <footer>Part I &nbsp; / &nbsp; State machines <span>04 &nbsp; / &nbsp; 06</span></footer>
 </article>
@@ -103,7 +103,7 @@
 </table>
 <p>The first two pictures are identical. The log lets us tell waiting from a broken promise. Once this grant is issued, we expect East alone to be green. The last row shows the repair.</p>
 <h3>How long has the blue car been there?</h3>
-<p>Suppose South gets the first green. From then on the controller repeats “Grant East, Clear” forever. Every grant has the right effect, every snapshot is safe, and the South queue can wait forever after that first turn.</p>
+<p>Grant South, then Clear. Now repeat “Grant East, Clear” forever. Every grant has the right effect, every snapshot is safe, and the South queue can wait forever after that first turn.</p>
 <p><strong>Safety</strong> rules out an unwanted event. <strong>Liveness</strong> asks for something to happen eventually. With constant demand, ask for each road to receive green repeatedly. Alternation can choose the next winner. We must also say what makes the controller keep taking steps. Even then, eventual service gives no deadline in seconds.</p>
 <aside><strong>Save this puzzle for the cinema.</strong> Two tickets show seat B3. The database shows one booking ID. What would you have to remember to spot the double sale? Bring your answer to Paper II.</aside>
 <footer>Part I &nbsp; / &nbsp; State machines <span>05 &nbsp; / &nbsp; 06</span></footer>

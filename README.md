@@ -5,6 +5,15 @@ Grant East. Reset. Grant South. Both tests pass.
 Now repeat the same two grants **without Reset**.
 What color are the lights?
 
+## Downloads
+
+- [White papers (PDF, 24 pages)](https://github.com/luislobo/intersection-verification/releases/download/v1.0.0/Intersection-Verification-White-Papers.pdf) — Follow the same crossing from state machines through TLA+ and Lean 4. The last two pages are a practice sheet and answer key.
+- [Teaching kit (ZIP)](https://github.com/luislobo/intersection-verification/releases/download/v1.0.0/Intersection-Verification-Teaching-Kit.zip) — Includes the PDFs, six workshops, interactive labs, lessons, models, exercises and worked solutions.
+
+Extract the ZIP and keep the folders together. Open `workshops/index.html`
+for the slides or `labs/index.html` for the crossing. Both work offline
+in a browser. To run the models and proofs, follow the [setup instructions](#run-the-exercises).
+
 ![One-way crossing. The yellow car faces east, the blue car faces south and both signals say STOP.](diagrams/scenes/start.jpg)
 
 ## Foundations
@@ -151,7 +160,18 @@ After attempting the capstone, compare your result with the [worked stale depart
 
 ## What the models cover
 
-This course uses a simulated intersection and a cinema booking desk. The intersection models assume ideal signals, compliant vehicles, and reliable knowledge of when modeled movements clear. They omit yellow timing, road geometry calculations, pedestrians, sensor faults, emergency operation, and deployment. A movement represents one tracked vehicle slot. Lesson 5 checks recurring service under constant demand, alternation and progress. No model establishes a wall-clock bound. The booking labs assume atomic operations and a small fixed set of buyers or keys. They do not claim to verify a production database or printer.
+Lessons 1–3 assume ideal signals and vehicles that obey them. Lessons 2
+and 3 track one vehicle slot per movement. In lessons 4 and 6, a car can
+leave before the controller hears about it. A duplicate departure can
+then arrive while another car occupies the same lane.
+
+Lesson 5 checks recurring service under constant demand, alternation and
+a progress assumption. It gives no time limit on a red light. The models
+omit yellow timing, road geometry, pedestrians and emergency operation.
+They cannot certify a real intersection.
+
+The booking labs use a small fixed set of requests and specify which
+steps are atomic. The examples do not verify a production database or printer.
 
 The TLA+ specs and Lean proofs describe the same rules using different representations. TLC enumerates reachable states of the configured finite model. The Lean proofs in lessons 1–3 cover reachable states. The capstone proves two facts about how one departure changes an occupant record. Read the transition mapping in each lesson to compare the two.
 

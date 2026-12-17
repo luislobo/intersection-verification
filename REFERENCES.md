@@ -23,18 +23,12 @@ treatment of retries. See the speaker notes for individual credits.
 - The Lean team, *Theorem Proving in Lean 4*, [Propositions and Proofs](https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/) and [Tactics](https://lean-lang.org/theorem_proving_in_lean4/Tactics/). Follow how tactics change the proof state, then try the lamp cases in [F5](foundations/05-lean.md).
 - The Lean team, [Inductive Types](https://lean-lang.org/theorem_proving_in_lean4/Inductive-Types/) in *Theorem Proving in Lean 4*. Compare the constructors of `Step` and `Reachable` on pages 4 and 6 of [Paper III](papers/03-lean-4.html).
 - David Thrane Christiansen, [Functional Programming in Lean](https://lean-lang.org/functional_programming_in_lean/). For developers moving from executable definitions to proofs about the functions they wrote.
-- The Lean team, [Validating Proofs](https://lean-lang.org/doc/reference/latest/ValidatingProofs/). Background for the dependency reports printed by the lab checker.
+- The Lean team, [Validating a Lean Proof](https://lean-lang.org/doc/reference/latest/ValidatingProofs/). Background for the dependency reports printed by the lab checker.
 
 ## Tools and workflow
 
 - [TLA+ tools releases](https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4) and [Lean installation](https://lean-lang.org/install/). See [setup](README.md#run-the-exercises) for the versions used to generate course evidence.
 - Luis Lobo, [Agentic Engineering](https://github.com/luislobo/agentic-engineering). The course applies its practice of mapping a transition rule to a model, a proof, a deliberate failure and an implementation check.
-
-## Adding a resource
-
-Credit the author or project where the idea first appears. Link to the primary source here and say what the course borrowed or changed. For reused code or assets, retain the required copyright, license and attribution notices with the material.
-
-[Course home](README.md)
 
 ## Implementation traces
 
@@ -47,3 +41,9 @@ Credit the author or project where the idea first appears. Link to the primary s
 ## Retries and late messages
 
 - Malcolm Featonby, AWS Builders' Library, [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/). [Lesson 8](lessons/08-retries.md) applies request identity, repeated responses, changed intent and late messages to a one-seat ledger with two reservation keys. Its atomic methods are an explicit teaching assumption.
+
+## Adding a resource
+
+Credit the author or project where the idea first appears. Link to the primary source here and say what the course borrowed or changed. For reused code or assets, retain the required copyright, license and attribution notices with the material.
+
+[Course home](README.md)

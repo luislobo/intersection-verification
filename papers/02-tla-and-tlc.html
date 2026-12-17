@@ -120,7 +120,7 @@ ServeSouth == []&lt;&gt;("South" \in green)</pre>
 <p><code>Service.tla</code> adds a turn. With alternation enabled, a grant must respect that turn and then pass it to the other road. Clear keeps the turn. The model also lets us choose whether the controller must keep acting.</p>
 <pre data-source="models/tla/Service.tla">Base == Init /\ [][Next]_vars
 Running == Base /\ WF_vars(Next)</pre>
-<p><code>vars</code> contains the lamps and the turn. Weak fairness for <code>Next</code> rules out postponing a state-changing step forever when one stays continuously enabled. It allows the controller to choose among enabled steps.</p>
+<p><code>vars</code> contains the lamps and the turn. Weak fairness for <code>Next</code> requires an eventual change if a change stays continuously possible. It doesn’t say which grant must win.</p>
 <table>
 <tr><th>Configuration</th><th>Choice and progress</th><th>Result</th></tr>
 <tr><td>Safety</td><td>Free, with progress</td><td>Conflict check passes</td></tr>

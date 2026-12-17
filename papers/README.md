@@ -45,7 +45,8 @@ headers and footers disabled.
 
 For the full experiments, follow the [course setup](../README.md#run-the-exercises).
 Run these from the repository root, choosing fresh output directories on
-each run. A single lesson 1 run supplies evidence for all three papers.
+each run. Lesson 0 checks the first Lean exercise. Lesson 1 reproduces the
+shared signal example. Lesson 5 checks the loop that starves South.
 
 ```sh
 python3 scripts/check.py --lesson 0 --evidence run-00

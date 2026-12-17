@@ -1,8 +1,8 @@
 # 4. Capstone. Prove a change and explain the evidence
 
-Label two coins 1 and 2. Put car 1 inside the crossing. Deliver a
-departure message for car 1, slide it off the board, then put car 2
-in the same lane. Turn the lights red.
+Label two coins 1 and 2. Put car 1 inside the crossing. Slide car 1
+off the board, then deliver its departure message. Put car 2 in the
+same lane. Turn the lights red.
 
 Deliver the exact same departure message for car 1 again.
 

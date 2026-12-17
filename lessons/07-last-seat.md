@@ -58,7 +58,7 @@ Send a confirmation only if that write succeeded. Two separate
 operations, even if very close in time, leave room for another claim.
 
 Read the [TLA+ specification](../models/tla/LastSeat.tla).
-`readFree` tracks the IDs that read an empty seat. `confirmed`
+`readFree` tracks pending claims that saw a free seat. `confirmed`
 tracks the IDs with confirmations. `done` tracks completed requests.
 All three sets start empty. Each request tries once.
 
