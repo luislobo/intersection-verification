@@ -1,21 +1,24 @@
 # 1. One-way street × one-way street
 
-[Stage 0](00-start-here.md) gave us four possible snapshots. Can we make
-exactly three reachable? You will find a bad sequence with TLC and prove
-a rule about every possible controller step in Lean.
+Does the bug depend on two clicks arriving at the same time?
+A long pause between clicks will settle that question.
 
-Two movements cross at `+`. Eastbound traffic enters from the west. Southbound traffic enters from the north. The first model tracks which directions have permission to enter.
+Try the experiment. In [the crossing](../labs/index.html), choose
+**Independent lamps**. Click **Grant east**. Take your hands off the
+keyboard. Go get water if you like. When you come back, click
+**Grant south**. Leave Clear alone.
 
-```text
-                N
-                │
-                ↓ South
-W ─── East ───► + ─── E
-                │
-                S
-```
+[Stage 0](00-start-here.md) gave us four possible snapshots. Can we
+keep the two single greens and the all-red start, and make the fourth
+snapshot impossible to reach?
 
-## Give one movement permission
+![East has permission to cross. South must wait.](../diagrams/scenes/east.jpg)
+
+## Freeze the demo just before the second click
+
+What can the South button see in this picture? If it checks only its
+own light, it sees exactly what it saw at the start. Mark the one
+extra fact you need. Then look for it in the rule below.
 
 The controller starts with both signals red. A grant turns one light green. Returning to all red makes either grant available again.
 
@@ -137,7 +140,10 @@ Run `lean practice/Grants.lean` again. Match `case grantSouth` and
 lamps**, and TLC showed how to reach it. Restore the original constructor
 and rerun Lean. [Compare your proof with the worked solution](../solutions/01-grants.md).
 
-## Explain the whole run
+## Ten thousand moves later
+
+How much of a log with ten thousand entries do you need to read to
+explain why the last picture is safe? What if the log is empty?
 
 The controller starts at all red. Every later reachable state has a last
 step. You just proved that every allowed step ends in a safe state, so
@@ -154,7 +160,7 @@ The models differ slightly. Lean permits `clear` at all red, which leaves
 the lamps unchanged. TLA+ allows an unchanged state through `[Next]_green`.
 The Lean fault isolates the east-then-south case. The broken TLA+ model allows
 both orders, and TLC can stop at the first violation. Neither model
-promises how long anyone waits.
+promises a bound on waiting time.
 
 The same command also runs [the all-red experiment](../foundations/06-all-red.md).
 It shows why a proof of `Safe t` alone could miss a grant that leaves

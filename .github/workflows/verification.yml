@@ -49,4 +49,6 @@ jobs:
           path: |
             ${{ runner.temp }}/lesson-evidence/lesson-*/*.log
             ${{ runner.temp }}/lesson-evidence/lesson-*/*.lean
+            ${{ runner.temp }}/lesson-evidence/lesson-*/*.tla
+            ${{ runner.temp }}/lesson-evidence/lesson-*/*.cfg
           if-no-files-found: error

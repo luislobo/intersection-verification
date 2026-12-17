@@ -1,16 +1,14 @@
 # 3. Two-way street × two-way street
 
-Both streets now carry opposing straight movements. The model also serves one protected left turn from the west approach to the north exit. The turn crosses westbound traffic in the model and runs in a group of its own.
+The controller waits until the crossing is empty. Leave every car
+off the board. Can the lights still show a conflict?
 
-```text
-                    N
-          North ↑   │   ↓ South
-                    │
-W ─── East ───────► + ◄──── West ─── E
-        Left ──────↗│
-                    │
-                    S
-```
+Both streets now carry traffic in both directions. A car approaching
+from the west turns left and heads north. Trace that curve
+with one finger. With the other, drive straight from east to west.
+Where do your fingers meet?
+
+![The protected left follows a curved route from west to north. All straight movements have STOP signals.](../diagrams/scenes/turn.jpg)
 
 ## Build a phase plan from compatible movements
 
@@ -66,7 +64,10 @@ sequenceDiagram
 
 ## Find the bad group
 
-Predict which invariant can fail even if nobody enters the crossing. Circle the first phase whose list of allowed movements makes the failure possible.
+Predict which invariant can fail even if no car enters the crossing. Circle the first phase whose list of allowed movements makes the failure possible.
+
+<details>
+<summary>Open the empty-crossing trace</summary>
 
 The TLA+ `TwoWay` configuration adds northbound to `Routes("NS")` and adds `Turn` to the cycle. The `Fault = "turn"` configuration puts westbound in the turn group. Even with an empty crossing at every handoff, TLC finds that the group can expose incompatible greens.
 
@@ -77,6 +78,12 @@ The TLA+ `TwoWay` configuration adds northbound to `Routes("NS")` and adds `Turn
 | 3 | `Advance` | North, South | — |
 | 4 | `Close` | — | — |
 | 5 | `Advance` | Left, West | — |
+
+Every cell in the last column is empty. Waiting longer between phases
+won’t fix a pair of greens that come on together. Which entry would
+you erase from the last row?
+
+</details>
 
 ## Recheck the phase plan in Lean
 

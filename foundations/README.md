@@ -1,18 +1,10 @@
 # Foundations · Learn with one intersection
 
-New to formal verification? Start with [two passing tests](00-why.md).
-You need a pencil and four scraps of paper. The diagrams and short
-exercises work without installing software. F6 includes an optional
-replay with the same tools as the labs.
+Start with [two passing tests](00-why.md). Keep four scraps of paper
+and a pencil within reach. All seven chapters work on paper. The
+last one includes an optional experiment you can run.
 
-```text
-                    South
-                      ↓
-                    [red]
-                      │
-East ───► [red] ──────┼──────
-                      │
-```
+![One-way crossing. The yellow car faces east, the blue car faces south and both signals say STOP.](../diagrams/scenes/start.jpg)
 
 Keep one question in mind. **What would convince you that a signal
 controller does what you asked?** Each chapter adds one way to answer.
@@ -31,7 +23,7 @@ Make a prediction before opening the answer boxes.
 ## Check your understanding
 
 Before opening the [first Lean exercise](../lessons/00-start-here.md),
-explain these three situations to a teammate.
+try explaining these three results in your own words.
 
 1. You can draw a card with both lights green. How could you show that
    the controller can actually reach it?
@@ -47,7 +39,7 @@ explain these three situations to a teammate.
 2. Substitute concrete lamp values. A counterexample disproves the rule.
    An open goal without a counterexample might need another proof step.
 3. Check which lamp a specific grant turns green. Then consider a separate
-   question about whether waiting drivers ever receive grants.
+   question about whether each road ever gets a green.
 
 </details>
 

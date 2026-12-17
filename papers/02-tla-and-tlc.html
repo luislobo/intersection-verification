@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Luis Lobo">
+<title>TLA+ and TLC · Did we miss an arrow?</title>
+<link href="paper.css" rel="stylesheet">
+<body>
+<nav aria-label="White papers"><a href="01-state-machines.html">01 &nbsp;State machines</a><a href="02-tla-and-tlc.html" aria-current="page">02 &nbsp;TLA+ and TLC</a><a href="03-lean-4.html">03 &nbsp;Lean 4</a><a href="practice.html">Practice</a></nav>
+<article class="title">
+<header>Intersection Verification <span>White paper 02 / 03</span></header>
+<span class="label">Engineering for developers &nbsp; · &nbsp; Luis Lobo</span>
+<h1>TLA+ and TLC</h1>
+<p class="lead">Two clicks break the controller. How many clicks would convince you it’s fixed?</p>
+<figure class="plate">
+<img src="../diagrams/scenes/east.jpg" alt="The yellow car has permission to travel east. South is stopped.">
+<figcaption><b>State 2 &nbsp; / &nbsp; East only</b>The blue car asks to go. The South lamp is red. Is that enough information to grant the request?</figcaption>
+</figure>
+<p>Four cards describe the intersection. Neither lamp green, East only, South only, Both. The last card should be impossible to reach. Two clicks got us there in Paper I.</p>
+<p>You try East, Clear, South. Then South, Clear, East. Then East twice, for luck. How long are you going to sit here clicking?</p>
+<p>Try every move from each new card. As soon as a path returns to a card you’ve fully explored, you already know all its exits. Even if the lights change forever, the search can finish.</p>
+<aside>Try that idea on paper. You may grant either road if both lamps are red. Clear turns a green lamp red. Start with both red. How many different cards will you need?</aside>
+<p>TLA+ lets us write down the moves. TLC explores them. We’ll give it the buggy rules first. If it can’t find our two-click failure, we’ve got some explaining to do.</p>
+<footer>Part II &nbsp; / &nbsp; TLA+ and TLC <span>01 &nbsp; / &nbsp; 08</span></footer>
+</article>
+<article>
+<header>Intersection Verification <span>01 &nbsp; / &nbsp; The state</span></header>
+<h2>Pack the cards into one variable</h2>
+<p class="lead">Which card stayed on the desk? Keep it nearby. We’ll see whether the original rules can put it back in play.</p>
+<p>East goes right, South goes down. List the roads with permission to enter. Order doesn’t matter and each name appears at most once, so a set will do. Call it <code>green</code>. An omitted road has a red light.</p>
+<table>
+<tr><th>Card</th><th>Value of <code>green</code></th><th>Conflict?</th></tr>
+<tr><td>Neither</td><td><code>{}</code></td><td>No</td></tr>
+<tr><td>East only</td><td><code>{"East"}</code></td><td>No</td></tr>
+<tr><td>South only</td><td><code>{"South"}</code></td><td>No</td></tr>
+<tr class="danger"><td>Both</td><td><code>{"East", "South"}</code></td><td>Yes</td></tr>
+</table>
+<h3>Read the first three declarations</h3>
+<p>Open <code>models/tla/OneWay.tla</code> in the course. The following excerpts use the keyboard symbols you will see in that file.</p>
+<pre data-source="models/tla/OneWay.tla">CONSTANT Overlap
+VARIABLE green
+
+Init == green = {}</pre>
+<p><code>Overlap</code> selects the faulty or repaired design. A configuration fixes its value for the entire run. The variable <code>green</code> can change at every step. The two equals signs <code>==</code> define a name. The single <code>=</code> tests equality. Read the last line as “a state is initial when its green set is empty.”</p>
+<aside>Starting on Both would test the alarm. Would it explain how the controller reached Both? Put that card into <code>Init</code>. Does the equality hold?</aside>
+<p>It doesn’t. We’ll have to earn that fourth card, one move at a time.</p>
+<footer>Part II &nbsp; / &nbsp; TLA+ and TLC <span>02 &nbsp; / &nbsp; 08</span></footer>
+</article>
+<article>
+<header>Intersection Verification <span>02 &nbsp; / &nbsp; Actions</span></header>
+<h2>Where did the old green go?</h2>
+<p>Hold East only in your left hand. Your right hand will hold the result of granting South. Read <code>green</code> as the left hand and <code>green'</code> as the right. An action is a test on this pair. Every line starting with <code>/\</code> must agree.</p>
+<pre data-source="models/tla/OneWay.tla">GrantSouth ==
+    /\ ("South" \notin green)
+    /\ (Overlap \/ green = {})
+    /\ green' = green \cup {"South"}</pre>
+<p><strong>First,</strong> South must be absent. <strong>Second,</strong> either overlap is allowed or the set must be empty. The <code>\/</code> means “or.” <strong>Third,</strong> the next set is the union of the old set and South. The union keeps previous permissions.</p>
+<h3>Did you pick South only for your right hand?</h3>
+<table>
+<tr><th>Test</th><th>Faulty · TRUE</th><th>Repaired · FALSE</th></tr>
+<tr><td>Is South absent?</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Overlap allowed or set empty?</td><td>Yes</td><td>No</td></tr>
+<tr><td>Grant South</td><td>Both green</td><td>Disabled</td></tr>
+</table>
+<p>That last line keeps East. Nothing turns it off. <code>GrantEast</code> swaps the two names. Only <code>Clear</code> empties a nonempty set (<code>green # {}</code>).</p>
+<pre data-source="models/tla/OneWay.tla">Next == GrantEast \/ GrantSouth \/ Clear
+Spec == Init /\ [][Next]_green</pre>
+<p><code>Next</code> offers alternatives. Their written order gives no priority. <code>Spec</code> requires an initial state and then, at every step, either a <code>Next</code> action or an unchanged value of <code>green</code>. An unchanged observation is called a <strong>stuttering step</strong>.</p>
+<aside>Does East get first dibs because it appears first? At all red either grant can go first. Under the repair, the winner blocks the other until Clear.</aside>
+<footer>Part II &nbsp; / &nbsp; TLA+ and TLC <span>03 &nbsp; / &nbsp; 08</span></footer>
+</article>
+<article>
+<header>Intersection Verification <span>03 &nbsp; / &nbsp; The first run</span></header>
+<h2>Two runs. Two very different threes.</h2>
+<p>Use the <a href="https://github.com/luislobo/intersection-verification">course checkout</a> with Java and <a href="https://github.com/tlaplus/tlaplus/releases/tag/v1.7.4">TLA+ tools 1.7.4</a>. Set <code>TLA2TOOLS_JAR</code> to the absolute path of the downloaded JAR. In a terminal at the project root, run these commands in order. Expect the first check to report a violation.</p>
+<pre>lab=$(mktemp -d) &amp;&amp; cp models/tla/OneWay* "$lab/" &amp;&amp; (
+ cd "$lab" || exit 1
+ java -cp "$TLA2TOOLS_JAR" tlc2.TLC -config OneWayBroken.cfg OneWay.tla
+ java -cp "$TLA2TOOLS_JAR" tlc2.TLC -config OneWay.cfg OneWay.tla)</pre>
+<p>Both configurations select <code>Spec</code> and ask TLC to check the following invariant. Read <code>\subseteq</code> as “is a subset of” and <code>~</code> as negation.</p>
+<pre data-source="models/tla/OneWay.tla">NoConflictingGreen == ~({"East", "South"} \subseteq green)</pre>
+<p>The first configuration sets <code>Overlap = TRUE</code>. Here is the path from our run, with source locations omitted. Reversing the grants also exposes the fault.</p>
+<div class="rail"><span>1 · Neither</span>→<span>2 · East</span>→<span class="bad">3 · Both</span></div>
+<p>Why state 3 after only two clicks? State 1 is the starting picture. Move forward twice. Grant South keeps East green. The second click exposes the missing guard.</p>
+<h3>Change one constant</h3>
+<p>With <code>Overlap = FALSE</code>, TLC finishes with <strong>three distinct states</strong> and an empty queue. This time three counts the entire collection of reachable cards. Neither leads to East only or South only. Both ways back lead to Neither. Everything you can do from there is already on the list.</p>
+<aside><strong>Running through the course checker?</strong> Follow Paper I, page 6. In <code>run-01/lesson-1/</code>, compare <code>OneWayBroken.tlc.log</code> and <code>OneWay.tlc.log</code>. The checker expects the broken run to fail.</aside>
+<footer>Part II &nbsp; / &nbsp; TLA+ and TLC <span>04 &nbsp; / &nbsp; 08</span></footer>
+</article>
+<article>
+<header>Intersection Verification <span>04 &nbsp; / &nbsp; A missing requirement</span></header>
+<h2>Two identical photographs</h2>
+<p class="lead">One picture was taken just before a grant. The other was taken just after. Both show two red lamps. Can you put them in order?</p>
+<p>Give the model a way to write on the back. A Boolean called <code>issued</code> starts false and turns true at the single East grant. Look immediately, before any Clear.</p>
+<pre data-source="models/tla/GrantEffect.tla">GrantEast ==
+    /\ ~issued
+    /\ issued' = TRUE
+    /\ green' = IF Stuck THEN {} ELSE {"East"}</pre>
+<p>With <code>Stuck = TRUE</code>, the controller changes <code>issued</code> and leaves the lamps alone. The two observations look identical to a camera. Only the controller record tells us that something happened.</p>
+<pre data-source="models/tla/GrantEffect.tla">EastGrantWorks == issued =&gt; green = {"East"}</pre>
+<p>The arrow means “implies.” When <code>issued</code> is false, this rule makes no demand. When it is true, exactly East must be green.</p>
+<table>
+<tr><th>Run in lesson 1</th><th>What changed?</th><th>TLC result</th></tr>
+<tr><td>AllRedSafety</td><td>Stuck grant, conflict check only</td><td>Pass</td></tr>
+<tr class="danger"><td>AllRedEffect</td><td>Same fault, add the effect check</td><td>Fails at state 2</td></tr>
+<tr><td>GrantEffect</td><td>Restore the East lamp</td><td>Both pass</td></tr>
+</table>
+<aside><strong>Check the scope.</strong> Keeping <code>issued</code> true across a later Clear would falsely demand that East stay green. In a repeating controller, check the grant transition itself or define precisely when to reset the flag.</aside>
+<p>What if a grant never occurs? The implication could hold forever. We need a separate promise about progress.</p>
+<footer>Part II &nbsp; / &nbsp; TLA+ and TLC <span>05 &nbsp; / &nbsp; 08</span></footer>
+</article>
+<article>
+<header>Intersection Verification <span>05 &nbsp; / &nbsp; Progress</span></header>
+<h2>Count the cars you’d let go first</h2>
+<p>South gets green. The lights clear. South gets green again. The East queue grows longer. Could the lights keep changing forever without a single East grant? Assume constant demand on both roads.</p>
+<pre data-source="models/tla/Service.tla">ServeEast == []&lt;&gt;("East" \in green)
+ServeSouth == []&lt;&gt;("South" \in green)</pre>
+<p>Read <code>[]</code> as “always” and <code>&lt;&gt;</code> as “eventually.” From every point onward, a green for each direction must occur now or later. Seeing South once at the beginning cannot satisfy the promise for a later arrival.</p>
+<h3>Busy forever. Still stuck.</h3>
+<p><code>Service.tla</code> adds a turn. With alternation enabled, a grant must respect that turn and then pass it to the other road. Clear keeps the turn. The model also lets us choose whether the controller must keep acting.</p>
+<pre data-source="models/tla/Service.tla">Base == Init /\ [][Next]_vars
+Running == Base /\ WF_vars(Next)</pre>
+<p><code>vars</code> contains the lamps and the turn. Weak fairness for <code>Next</code> rules out postponing a state-changing step forever when one stays continuously enabled. It allows the controller to choose among enabled steps.</p>
+<table>
+<tr><th>Configuration</th><th>Choice and progress</th><th>Result</th></tr>
+<tr><td>Safety</td><td>Free, with progress</td><td>Conflict check passes</td></tr>
+<tr><td>PickAny</td><td>Free, with progress</td><td>One road can starve</td></tr>
+<tr><td>Stopped</td><td>Alternate, no fairness</td><td>One state can persist forever</td></tr>
+<tr><td>Rotate</td><td>Alternate, with progress</td><td>Both roads recur</td></tr>
+</table>
+<p>In Rotate there is always a way to change state. At all red only the correct grant is enabled. At green only Clear is enabled. Progress and that restricted choice work together. This model has no clock or time limit.</p>
+<footer>Part II &nbsp; / &nbsp; TLA+ and TLC <span>06 &nbsp; / &nbsp; 08</span></footer>
+</article>
+<article>
+<header>Intersection Verification <span>06 &nbsp; / &nbsp; A false pass</span></header>
+<h2>The one-line fix you should reject</h2>
+<p>Use the full course setup from the README, including Python 3.10 or newer, Lean 4.19.0, Java and the TLA+ tools JAR. Run from the repository root with a fresh evidence directory.</p>
+<pre>python3 scripts/check.py --lesson 5 --evidence run-05</pre>
+<p>Under <code>run-05/lesson-5/</code>, open <code>StarveSouth.tla</code>. This deliberately broken copy starts with South’s turn. Each grant sets the next turn to East, regardless of which road just got green. Compare the trace in <code>StarveSouth.tlc.log</code> with these four cards.</p>
+<table>
+<tr><th>State</th><th>Action</th><th>Green</th><th>Next turn</th></tr>
+<tr><td>1</td><td>Start</td><td>Neither</td><td>South</td></tr>
+<tr><td>2</td><td>Grant South</td><td>South</td><td>East</td></tr>
+<tr class="danger"><td>3</td><td>Clear</td><td>Neither</td><td>East</td></tr>
+<tr class="danger"><td>4</td><td>Grant East</td><td>East</td><td>East</td></tr>
+</table>
+<p><strong>Back to state 3</strong> closes the loop. State 2 sits outside it. If you arrived at state 3 you could watch the lights change forever without seeing South turn green.</p>
+<h3>A passing run with the same broken controller</h3>
+<p>Open <code>Rotate.cfg</code> and <code>OmitSouth.cfg</code> side by side. Which road lost its service guarantee? Write down the checks that remain before you open <code>OmitSouth.tlc.log</code>. Both runs use the faulty controller above.</p>
+<aside><strong>The missing line is <code>PROPERTY ServeSouth</code>.</strong> Safety holds. East keeps getting green. TLC reports success. Both runs explored four distinct states. Our course checker expects this trick to work so we can see exactly what the deleted line was buying us.</aside>
+<p>Repeat with <code>StarveEast.tlc.log</code> and <code>OmitEast.tlc.log</code>. Does the first South green now belong to the loop? Check yourself. The return arrow leads to state 1. South recurs and East never gets a turn.</p>
+<footer>Part II &nbsp; / &nbsp; TLA+ and TLC <span>07 &nbsp; / &nbsp; 08</span></footer>
+</article>
+<article>
+<header>Intersection Verification <span>07 &nbsp; / &nbsp; Review and transfer</span></header>
+<h2>What goes in the review?</h2>
+<p class="lead">Both versions can earn a passing result. What information makes that result useful?</p>
+<p>Report the model, the question and a way to make the check fail. Try this for the original crossing.</p>
+<aside>With two directions, an all-red start and an indivisible grant, TLC 2.19 explored three reachable lamp sets in <code>OneWay.cfg</code>. None contained both directions. Allowing overlap produced two greens after two grants. We checked permissions only. Vehicle clearance and service time remain open.</aside>
+<h3>Meanwhile, in row B</h3>
+<p>Two tickets show B3 for the same screening. The seat record has room for one booking ID and shows exactly one. Remember those identical photographs? What else would you record?</p>
+<p><strong>One answer.</strong> Keep a set of confirmed booking IDs for this sale. Allow a stale read to authorize a later write. Both IDs can then enter the set. Require the availability check and claim to happen together, and rerun both orders. Lesson 7 includes the executable version.</p>
+<h3>Bring one arrow to Paper III</h3>
+<p>Circle <strong>East only → Both</strong>. TLC showed how to reach the bad step. In Lean we’ll try to prove that every permitted step ends safely. Which part of the proof will break if that arrow comes back?</p>
+<div class="refs">
+<h3>Sources and further reading</h3>
+<p>Leslie Lamport’s <a href="https://lamport.azurewebsites.net/tla/high-level-view.html">A High-Level View of TLA+</a> explains how behaviors are specified. Hillel Wayne’s <a href="https://learntla.com/core/action-properties.html">Action Properties</a> and <a href="https://learntla.com/core/temporal-logic.html">Temporal Properties</a> inform the grant and fairness experiments.</p>
+<p>The sale adapts <a href="https://www.prisma.io/docs/orm/v7/prisma-client/queries/transactions#scenario-reserving-a-seat-at-the-cinema">Prisma’s cinema example</a>. Models, figures and logs come from Luis Lobo’s <a href="https://github.com/luislobo/intersection-verification">Intersection Verification</a>, lessons 1, 5 and 7. The traces describe teaching models, with no claim about deployed signals.</p>
+</div>
+<footer>Part II &nbsp; / &nbsp; TLA+ and TLC <span>08 &nbsp; / &nbsp; 08</span></footer>
+</article>
+</body>
+</html>

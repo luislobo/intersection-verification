@@ -151,10 +151,164 @@ def check_grant_effect(lean, tlc, evidence):
           "failed east grant and accepted the repair.")
 
 
+def check_proof(lean, evidence, proof, old, new, broken_case):
+    proof_path = LEAN / f"{proof}.lean"
+    status, output = run([lean, str(proof_path)], evidence / "fixed.lean.log")
+    require(status == 0 and "warning:" not in output, "The fixed Lean proof failed.", output)
+    check_axioms(output)
+    print("  Lean accepted the fixed proof and its axiom dependencies.")
+
+    check_broken_proof(lean, evidence, proof, old, new, broken_case)
+
+
+def check_broken_proof(lean, evidence, proof, old, new, broken_case, name="Broken"):
+    source = (LEAN / f"{proof}.lean").read_text(encoding="utf-8")
+    require(source.count(old) == 1, f"Expected exactly one mutation target in {proof}.lean.")
+    mutant = evidence / f"{name}.lean"
+    mutant.write_text(source.replace(old, new), encoding="utf-8")
+    status, output = run([lean, str(mutant)], evidence / f"{name.lower()}.lean.log")
+    require(
+        status != 0 and ("unsolved goals" in output or "type mismatch" in output)
+        and broken_case in output,
+        f"Expected Lean to reject the {broken_case} proof case.", output,
+    )
+    print(f"  Lean rejected the broken {broken_case} rule.")
+
+
+def check_config(tlc, evidence, model, config, expected, *markers, directory=None, name=None):
+    name = name or config
+    status, output = run(
+        tlc + ["-metadir", str(evidence / name), "-config", f"{config}.cfg", f"{model}.tla"],
+        evidence / f"{name}.tlc.log", cwd=directory or TLA,
+    )
+    require(status == expected and all(marker in output for marker in markers),
+            f"Unexpected result for {name} using {config}.cfg.", output)
+
+
+def rotation_lines():
+    """Keep the lesson's one-directive-per-line configuration explicit."""
+    required = {"SPECIFICATION Running", "CONSTANT Alternate = TRUE", "INVARIANT Safe",
+                "PROPERTY ServeEast", "PROPERTY ServeSouth"}
+    lines = []
+    for line in (TLA / "Rotate.cfg").read_text(encoding="utf-8").splitlines():
+        directive = " ".join(line.partition(r"\*")[0].replace("=", " = ").split())
+        if directive:
+            lines.append(directive)
+    missing = required.difference(lines)
+    require(not missing, "Rotate.cfg is missing " + ", ".join(sorted(missing)))
+    require(len(lines) == len(required), "Rotate.cfg has extra or repeated directives.")
+    return lines
+
+
+def check_starvation(tlc, evidence, lines):
+    """Hold the broken controller fixed and change only the question we ask TLC."""
+    source = (TLA / "Service.tla").read_text(encoding="utf-8")
+    update = 'IF d = "South" THEN "East" ELSE "South"'
+    require(source.count(update) == 1, "Expected one turn update in Service.tla.")
+    shutil.copyfile(TLA / "Rotate.cfg", evidence / "Rotate.cfg")
+    for waiting, winner in (("East", "South"), ("South", "East")):
+        name = f"Starve{waiting}"
+        broken = source.replace("MODULE Service", f"MODULE {name}").replace(update, f'"{winner}"')
+        (evidence / f"{name}.tla").write_text(broken, encoding="utf-8")
+        check_config(tlc, evidence, name, "Rotate", 13, "Temporal properties were violated",
+                     "Back to state", directory=evidence, name=name)
+
+        omit = f"Omit{waiting}"
+        remaining = [line for line in lines if line != f"PROPERTY Serve{waiting}"]
+        (evidence / f"{omit}.cfg").write_text("\n".join(remaining) + "\n", encoding="utf-8")
+        check_config(tlc, evidence, name, omit, 0, "No error has been found",
+                     "Finished checking temporal properties", directory=evidence)
+
+
+def check_service(tlc, lean, evidence):
+    lines = rotation_lines()
+    four_states = "4 distinct states found, 0 states left on queue"
+    check_config(tlc, evidence, "Service", "Safety", 0, "No error has been found", four_states)
+    check_config(tlc, evidence, "Service", "Rotate", 0, "No error has been found",
+                 four_states, "Finished checking temporal properties")
+    for config, witness in (("PickAny", "Back to state"), ("Stopped", "Stuttering")):
+        check_config(tlc, evidence, "Service", config, 13,
+                     "Temporal properties were violated", witness)
+    check_starvation(tlc, evidence, lines)
+    print("Lesson 5. Removing each road's service check hid its starvation loop.")
+    print("  TLC found starvation and stuttering. Rotation with progress passed.")
+    check_proof(lean, evidence, "Service", "| .south => .east", "| .south => .south", "south")
+
+
+def check_replay(tlc, evidence):
+    for name in ("StaleDeparture.tla", "Replay.tla", "Replay.cfg"):
+        shutil.copyfile(TLA / name, evidence / name)
+    for name, flags in (("Valid", []), ("Faulty", ["--movement-only"])):
+        status, rows = run([sys.executable, "-B", "-m", "examples.replay", *flags],
+                           evidence / f"{name}.tla")
+        require(status == 0, "Trace recording failed.", rows)
+        status, output = run(
+            tlc + ["-metadir", str(evidence / name), "-config", "Replay.cfg", f"{name}.tla"],
+            evidence / f"{name}.tlc.log", cwd=evidence,
+        )
+        if name == "Valid":
+            require(status == 0 and "11 distinct states found, 0 states left" in output,
+                    "TLC did not match every recorded observation.", output)
+        else:
+            require(status == 12 and "Invariant Matches is violated" in output
+                    and re.findall(r"^State (\d+):", output, re.M)[-1:] == ["7"]
+                    and '<<"Receive", 1, "AllRed", 0, 2>>' in rows,
+                    "Expected the first mismatch on the stale departure at row 7.", output)
+    print("Lesson 6. TLC matched 11 controller observations and rejected the faulty row 7.")
+
+
+def check_runtime(evidence, pattern):
+    status, output = run(
+        [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests", "-p", pattern, "-v"],
+        evidence / "runtime.log",
+    )
+    require(status == 0 and "Ran 0 tests" not in output, f"Regression failed for {pattern}.", output)
+
+
+def check_seat(tlc, lean, evidence):
+    check_config(tlc, evidence, "LastSeat", "SeatWeak", 0,
+                 "12 distinct states found, 0 states left on queue")
+    check_config(tlc, evidence, "LastSeat", "SeatBlind", 12,
+                 "Invariant OneConfirmation is violated.", "State 5: <Claim",
+                 'confirmed = {"A", "B"}')
+    check_config(tlc, evidence, "LastSeat", "SeatAtomic", 0,
+                 "10 distinct states found, 0 states left on queue")
+    print("Lesson 7. The seat field hid two confirmations. The atomic claim passed.")
+    check_proof(lean, evidence, "LastSeat", "if owner.isSome", "if false", "second_buyer")
+
+
+def check_booking(tlc, lean, evidence):
+    check_config(tlc, evidence, "Booking", "BookingFixed", 0,
+                 "25 distinct states found, 0 states left on queue")
+    check_config(tlc, evidence, "Booking", "BookingDuplicate", 12,
+                 "Invariant AtMostOnce is violated.", "State 4: <Retry")
+    check_config(tlc, evidence, "Booking", "BookingStale", 12,
+                 "Invariant KeepCurrent is violated.", "State 6: <Cancel")
+    print("Lesson 8. TLC caught a duplicate issue and a stale cancellation.")
+    check_proof(lean, evidence, "Booking", "then 1 else count", "then 1 else count + 1", "retry_once")
+    check_broken_proof(lean, evidence, "Booking", "active = some key",
+                       "active.isSome", "old_cancel", "StaleCancel")
+    check_runtime(evidence, "test_booking.py")
+
+
 def check_lesson(number, java, lean, jar, evidence):
-    model, config, invariant, proof, old, new, broken_case = LESSONS[number]
     tlc = [java, "-Xmx512m", "-XX:+UseParallelGC", "-cp", str(jar), "tlc2.TLC", "-workers", "1"]
 
+    if number == 5:
+        check_service(tlc, lean, evidence)
+        return check_runtime(evidence, "test_service.py")
+
+    if number == 6:
+        check_runtime(evidence, "test_replay.py")
+        return check_replay(tlc, evidence)
+
+    if number == 7:
+        return check_seat(tlc, lean, evidence)
+
+    if number == 8:
+        return check_booking(tlc, lean, evidence)
+
+    model, config, invariant, proof, old, new, broken_case = LESSONS[number]
     for broken in (False, True):
         variant = config + ("Broken" if broken else "")
         status, output = run(
@@ -172,43 +326,25 @@ def check_lesson(number, java, lean, jar, evidence):
             require(status == 0 and reachable, f"TLC did not finish checking {variant}.", output)
             print(f"Lesson {number}. TLC checked {reachable[1]} reachable states.")
 
-    proof_path = LEAN / f"{proof}.lean"
-    status, output = run([lean, str(proof_path)], evidence / "fixed.lean.log")
-    require(status == 0 and "warning:" not in output, "The fixed Lean proof failed.", output)
-    check_axioms(output)
-    print("  Lean accepted the fixed proof and its axiom dependencies.")
-
-    source = proof_path.read_text(encoding="utf-8")
-    require(source.count(old) == 1, f"Expected exactly one mutation target in {proof}.lean.")
-    mutant = evidence / "Broken.lean"
-    mutant.write_text(source.replace(old, new), encoding="utf-8")
-    status, output = run([lean, str(mutant)], evidence / "broken.lean.log")
-    require(
-        status != 0 and ("unsolved goals" in output or "type mismatch" in output)
-        and broken_case in output,
-        f"Expected Lean to reject the {broken_case} proof case.", output,
-    )
-    print(f"  Lean rejected the broken {broken_case} rule.")
+    check_proof(lean, evidence, proof, old, new, broken_case)
 
     if number == 1:
         check_grant_effect(lean, tlc, evidence)
 
     if number == 4:
-        status, output = run(
-            [sys.executable, "-B", "-m", "unittest", "discover", "-s", "tests",
-             "-p", "test_stale_departure.py", "-v"],
-            evidence / "runtime.log",
-        )
-        require(status == 0, "The capstone runtime regression failed.", output)
+        check_runtime(evidence, "test_stale_departure.py")
         print("  The runtime regression kept the conflicting green closed after a stale departure.")
+
+
+CHECKED_LESSONS = range(9)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lesson", type=int, choices=(0, *LESSONS))
+    parser.add_argument("--lesson", type=int, choices=CHECKED_LESSONS)
     parser.add_argument("--evidence", type=Path, help="store check output in a new directory")
     args = parser.parse_args()
-    numbers = [args.lesson] if args.lesson is not None else [0, *LESSONS]
+    numbers = [args.lesson] if args.lesson is not None else CHECKED_LESSONS
     lean = shutil.which("lean")
     require(lean, "Put Lean 4 on PATH.")
     if args.lesson != 0:
@@ -227,7 +363,7 @@ def main():
             lesson_dir.mkdir()
             if number in (0, 1):
                 check_exercise(number, lean, lesson_dir)
-            if number in LESSONS:
+            if number != 0:
                 check_lesson(number, java, lean, jar, lesson_dir)
 
     if args.evidence:

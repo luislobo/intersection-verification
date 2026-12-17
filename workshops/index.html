@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intersection Verification · Six workshops</title>
+<link rel="stylesheet" href="slides.css">
+<body>
+<div class="shell mx-auto grid min-h-svh grid-rows-[auto_1fr_auto]">
+<header>
+<div class="brand"><span class="mark inline-flex items-center rounded-full align-middle" aria-hidden="true"><i class="bg-[#ff5363]"></i><i class="bg-[#ffcc46]"></i><i class="bg-[#20e798]"></i></span>Intersection Verification</div>
+<label class="theme ml-auto grid cursor-pointer place-items-center rounded-full" title="Toggle dark mode">
+  <input type="checkbox" id="night" aria-label="Dark mode">
+  <svg class="moon" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/></svg>
+  <svg class="sun" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"/></svg>
+</label>
+<nav aria-label="Presenter controls">
+<button id="menu">☰ Sessions</button><button id="notes">Notes</button>
+<button id="clock" title="Start or pause the workshop countdown">▶ 30:00</button>
+<button id="reset" aria-label="Reset timer" title="Reset timer">↺</button>
+<button id="full" aria-label="Toggle fullscreen" title="Fullscreen">⛶</button>
+</nav>
+</header>
+<main class="grid items-center">
+<section aria-live="polite">
+<div id="kicker"></div>
+<h1></h1><p id="question"></p>
+<button id="reveal" hidden>Reveal answer</button><p id="answer" hidden></p>
+</section>
+<figure class="relative overflow-hidden rounded-xl bg-(--panel) text-white">
+<div id="art" class="grid items-center"></div>
+<figcaption class="flex items-center justify-between bg-(--caption)"><span aria-live="polite"><span id="frame"></span><span id="caption"></span></span><button id="step" class="bg-(--sky) font-bold text-(--caption) hover:bg-white">Step →</button></figcaption>
+</figure>
+</main>
+<footer>
+<div class="row"><span id="phase"></span><span id="time"></span> min</div>
+<div id="ruler" class="grid grid-cols-8 gap-1" aria-hidden="true"></div>
+<nav aria-label="Slide navigation"><button id="prev" aria-label="Previous slide">←</button><span id="count"></span><button id="next" class="solid">Next →</button></nav>
+</footer>
+</div>
+<dialog id="panel"><div class="row"><strong class="small" id="label"></strong><button id="close" aria-label="Close">✕</button></div>
+<h2 id="heading"></h2><div id="sessions"></div><p id="cue"></p><div id="sources"></div></dialog>
+<script src="scenes.js"></script>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const two = n => String(n).padStart(2,'0')
+const minutes = [2,4,4,5,4,5,4,2]
+const board = (title,...rows) => ({title,rows})
+const code = (title,...rows) => ({title,rows,code:true})
+const street = (...steps) => ({layout:'one',steps})
+const mixed = (...steps) => ({layout:'mixed',steps})
+const twoWay = (...steps) => ({layout:'full',steps})
+const replay = (...steps) => ({layout:'replay',steps})
+const sale = (...steps) => ({layout:'cinema',steps})
+const courses = [
+{
+name:'State machines & TLA+', lesson:'01-one-way',
+sources:[['Leslie Lamport · States, steps and behaviors','https://lamport.azurewebsites.net/tla/high-level-view.html']],
+slides:[
+['Skip the reset.','East works. South works. Each test starts at all red. Each button checks only its own lamp. What happens if you press both in order?',
+street(['','Both red'],['E','Grant East'],['ES','Grant South · conflict']),'One-way streets',
+'Begin with both lamps red. Step once. Pause on East and predict both lamp colors before the next click. The pause matters. This failure needs no simultaneous inputs.'],
+['Where did the tests stop?','Each picture is a state. A transition takes us to the next one. Trace the two tests with your finger. Which arrows did they miss?',
+{machine:true},'Which snapshot must stay out of reach?',
+'Draw the four cards. Call the initial state “neither”. A state is reachable if some allowed sequence gets there from the start.'],
+['What can East see?','Cover South. East sees its own red in two different pictures. A guard decides when to grant. What must both buttons check?',
+code('Grant East · simplified','green = {}',"green′ = {\"East\"}"),'Both lines must hold for this step.',
+'Uncover South. Which hidden lamp could already be green? TLA+ describes the rule. Read green as the old set, the prime as the next value and the empty braces as both red. Both buttons need that same guard.'],
+['Did we miss an arrow?','TLC explores each move from every reachable state in this finite model. What rule should hold in every picture? We call it an invariant.',
+street(['','Initial state'],['E','Grant East'],['','Clear'],['S','Grant South']),'Safety rule · no simultaneous greens',
+'Show one path. Draw a second arrow from the initial state to South. The animation illustrates one schedule. TLC explores both choices and revisits.'],
+['Draw the broken machine.','In pairs, draw four cards. Allow each handler to switch on its own red lamp while keeping the other lamp as it was.',
+board('Whiteboard · four minutes','Start with both red.','Draw every grant arrow.','Circle the first unsafe card.'),'Label each arrow with the request.',
+'Mark each lamp on a separate card. After two minutes swap the order of arrivals. Ask for the shortest sequence.',
+'Neither → East → Both. Reversing the requests also reaches Both. Two grants suffice.'],
+['Replay a counterexample.','Read the actions aloud. Update the set after each move. Stop at the first broken invariant and point to the guard that allowed it.',
+street(['','1 · Initial state'],['E','2 · Grant East'],['ES','3 · Grant South']),'Faulty rule · only check your own lamp',
+'Ask for predictions before each step. In the third state, which older permission is still present? Compare the result with the reverse order.',
+'Grant South checked South alone. East was already green. Both grants need a shared empty-set guard.'],
+['Repair the arrows.','Erase each grant that starts with a green lamp. Add Clear from either single green to both red. Trace both arrival orders again.',
+street(['','Both red'],['S','South wins'],['S','East blocked'],['','Clear'],['E','East can enter']),'A blocked request leaves the display unchanged.',
+'Ask which card is now unreachable. Treat checking and granting as one atomic step. A real implementation must enforce that boundary.',
+'Only three cards remain reachable. Once one grant wins, the other must wait for Clear.'],
+['Success. Still red.','The simulator logs three successful East grants. The lights stay red. Which check would complain?',
+board('Exit ticket','No simultaneous greens','An accepted grant changes a lamp','Every road eventually gets a turn'),'Which claim did we actually check?',
+'Collect a separate sentence for each claim. Ask for a concrete follow-up test. Use the next session for the grant effect.',
+'It passes the conflict check. Ask separately whether an accepted East grant turns East green.']
+]},
+{
+name:'Reading a Lean 4 proof',lesson:'00-start-here',
+sources:[['Lean team · Tactics and proof goals','https://lean-lang.org/theorem_proving_in_lean4/Tactics/']],
+slides:[
+['Find one red lamp.','Try each button. Can you always point to a red lamp afterward? What makes that possible?',
+street(['','Initial'],['E','Grant East'],['','Clear'],['S','Grant South']),'One trace raises a general question.',
+'Cover the next frame. After East, South must be red. After South, East must be red. After Clear, either will do. Those three answers form a proof by cases that Lean can check.'],
+['Read the goal aloud.','Lean writes the goal after ⊢. Our pair lists East first. The definition says that at least one lamp is red.',
+code('One snapshot','⟨true, false⟩','⊢ Safe ⟨true, false⟩','true = false ∨ false = false'),'∨ means “or” · false means red',
+'Substitute the pair into the definition of Safe. Point to the right equality. An “or” needs just one true side.'],
+['Write down the game.','Lean calls each move a case. Find your three spoken answers in these branches. Which lamp did you point to each time?',
+code('Lean 4 · proof script','cases step with','| grantEast => simp [Safe]','| grantSouth => simp [Safe]','| clear s => simp [Safe]'),'simp unfolds Safe and simplifies the facts.',
+'Use the three constructors as a checklist. Explain that clear accepts an arbitrary old snapshot. The course checker compiles this solution.'],
+['A surprisingly easy win','Leave both lamps red after every grant. The game still works. Which promise about East just broke?',
+code('Two questions','Safe ⟨false, false⟩','Did East turn green?','false = true'),'A stalled grant fails the effect claim.',
+'Show how a true theorem can describe a useless device. A checked model also needs a connection to the running code.'],
+['Be the simplifier.','Write the three output pairs. Underline one false value in each pair. Explain how that value closes the goal.',
+board('Whiteboard · East first','Grant East → ⟨ ?, ? ⟩','Grant South → ⟨ ?, ? ⟩','Clear → ⟨ ?, ? ⟩'),'Use true for a green lamp.',
+'Give pairs a minute per case, then ask whether the old state matters for Clear.',
+'The pairs are ⟨true, false⟩, ⟨false, true⟩ and ⟨false, false⟩. Each has at least one red lamp.'],
+['Change one line.','Try the modified South rule. Can you point to red after this move? Expand Safe, then draw a path to the starting pair.',
+code('Modified South rule','Before   ⟨true, false⟩','After    ⟨true, true⟩','⊢ Safe ⟨true, true⟩'),'Write the two equalities before simplifying.',
+'Ask which tactic could prove a false statement. Use the TLC trace to connect the starting pair to all red.',
+'Both equalities fail. The goal simplifies to False. Grant East from all red reaches the bad step’s starting pair.'],
+['Repair and challenge.','Restore South from all red to South alone. Now make East a no-op. Test both safety and the effect of granting East.',
+street(['','Both red'],['','Broken East grant'],['E','Repaired East grant']),'Use two different claims.',
+'Check safety and the grant effect separately. Restore East and recheck both claims.',
+'The no-op preserves safety but fails the grant effect. Restoring East alone satisfies both for that grant.'],
+['Explain the evidence.','Write one sentence about what Lean checked and another about what TLC can show.',
+board('Exit ticket','All allowed step cases','A path from the initial state','An actual device'),'Where would you still need a test?',
+'Listen for explicit mention of the model boundary. A proof failure in general could also mean an incomplete argument.',
+'Lean checked the rule for every Step case. TLC can show a reachable counterexample. Hardware behavior needs separate evidence.']
+]},
+{
+name:'Clearance & protected turns',lesson:'03-two-way',sources:[],
+slides:[
+['Would you wave South through?','East and West now have separate lanes. Watch the yellow car. When the lamps turn red, where is it?',
+mixed(['EW','East and West allowed',{waiting:true}],['EW','East enters',{inside:'East'}],
+      ['','Close · car still inside',{inside:'East'}]),'Two-way × one-way',
+'Put a coin on the crossing as the yellow car enters. Change the lights without touching the coin. On the last frame, take a vote. Our model assumes separate lanes and reliable occupancy information.'],
+['Track what’s inside.','Keep a set of occupied movements. Close stops new entries. Leave removes a vehicle. Advance opens the next group.',
+board('A snapshot after Close','Current group · East and West','Green · empty','Inside · East'),'The current group survives Close.',
+'Model one slot per movement. Compare closing the entrance with emptying the crossing.'],
+['Guard the handoff.','While draining, all lamps are red. Advance must also wait until the last occupant leaves.',
+mixed(['','Close · still occupied',{inside:'East'}],['','Advance blocked',{inside:'East'}],
+      ['','East leaves'],['S','Advance to South']),'Check both conditions at the handoff.',
+'Contrast permission with presence. In the mixed model the repaired guard gives twelve reachable states.'],
+['Trace it with two fingers.','Follow the left turn from west to north. Drive your other finger straight from east to west. Where do they meet?',
+twoWay(['EW','East + West'],['','Close · drain'],['NS','North + South'],
+       ['','Close · drain'],['L','Protected left alone']),'Close and drain between groups.',
+'Sketch the turn. This compatibility table is a teaching assumption. The rule checks each distinct pair across both green and occupied movements.'],
+['Draw the early opening.','Use a coin as a car. Close the lights after entry. Let Advance ignore occupancy. Stop at the first conflict.',
+mixed(['EW','Start',{waiting:true}],['EW','Enter East',{inside:'East'}],
+      ['','Close',{inside:'East'}],['S','Advance too early',{inside:'East'}]),'Whiteboard · mark green and inside separately.',
+'Ask whether a second car has to enter before the requirement fails. Compare the two sets after each action.',
+'State 4 already grants South while East is inside. No southbound car needs to enter.'],
+['Fix the handoff.','Keep the car token on the board. Write the guard in plain English. Test it with a car present and with the crossing empty.',
+board('Try each condition','Green phase, empty crossing','Draining, East inside','Draining, empty'),'Which snapshot enables Advance?',
+'Ask pairs to drop one guard at a time. Distinguish waiting for an empty crossing from changing a live phase without closing.',
+'Only the last snapshot qualifies. Advance requires draining and an empty inside set.'],
+['Can an empty road fail?','Remove every car token. Draw each group of green lamps before advancing. Circle the first pair you would refuse to turn on together.',
+twoWay(['EW','1 · East + West'],['','2 · Close'],['NS','3 · North + South'],
+       ['','4 · Close'],['LW','5 · Left + West']),'Count the initial state as state 1.',
+'Ask why stricter clearance cannot help. Try a replacement table and check distinct pairs again.',
+'State 5 offers Left and West together. Put Left in its own group, even if no car has entered.'],
+['Two checks to keep.','Name one defect in a transition and one defect in the phase plan. Give each a regression test.',
+board('Exit ticket','When may the phase change?','Which routes can open together?'),'Test both a rule and its data.',
+'Ask which lesson they would reuse when a new route is added. Point to routes_compatible in the course proof.',
+'Block Advance while East remains inside. Reject a phase plan that pairs Left with West.']
+]},
+{
+name:'Safety & eventual service',lesson:'05-service',
+sources:[['Hillel Wayne · Fairness and temporal properties','https://learntla.com/core/temporal-logic.html']],
+slides:[
+['Another bus goes by.','Both roads have queues. South gets green twice. Could the yellow car still be here after a thousand cycles?',
+street(['','Both red'],['S','South goes'],['','Clear'],['S','South goes again']),'Free choice · repeat the last two steps',
+'Give South the next two greens. Mark the number of conflicts and the number of East grants on the board. If both counters stay at zero, which one is good news?'],
+['Safety and liveness.','Safety rules out a bad event. Liveness asks for progress. With constant demand we want each road to get green again and again.',
+code('ServeEast in TLA+','[]<>("East" ∈ green)','[]   from every point','<>   eventually'),'Read the two symbols together.',
+'Use the formula as typeset notation. Even after the first East green, a later arrival still needs a turn. No clock appears in this model.'],
+['Take turns.','Track the next turn with a sticky note. Each grant flips the turn. Check the note before the next click.',
+street(['','South next'],['S','Grant South'],['','East next'],['E','Grant East']),'Alternate grants under constant demand.',
+'Lean proves that following road differs from road. It does not establish that the next grant will actually happen.'],
+['No more clicks.','The note says East. The lamps stay red. Weak fairness for Next rules out postponing a continuously available change forever.',
+board('Two ways to wait','Keep serving South forever.','Stay at all red forever.','Rotate and require progress.'),'Fairness for Next alone lets South keep winning.',
+'Call the repeated identical observation stuttering. Draw one loop with action and one without. An eventual green gives no wall-clock bound.'],
+['Build a starvation loop.','Play the controller. Use free choice and keep both queues full. Find the smallest repeating pattern that leaves East waiting.',
+street(['','All red'],['S','Grant South'],['','Clear']),'Whiteboard · draw a return arrow.',
+'Record the turn as well as the lamps. After the first grant the turn stays East if South keeps winning. Start the repeating loop after the first Clear.',
+'After the first Clear, repeat Grant South and Clear. The turn says East, but free choice ignores it.'],
+['Find the last South green.','A bug always assigns the next turn to East. Trace four states. Circle the repeating states and mark the last time South gets green.',
+street(['','1 · South next'],['S','2 · East next'],['','3 · East next'],['E','4 · East next'],['','Back to 3']),'The turn starts at South.',
+'Add a car at state 3. Can it use the earlier green? Show how a once-only requirement would miss this.',
+'South gets green at 2. Only 3 and 4 repeat. South never gets another green.'],
+['The suspicious one-line fix','Cross out the promise to South. Run the same four states past both checklists. Which verdict changes?',
+code('Rotate.cfg · excerpt','INVARIANT Safe','PROPERTY ServeEast','PROPERTY ServeSouth'),'The controller stays broken in both runs.',
+'Compare StarveSouth.tlc.log with OmitSouth.tlc.log. Ask what the state count alone could tell us. The checker repeats this for East.',
+'TLC rejects the full set of promises. With only safety and East service it passes. Both runs visit four states.'],
+['Challenge a green check.','Choose a requirement at work. Describe a deliberate fault that should make its check fail. What would a pass teach you?',
+board('Exit ticket','A promise','A fault that breaks it','An observation that exposes it'),'Make the check earn your trust.',
+'Ask for one experiment, then stop. For a 30-second bound, add a clock and a request start.',
+'A pass could mean the fault was unreachable or the promise was missing. Check the trace and the loaded properties.']
+]},
+{
+name:'Trace replay & stale messages',lesson:'06-replay',
+sources:[['Markus Kuppe · Replaying observations','https://github.com/lemmy/BlockingQueue'],['TLA+ community · Trace validation','https://www.docs.tlapl.us/using:tlc:trace_validation']],
+slides:[
+['One exit. Two messages.','Car 1 leaves. Car 2 takes its place. A second copy of the exit message for car 1 arrives. What should change?',
+replay(['E','Car 1 has left',{record:0}],['E','Car 2 enters',{inside:2,record:2}],
+       ['','Close',{inside:2,record:2}],['','Delayed message 1',{inside:2,record:2}]),'Same movement, different occupants',
+'Label two coins 1 and 2. Replay the departure for car 1 twice, once before and once after car 2 enters. Did a coin move on the second delivery?'],
+['Keep two records.','The test harness tracks the car in the crossing. The controller knows only its own record. A delayed message can separate the two.',
+board('After car 2 enters','Physical occupant · 2','Recorded occupant · 2','Message in flight · departure 1'),'Zero will mean an empty slot.',
+'The harness supplies physical ground truth in this experiment. Ask whether ordinary production logs would have that independent observation.'],
+['What replay checks.','For each input, the model calculates the expected next state. TLC compares that state with the observation from Python.',
+board('One row at a time','Read event and vehicle ID.','Apply the model rule.','Compare phase and occupants.'),'The first disagreement ends the replay.',
+'Explain that the implementation supplies evidence rather than the expected answer. Even a blocked action gets its own row.'],
+['Identity guards the update.','Clear the slot only if the departure belongs to the recorded occupant. Lean can check what happens for any two different natural-number IDs.',
+code('Pseudocode','if recorded == departed','  return empty','return recorded'),'A stale departure must preserve the slot.',
+'The replay uses IDs 1 and 2. Distinguish that concrete example from a theorem with different IDs as a hypothesis.'],
+['Would you file a bug?','Track the car on the road and the ID on the screen. When do they first differ? Has the controller heard about it yet?',
+replay(['E','1 · Start empty',{record:0}],['E','2 · Enter 1',{inside:1,record:1}],
+       ['E','3 · Leave 1',{record:1}],['E','4 · Receive 1',{record:0}],['E','5 · Enter 2',{inside:2,record:2}]),'Whiteboard · separate leaving from receiving.',
+'Keep events and records in separate columns. Delay the message until row 4.',
+'At row 3 the record still says 1 while the lane is empty. Row 4 clears it. Both columns read 2 by row 5.'],
+['The incident report blames Advance.','The controller clears the record on any departure. When does it first disagree with the ID rule? Would you change the incident report?',
+replay(['','6 · Close',{inside:2,record:2}],['','7 · Receive 1',{inside:2,record:0}],
+       ['S','8 · Advance',{inside:2,record:0}]),'Pause at row 7 before showing row 8.',
+'Pause at row 7. At row 3 the old record was allowed while a message was in flight. Here the record has changed on the wrong message. Explain the difference before advancing.',
+'Row 7 is the first mismatch. The guard expects record 2. The implementation reports 0.'],
+['Write a regression.','Replay the delayed message with the guard restored. Say what happens on the next Advance attempt. Then let car 2 leave.',
+replay(['','7 · Receive 1',{inside:2,record:2}],['','8 · Blocked',{inside:2,record:2}],
+       ['','9 · Leave 2',{record:2}],['','10 · Receive 2',{record:0}],['S','11 · Advance',{record:0}]),'Check the record and the visible outcome.',
+'Ask for a test that rejects both a premature grant and a controller that stays blocked after the correct departure.',
+'Keep record 2 at row 7. Block at 8. Clear the record at 10, then allow Advance at 11.'],
+['What is still unknown?','A complete replay of eleven rows passed. State one claim this supports and one new experiment.',
+board('Exit ticket','One schedule','Two vehicle IDs','One duplicated message'),'Keep the scope of the evidence clear.',
+'Ask which event was injected by the test harness. Invite a specific alternate schedule.',
+'The observed run matches the model. A lost message is a different schedule. Try losing departure 2 and investigate progress.']
+]},
+{
+name:'One seat & safe retries',lesson:'08-retries',
+sources:[['Prisma · The cinema reservation race','https://www.prisma.io/docs/orm/v7/prisma-client/queries/transactions#scenario-reserving-a-seat-at-the-cinema'],['Malcolm Featonby · Request identity and retries','https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/']],
+slides:[
+['Two tickets for B3','Both confirmations say B3. The database shows a single booking ID. Which record would reveal the double sale?',
+{tickets:true},'Owner · B / Two confirmations',
+'Cover the receipts. Inspect the database row for B3 and predict how many confirmations exist. Reveal the tickets. Which fact did the last write erase?'],
+['Record the promises.','Keep the current owner and a set of confirmed booking IDs. In this one-sale model, at most one request should succeed.',
+code('OneConfirmation','Cardinality(confirmed) <= 1','{A}       →  1','{A, B}  →  2'),'Count the confirmed requests.',
+'There are two requests and no releases in this first model. The set catches different winners, but hides repeated issuance to one ID.'],
+['Check again at claim time.','A previous read can be stale. The guarded claim checks that B3 is still free and assigns it in one indivisible operation.',
+board('Atomic claim','Seat still free?','Assign and confirm together.','Otherwise decline the claim.'),'One winner when both requests finish.',
+'Compare this with the shared empty-set guard on the lamps. Atomicity is an assumption that a real storage implementation has to support.'],
+['Retry or wait?','The spinner is still turning. The ticket exists. The reply was lost. What should a retry with the same key return?',
+code('Lean 4 · retry_once','issue (issue count)','  = issue count','0 → 1 → 1'),'Idempotence · repeating has the same effect.',
+'Separate the two models. For retries we count tickets per key. A stable request identity and durable result connect a retry to the first issue.'],
+['Race two requests.','Run both reads before either write. Accept both claims without rechecking. Record the booking ID and every confirmation.',
+sale(['','A reads free',[]],['','B reads free',[]],['A','A claims B3',['A']],
+     ['B','B claims B3',['A','B']]),'Write down every confirmation.',
+'Cover the final owner until the ledger is complete. Ask if checking a single owner column would have caught the failure.',
+'B replaces A. Both confirmations survive. The single owner field still looks valid.'],
+['Replay with an atomic claim.','Run the same order again. Then reverse the claim order. For each run, mark the winning step and the losing response.',
+sale(['','Both read free',[]],['A','A claims B3',['A']],['A','B declined',['A']],
+     ['','New run · both read free',[]],['B','B claims B3',['B']],['B','A declined',['B']]),'One assignment per run',
+'Reverse the claim order. What if neither request succeeds? The finished-sale requirement catches an empty result.',
+'The first claim wins. The second fails. The final set contains one ID in either order.'],
+['A cancellation arrives twice.','Issue ticket 1. Lose the reply. Retry 1, then cancel it. Hold B3 under key 2. Deliver cancel 1 again. Which key should survive?',
+code('Ledger · fill the blanks','issued[1] after retry = ?','active after hold    = ?','active after replay  = ?'),'Track ticket count and the active key.',
+'Ask how a blind retry duplicates a ticket. Connect the stale cancellation to the vehicle ID exercise.',
+'The count stays 1. Key 2 remains active after the late cancellation because the keys differ.'],
+['Take it to your service.','Choose a real retry. Write the identity, the effect to protect and the evidence you would inspect after a lost reply.',
+board('Exit ticket','Which request is this?','What may happen only once?','Where is the result recorded?'),'Name one assumption to test in production-like conditions.',
+'Ask how to handle the same key reused with changed intent. The course exercise rejects that request. Ask for a test of the storage boundary.',
+'For a booking, repeat the original key and intent. Check that the receipt is unchanged and only one ticket was issued.']
+]}
+]
+let session=0, page=0, frame=0
+const slide = () => courses[session].slides[page]
+function draw() {
+  const [, , visual, caption] = slide()
+  const {steps} = visual
+  $('step').hidden = !steps
+  $('frame').textContent = ''
+  if (visual.tickets) {
+    $('art').innerHTML = trainingScenes.cinema('B',['A','B'])
+    $('caption').textContent=caption
+  } else if (visual.machine) {
+    $('art').innerHTML = `<svg viewBox="0 0 620 440" role="img" aria-label="From neither, grant East or South. A second grant reaches Both in the faulty model." font-family="Candara, sans-serif" fill="#ffffff" text-anchor="middle" font-size="26">
+    <defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#ffffff"/></marker></defs>
+    <text x="310" y="36" fill="#e0ecff" font-size="21">Faulty grant paths</text>
+    <g fill="#183b6f" stroke="#94ceff" stroke-width="3">
+    <rect x="216" y="57" width="188" height="60" rx="30"/>
+    <rect x="48" y="192" width="174" height="60" rx="30"/>
+    <rect x="398" y="192" width="174" height="60" rx="30"/>
+    <rect x="216" y="333" width="188" height="60" rx="30" fill="#951830" stroke="#ff99a9"/></g>
+    <text x="310" y="96">Neither</text><text x="135" y="231">East only</text><text x="485" y="231">South only</text><text x="310" y="372">Both</text>
+    <g stroke="#ffffff" stroke-width="3" marker-end="url(#tip)">
+    <path d="M250 117L153 185"/><path d="M370 117L467 185"/><path d="M153 253L247 327"/><path d="M467 253L373 327"/></g>
+    <g font-size="21" fill="#e0ecff"><text x="114" y="137">Grant East</text><text x="506" y="137">Grant South</text><text x="110" y="318">Grant South</text><text x="510" y="318">Grant East</text></g></svg>`
+    $('caption').textContent=caption
+  } else if (steps) {
+    const [state, label, details] = steps[frame]
+    $('art').innerHTML = visual.layout === 'cinema'
+      ? trainingScenes.cinema(state,details)
+      : trainingScenes.crossing(visual.layout,state,details)
+    $('frame').textContent = (frame+1)+'/'+steps.length
+    $('caption').textContent = label
+    $('step').textContent = frame === steps.length-1 ? 'Replay ↺' : 'Step →'
+    $('art').title = caption
+  } else {
+    $('art').removeAttribute('title')
+    const list = document.createElement('div')
+    list.className = 'board'+(visual.code?' code':'')
+    const label = document.createElement('b')
+    label.textContent = visual.title
+    list.append(label)
+    visual.rows.forEach((row,i) => {
+      const line = document.createElement('div')
+      line.className = 'line'
+      const index = document.createElement('i')
+      index.textContent = two(i+1)
+      line.append(index,document.createTextNode(row))
+      list.append(line)
+    })
+    $('art').replaceChildren(list)
+    $('caption').textContent = caption
+  }
+}
+function step() {
+  if (slide()[2].steps) {
+    frame = (frame+1) % slide()[2].steps.length
+    draw()
+  }
+}
+function reveal() {
+  if (page<4) return
+  $('answer').hidden = !$('answer').hidden
+  $('reveal').textContent = $('answer').hidden ? 'Reveal answer' : 'Hide answer'
+}
+function go(s,p) {
+  if (s!==session) reset()
+  session=s
+  page=p
+  frame=0
+  $('panel').close()
+  history.replaceState(null,'','#'+(s+1)+'/'+(p+1))
+  const [title,question,,,,answer] = slide()
+  document.body.className = p===0?'cover':p>=4?'practice':''
+  document.title = title+' · Intersection Verification'
+  $('kicker').textContent = two(s+1)+' / '+courses[s].name
+  document.querySelector('h1').textContent = title
+  $('question').textContent = question
+  $('answer').hidden = true
+  $('answer').textContent = answer || ''
+  $('reveal').hidden = !answer
+  $('reveal').textContent = 'Reveal answer'
+  $('phase').textContent = p<4?'Theory':'Practice'
+  const start = minutes.slice(0,p).reduce((a,b)=>a+b,0)
+  $('time').textContent = two(start)+'–'+two(start+minutes[p])
+  $('count').textContent = two(p+1)+' / 08'
+  $('ruler').innerHTML = minutes.map((_,i)=>'<i class="'+(i===p?'now':i<p?'past':'')+'"></i>').join('')
+  $('prev').disabled = !p
+  $('next').textContent = p===7?'Sessions ☰':'Next →'
+  draw()
+  window.scrollTo(0,0)
+}
+function route() {
+  const match = location.hash.match(/^#([1-6])\/([1-8])$/)
+  if (match) go(+match[1]-1,+match[2]-1)
+  else go(0,0)
+}
+function panel(menu) {
+  const course=courses[session]
+  $('label').textContent = menu?'Six workshops · Luis Lobo':'Presenter notes · visible on this screen'
+  $('heading').textContent = menu?'Choose a session':slide()[0]
+  $('sessions').replaceChildren()
+  if (menu) courses.forEach((item,i)=>{
+    const button=document.createElement('button')
+    button.innerHTML='<span>'+two(i+1)+'</span>'+item.name
+    button.onclick=()=>{reset();go(i,0)}
+    $('sessions').append(button)
+  })
+  $('cue').textContent = menu?'Each workshop takes 15 minutes of theory and 15 minutes at the board. Start the timer when the room is ready. Switching sessions resets it.':minutes[page]+' min · '+slide()[4]+(slide()[5]?' '+slide()[5]:'')
+  $('sources').replaceChildren()
+  if (menu) {
+    $('sources').textContent='← → slides · S step diagram · R reveal · N notes · M menu · F fullscreen. Notes open on the shared screen. Diagrams illustrate the course models. The formal tools run separately.'
+  } else {
+    const links=[['Course lesson · Luis Lobo','../lessons/'+course.lesson+'.md'],...course.sources,['References and adaptations','../REFERENCES.md']]
+    for (const [label,url] of links) {
+      const a=document.createElement('a')
+      a.href=url
+      a.target='_blank'
+      a.rel='noopener'
+      a.textContent=label
+      $('sources').append(a,document.createElement('br'))
+    }
+  }
+  $('panel').showModal()
+}
+let remaining=1800, deadline=0
+function tick() {
+  if (deadline) remaining=Math.max(0,Math.ceil((deadline-Date.now())/1000))
+  if (!remaining) deadline=0
+  $('clock').textContent=(deadline?'Ⅱ ':'▶ ')+two(Math.floor(remaining/60))+':'+two(remaining%60)
+  $('clock').classList.toggle('warn', remaining<=900)
+}
+function reset() {deadline=0;remaining=1800;tick()}
+$('clock').onclick=()=>{
+  if (!remaining) reset()
+  deadline=deadline?0:Date.now()+remaining*1000
+  tick()
+}
+setInterval(tick,250)
+$('reset').onclick=reset
+$('full').hidden=!document.fullscreenEnabled
+$('full').onclick=async()=>{
+  if (document.fullscreenElement) await document.exitFullscreen()
+  else if (document.fullscreenEnabled) await document.documentElement.requestFullscreen()
+}
+$('close').onclick=()=>$('panel').close()
+$('menu').onclick=()=>panel(true)
+$('notes').onclick=()=>panel(false)
+$('reveal').onclick=reveal
+$('step').onclick=step
+$('next').onclick=()=>page<7?go(session,page+1):panel(true)
+$('prev').onclick=()=>page&&go(session,page-1)
+document.addEventListener('keydown',event=>{
+  if (event.ctrlKey||event.altKey||event.metaKey||$('panel').open) return
+  const action = {arrowright:'next',pagedown:'next',arrowleft:'prev',pageup:'prev',n:'notes',m:'menu',f:'full',r:'reveal',s:'step'}[event.key.toLowerCase()]
+  if (action) {event.preventDefault();$(action).click()}
+})
+window.addEventListener('hashchange',route)
+route()
+</script>
+</html>

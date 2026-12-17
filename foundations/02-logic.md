@@ -1,9 +1,16 @@
 # F2 · The math behind four cards
 
-Write down just the directions showing green. This **set** is a collection
-where order and duplicates do not matter. The empty set `{}` means
-every lamp is red. Another way to record the same information is a pair
-of yes/no values, one per lamp. In a pair, order matters.
+Here are two ways to record east green and south red. One uses
+`{"East"}`. The other uses `⟨true, false⟩`. Can swapping the entries
+change which road gets green?
+
+Try swapping the names in `{"East", "South"}`. The same two roads
+still have green. That’s a **set**. Order and duplicates don’t matter.
+Now swap the two answers in `⟨true, false⟩`. You just gave the other
+road permission. A pair has an order. We always put east first.
+
+You’ll meet the set in TLA+ and the pair in Lean. Keep this table as
+a translation guide. Empty braces mean both lights are red.
 
 | Card | Set of green directions | Pair `⟨east, south⟩` | At least one red? |
 | --- | --- | --- | --- |
@@ -17,7 +24,10 @@ A **proposition** is a statement you can ask to be proved, such as
 proposition. For example, `Safe(card)` means “at least one lamp on this
 card is red.” Substitute D to get a false statement.
 
-## Translate a sentence
+## How many ways can we say the same thing?
+
+Compare “never both green” with “at least one red.” Try to find
+a card where the two rules disagree.
 
 Let E mean “east is green” and S mean “south is green.” Read each row
 aloud. With two colors, “east is red” means “east is not green.”
@@ -36,7 +46,7 @@ is **implication**. It places a condition on cards where east is green.
 When east is red, this rule makes no demand on south. It says nothing
 about what happens next.
 
-**Try it.** A reviewer suggests “exactly one lamp is green.” Would that
+**Try it.** Try “exactly one lamp is green.” Would that
 make a good replacement for the rule?
 
 <details>
@@ -57,7 +67,7 @@ A **quantifier** sets the scope of a claim.
 
 Try changing “every reachable card” to “every card in the table.”
 One card refutes the new statement. Which one? Could the existence
-of a path to B guarantee that every waiting eastbound driver gets a turn?
+of a path to B guarantee that east eventually gets a turn?
 
 <details>
 <summary>Check both answers</summary>

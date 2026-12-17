@@ -1,10 +1,24 @@
 # 4. Capstone. Prove a change and explain the evidence
 
-**Goal.** Carry a new failure through the state machine, counterexample, proof, and test plan.
+Label two coins 1 and 2. Put car 1 inside the crossing. Deliver a
+departure message for car 1, slide it off the board, then put car 2
+in the same lane. Turn the lights red.
 
-Use the two-way intersection from lesson 3. Suppose the controller learns that a vehicle left through a message that can arrive twice or arrive late. A stale message from the previous vehicle must never clear the slot for a vehicle currently inside.
+Deliver the exact same departure message for car 1 again.
+
+**What just left the intersection?** If you reached for the second
+coin, you’ve reproduced the bug. The sensor can send a message twice,
+or a perfectly accurate message can arrive late.
+
+Use the two-way intersection from lesson 3. Your job is to keep that
+second coin visible to the controller. Follow the bad message through
+a drawing, an execution trace, a proof and a test.
 
 ## Build the exercise
+
+![The East and South signals are red. Car 2 is inside and the controller still records ID 2.](../diagrams/scenes/handoff.jpg)
+
+Only the two movements relevant to the delayed message are shown. What should change when a second departure for car 1 arrives?
 
 1. Draw a sequence where the first eastbound vehicle leaves, a second eastbound vehicle enters, and the old departure arrives again. Mark when the next conflicting green would become available.
 2. Extend the state machine to distinguish successive occupants of the same movement. Give each tracked arrival an identifier. An exit message clears a slot only when its identifier matches the current occupant.
@@ -22,8 +36,10 @@ Use the two-way intersection from lesson 3. Suppose the controller learns that a
 | Lean theorem | The assumptions can hold for different old and current IDs. The negative control reaches the case the theorem describes |
 | Runtime test plan | The assertions refer to observable signal and occupancy behavior after the stale event |
 
-**Debrief.** The state machine made a delayed message representable. TLC gave a concrete failing event order. Lean checked the local rule that survives every mismatched exit under its stated assumptions. The runtime test plan maps the problem to an actual event boundary.
+**Replay the order TLC found.** Pause at the duplicate message.
+Which line of your Lean theorem explains why the record for car 2
+should survive? Where would your test catch a mistaken removal?
 
 The same issue appears in systems that retry work or process callbacks. A stale completion can clear work owned by a newer attempt. Identify what plays the roles of occupant, slot, and stale message in one system you maintain. [The Agentic Engineering retry example](https://github.com/luislobo/agentic-engineering/pull/4)
 
-[Lesson 3](03-two-way.md) · [Facilitator notes](../FACILITATOR.md)
+[Lesson 3](03-two-way.md) · [Facilitator notes](../FACILITATOR.md) · [Next — service](05-service.md)

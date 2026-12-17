@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Luis Lobo">
+<title>Intersection Verification · Four mistakes to investigate</title>
+<link href="paper.css" rel="stylesheet">
+<body>
+<nav aria-label="White papers"><a href="01-state-machines.html">01 &nbsp;State machines</a><a href="02-tla-and-tlc.html">02 &nbsp;TLA+ and TLC</a><a href="03-lean-4.html">03 &nbsp;Lean 4</a><a href="practice.html" aria-current="page">Practice</a></nav>
+<article id="questions">
+<header>Intersection Verification <span>Practice &nbsp; / &nbsp; Luis Lobo</span></header>
+<h2>Would you approve this change?</h2>
+<p class="lead">Try each case before looking at the answers. Write down your prediction, the observation that would change your mind and a check you would keep.</p>
+<h3>1 &nbsp; Both tests pass</h3>
+<p>Each test starts with two red lamps. One grants East, the other grants South. Both pass. Each handler checks only its own lamp before turning it green. Remove the reset between tests. What will you see? When must you look?</p>
+<div class="write" aria-hidden="true"></div>
+<h3>2 &nbsp; The camera sees no change</h3>
+<p>Both lamps are red. The controller reports that it granted East. Both lamps are still red. The rule “at most one green” passes. Which two histories look identical in a photograph? What extra fact would distinguish them?</p>
+<div class="write" aria-hidden="true"></div>
+<h3>3 &nbsp; The same four states, a different verdict</h3>
+<p>South gets green once. Then East and all red alternate forever. TLC reports a failure. A one-line configuration change makes the failure disappear. The controller and the state count are unchanged. What line would you look for in the diff?</p>
+<div class="write" aria-hidden="true"></div>
+<h3>4 &nbsp; A theorem name appears after an error</h3>
+<p>South now takes East alone to both green. Lean exits with an error. The last line still names the theorem. Does that mean the proof succeeded? What would you check first?</p>
+<pre class="fail">case grantSouth
+⊢ False
+'step_safe' depends on axioms: [propext, sorryAx]</pre>
+<div class="write" aria-hidden="true"></div>
+<p class="turn"><a href="#answers">Compare your predictions with the evidence on page 2 →</a></p>
+<footer>White papers &nbsp; / &nbsp; Questions <span>01 &nbsp; / &nbsp; 02</span></footer>
+</article>
+<article id="answers">
+<header>Intersection Verification <span>Practice &nbsp; / &nbsp; Answer key</span></header>
+<h2>What did the mistake reveal?</h2>
+<p>If your prediction was wrong, circle the assumption that led you there. To reproduce the logs, follow the course setup and use fresh directories. Look under <code>run-01/lesson-1/</code> and <code>run-05/lesson-5/</code>.</p>
+<pre>python3 scripts/check.py --lesson 1 --evidence run-01
+python3 scripts/check.py --lesson 5 --evidence run-05</pre>
+<h3>1 &nbsp; A reset hid the second request</h3>
+<p>East stays green when South turns green. In lesson 1, <code>OneWayBroken.tlc.log</code> reaches Both at state 3. A later Clear could erase the evidence. Check immediately after each grant in both orders. Require all red before granting, and make the check and the change indivisible. <strong>Paper I, pages 3–4.</strong></p>
+<h3>2 &nbsp; A safe snapshot hid a failed grant</h3>
+<p>An idle controller and one that accepted a grant without changing the lamps look alike. Record whether the grant occurred. Check for East alone immediately afterward. Compare <code>AllRedSafety</code> with <code>AllRedEffect</code> in lesson 1. The new check fails at state 2. Keep both checks. <strong>Paper II, page 5.</strong></p>
+<h3>3 &nbsp; An omitted promise hid a stalled queue</h3>
+<p>Look for the removal of <code>PROPERTY ServeSouth</code>. In lesson 5, <code>StarveSouth.tlc.log</code> returns to state 3, skipping South forever. <code>OmitSouth.tlc.log</code> passes. Restore the property and confirm the faulty rule fails again. Then verify alternation with progress under <code>Rotate</code>. <strong>Paper II, pages 6–7.</strong></p>
+<h3>4 &nbsp; Recovery output hid an unfinished proof</h3>
+<p>Read the error before the dependency list. Lean kept processing after the failed branch. Here <code>sorryAx</code> appears even though the author never wrote <code>sorry</code>. The South rule leaves both lamps green. Check the negated claim, repair the rule and rerun. Compare lesson 1’s <code>exercise-broken.lean.log</code> with <code>solution.lean.log</code>. The solution succeeds and lists only <code>propext</code>. <strong>Paper III, pages 5–7.</strong></p>
+<aside><strong>Try your own change.</strong> Pick a bug from a recent project. What passed while the bug was present? Write one observation that exposes it. Run the check before and after the repair.</aside>
+<p class="turn"><a href="#questions">← Return to the questions</a></p>
+<footer>White papers &nbsp; / &nbsp; Answers <span>02 &nbsp; / &nbsp; 02</span></footer>
+</article>
+</body>
+</html>

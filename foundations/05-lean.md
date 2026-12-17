@@ -1,9 +1,12 @@
 # F5 · Read a Lean 4 goal
 
-TLC gave you a walk through the intersection. Now imagine a reviewer
-says, “Show me why the rule holds, whichever step I choose.” In Lean
-you can state the claim precisely and give a proof. Lean checks the
-proof against that claim.
+Play a quick game. After every move, point to one red lamp.
+After East, point to South. After South, point to East.
+After Clear, take your pick.
+
+Those three answers cover every move in the repaired controller.
+That’s a proof by cases. Now change the South rule without changing
+the proof. Will the argument still work? Lean can check it.
 
 ## Values and claims
 
@@ -74,7 +77,11 @@ account for every branch, including the one you might have forgotten
 to test. A proof about one step and an argument for the starting
 state together explain the invariant here.
 
-## Read three different errors
+## An error message is a clue
+
+You will see an error the first time you try the starter exercise.
+That’s intentional. Leave the file open and find the very last goal.
+Which part can you check by hand?
 
 | Message | What to investigate first |
 | --- | --- |
@@ -82,7 +89,7 @@ state together explain the invariant here.
 | `⊢ False` after simplifying a concrete lamp pair | Check the pair by hand. Two greens contradict the claim. |
 | `type mismatch` | Compare what the proposed evidence says with what the theorem requires. |
 
-**Try it.** Suppose a classmate has shown only that `Safe t` holds
+**Try it.** Suppose the proof shows only that `Safe t` holds
 after every grant. Does this let you tell which lamp turned green?
 
 <details>

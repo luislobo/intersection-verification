@@ -9,23 +9,24 @@ Use this series with developers who have written tests and are new to formal met
 | 3 | [Two-way × two-way](lessons/03-two-way.md) | Identify which part of the proof stays useful when a new movement is added |
 | Follow-up | [Capstone](lessons/04-capstone.md) | Produce a failing trace, a corrected rule, and an observable test scenario |
 
+For shorter meetings, use the [six 30-minute workshops](workshops/README.md).
+The whiteboard activities need only a browser and paper. Schedule the
+longer tool labs separately.
+
 ## Before the first lab
 
 Offer [Foundations](foundations/README.md) as pre-reading or a separate
 paper session. Keep the answers folded until each pair has made a
 prediction. No tool installation is needed for the discussion.
 
-1. Give each pair four cards. Ask one person to play each handler in
-   [F0](foundations/00-why.md). Draw the reachable cards with the shared
-   guard in [F1](foundations/01-states.md). Have them translate one card
-   into a set and a Boolean pair using [F2](foundations/02-logic.md).
-2. Ask one person to propose a transition and the other to check the
-   three lines of `GrantSouth` in [F3](foundations/03-tla.md). Switch
-   roles to explain the last arrow in [F4](foundations/04-tlc.md).
-3. Give each pair the goal in [F5](foundations/05-lean.md). Ask them to
-   name the evidence above `⊢` and the claim to its right. Then show the
-   two red lamps in [F6](foundations/06-all-red.md). Have them predict
-   which checks will pass before showing any output.
+1. Use four cards. Run both handlers in [F0](foundations/00-why.md).
+   Draw the reachable cards with the shared guard in [F1](foundations/01-states.md).
+   Translate a card into a set and a Boolean pair in [F2](foundations/02-logic.md).
+2. Propose a transition. Check the three lines of `GrantSouth` in
+   [F3](foundations/03-tla.md). Explain the last arrow in [F4](foundations/04-tlc.md).
+3. Identify the evidence above `⊢` and the claim to its right in
+   [F5](foundations/05-lean.md). With both lights red in [F6](foundations/06-all-red.md),
+   predict which checks will pass before showing any output.
 
 For the optional live demonstration, run `python3 scripts/check.py --lesson 1`
 with the [lab tools](README.md#run-the-exercises). Ask why adding the
@@ -39,9 +40,8 @@ conflicts, grant effects and eventual service.
   forbidden one, run the [snapshot starter](exercises/Snapshot.lean) in
   their own copy and translate `⊢` into a sentence. Have them finish the
   proof, turn south green as well and explain why the new goal is `False`.
-- **Next 10 minutes** — Pair up. One person plays east and the other south.
-  Each checks only their own lamp before granting green. Write their moves
-  down in order and find the same two grants in the broken TLC trace.
+- **Next 10 minutes** — Run East, then South. Check only the requested
+  lamp before granting green. Find both grants in the broken TLC trace.
 - **Next 20 minutes** — Run the [grant starter](exercises/Grants.lean).
   Pause after `cases step`. Ask which branch repeats the first exercise
   and why `clear` works for any old state. Finish the branches, break the
@@ -54,8 +54,7 @@ conflicts, grant effects and eventual service.
 
 Use `lean practice/Snapshot.lean` and `lean practice/Grants.lean` to check
 participants' copies. The Python checker verifies the published materials.
-If someone gets stuck, record the first command or goal they could not
-explain before offering a hint.
+Before offering a hint, record the first confusing command or goal.
 
 ## Running the later labs
 
@@ -83,3 +82,36 @@ Use the [worked capstone](solutions/04-stale-departure.md) after participants su
 ## Close the discussion
 
 Give each participant a retry, cancellation, ownership handoff, or other concurrent workflow from their own work. Ask them to name one invariant and one failure sequence. They should be able to name what a small model can explore, what a checked proof would establish, and what still requires a real system test.
+
+## Applied sessions
+
+- **Lessons 5 and 6.** Count South grants and conflicts separately.
+  In [lesson 5](lessons/05-service.md#can-a-broken-controller-pass),
+  compare `StarveSouth.tlc.log` with `OmitSouth.tlc.log`. Both found four
+  states. Which property changed? When did South last get a turn?
+  In lesson 6, compare the normal lag in row 3 with the faulty update
+  in row 7 before revealing the last signal change.
+- **Lessons 7 and 8.** Run requests A and B against a single seat.
+  Record each confirmation. Repeat with the last reply hidden.
+  Distinguish two winning IDs from two tickets for the same ID.
+  What should a late cancellation do?
+- **Independent project.** Give learners the [printer brief](lessons/09-graduation.md)
+  without the earlier answer sheets. Ask a peer to rerun the submission.
+
+## Graduation review
+
+| Ask the learner to show | Evidence that answers the question |
+| --- | --- |
+| Can a passing check miss the reported failure? | A concrete execution and a missing positive requirement |
+| What changed first? | An annotated TLC counterexample with the triggering event |
+| Why does the repaired step work? | A checked Lean theorem, its hypotheses and a meaningful rejected variant |
+| Who might wait forever? | A possible infinite schedule or a progress check with justified assumptions |
+| Does the code follow the design here? | A reproducible runtime failure and comparison with the model after repair |
+| Is this investigation reproducible? | Commands, recorded results, limitations and attributed sources |
+
+If a student can only report a green check, ask them to remove a guard
+and predict which check will change. Have them restore the guard and
+run it again. Keep a note of the first instruction or symbol that
+requires help during a beginner pilot.
+
+[References and further resources](REFERENCES.md)

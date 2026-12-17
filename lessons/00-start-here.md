@@ -1,18 +1,12 @@
 # 0. Can these two lights be green together?
 
-First encounter with either tool? [Foundations](../foundations/README.md)
-introduces the ideas on paper. For help with a specific proof goal,
-see [F5](../foundations/05-lean.md).
+Freeze the simulator. Hide the log. Can a single picture prove
+that the rule “at least one lamp is red” has been broken?
 
-Imagine you are reviewing a controller for two one-way streets. Eastbound
-traffic and southbound traffic cross at the same spot. A teammate says
-“the lights are safe.” What would you look for in a photograph to disprove it?
+Follow the yellow car to the right and the blue car down.
+For a warm-up, [try the two buttons](../foundations/00-why.md).
 
-```text
-                 South
-                   ↓
-East ────────────► +
-```
+![One-way crossing. The yellow car faces east, the blue car faces south and both signals say STOP.](../diagrams/scenes/start.jpg)
 
 Our first rule is **at least one lamp must be red**. Either direction can
 have green. Both can wait. Mark the forbidden row before you run Lean.
@@ -36,7 +30,10 @@ cp -i exercises/Snapshot.lean practice/Snapshot.lean
 lean practice/Snapshot.lean
 ```
 
-Expect `error: unsolved goals`. The last line tells you what you owe Lean.
+If your first instinct on seeing `error: unsolved goals` is to check
+your installation, give it a second. Lean read your file, found the
+place we left unfinished, and printed exactly what’s missing. Start
+with the last line. [F5](../foundations/05-lean.md) walks through another one.
 
 ```text
 ⊢ Safe { east := true, south := false }
@@ -82,8 +79,8 @@ That command checks the course files. Use `lean` to check your own copy.
 
 ## From one photograph to a whole run
 
-You proved a fact about one snapshot. You can write down the forbidden
-pair just as easily. **Can the controller ever get there?** A rule that
+Now open the log. Which button produced this picture?
+Your proof never mentioned a button. **Can the controller ever get there?** A rule that
 holds initially and in every state the controller can reach is an
 *invariant*. In [stage 1](01-one-way.md) you will check the events that
 change the lamps.
@@ -95,7 +92,7 @@ then describe a test for a real implementation.
 | Evidence | Question to ask |
 | --- | --- |
 | State diagram | What can the controller remember, and which event changes it? |
-| Sequence diagram | Who acts, and in which order? |
+| Sequence diagram | Which events occur, and in what order? |
 | TLA+ and TLC | Which reachable sequence breaks this rule within this model? |
 | Lean 4 | Which assumptions and cases justify the claim? |
 | Runtime regression test | Can the selected failure occur at the implementation boundary? |

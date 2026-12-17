@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Luis Lobo">
+<title>Lean 4 · Can you put that in writing?</title>
+<link href="paper.css" rel="stylesheet">
+<body>
+<nav aria-label="White papers"><a href="01-state-machines.html">01 &nbsp;State machines</a><a href="02-tla-and-tlc.html">02 &nbsp;TLA+ and TLC</a><a href="03-lean-4.html" aria-current="page">03 &nbsp;Lean 4</a><a href="practice.html">Practice</a></nav>
+<article class="title">
+<header>Intersection Verification <span>White paper 03 / 03</span></header>
+<span class="label">Engineering for developers &nbsp; · &nbsp; Luis Lobo</span>
+<h1>Lean 4</h1>
+<p class="lead">Pick any move in the repaired controller. Can you always point to a red lamp?</p>
+<figure class="plate">
+<img src="../diagrams/scenes/overlap.jpg" alt="Both lamps show GO and the two crossing routes meet at a red cross.">
+<figcaption><b>The disputed step</b>East already has green. A second grant switches on South. Which line in our argument would have to justify the result?</figcaption>
+</figure>
+<p>Try Grant East. South stays red. Try Grant South. East stays red. Try Clear. Take your pick.</p>
+<p>That’s every move in the repaired simulator. You’ve just built a proof by cases in three short sentences. Each one names a red lamp.</p>
+<p>Now change one line. Grant South can leave East green. Which sentence stops being true? What happens if the rules change again six months from now?</p>
+<aside>Let’s write those three cases in Lean 4. A failed proof will point straight to the broken case. Later we’ll try a different bug and see why the same proof still passes.</aside>
+<p>Start with one picture and a pen. For the hands-on version, use the course files and Lean 4.19.0. This can be your first proof.</p>
+<footer>Part III &nbsp; / &nbsp; Lean 4 <span>01 &nbsp; / &nbsp; 08</span></footer>
+</article>
+<article>
+<header>Intersection Verification <span>01 &nbsp; / &nbsp; The claim</span></header>
+<h2>Point to one red lamp</h2>
+<p class="lead">Cover the East lamp in a picture where South is red. Can you rule out two greens without looking under the cover?</p>
+<p>You already know they can’t both be green. That’s the trick behind this whole proof. Give each lamp a yes-or-no field. Is it green? Put East first. The angle brackets below the code hold both answers in that order.</p>
+<pre data-source="exercises/Snapshot.lean">structure Lamps where
+  east : Bool
+  south : Bool
+
+def Safe (s : Lamps) : Prop := s.east = false ∨ s.south = false</pre>
+<p>Read <code>s : Lamps</code> as “s is a lamp snapshot.” A <code>Prop</code> is a proposition, a statement for which we can ask for evidence. The symbol <code>∨</code> means inclusive “or.” Either equality suffices. Both may hold.</p>
+<table>
+<tr><th>Green set</th><th>Lean snapshot</th><th>Evidence for Safe</th></tr>
+<tr><td>Neither</td><td><code>⟨false, false⟩</code></td><td>Both are red</td></tr>
+<tr><td>East only</td><td><code>⟨true, false⟩</code></td><td>South is red</td></tr>
+<tr><td>South only</td><td><code>⟨false, true⟩</code></td><td>East is red</td></tr>
+<tr class="danger"><td>Both</td><td><code>⟨true, true⟩</code></td><td>Neither equality holds</td></tr>
+</table>
+<h3>Which half of the rule holds?</h3>
+<p>The starter asks for <code>Safe ⟨true, false⟩</code>. Substitute both field values. The left side of the “or” becomes <code>true = false</code>. The right side becomes <code>false = false</code>. You already know which side supplies the evidence.</p>
+<aside><strong>Try the reverse.</strong> With only South green, which equality can you use? With both red, could two different arguments establish the very same proposition?</aside>
+<footer>Part III &nbsp; / &nbsp; Lean 4 <span>02 &nbsp; / &nbsp; 08</span></footer>
+</article>
+<article>
+<header>Intersection Verification <span>02 &nbsp; / &nbsp; The first proof</span></header>
+<h2>Your first run should complain</h2>
+<p>Install <a href="https://lean-lang.org/install/">Lean</a> and open a terminal in the <a href="https://github.com/luislobo/intersection-verification">course checkout</a>. Check for version 4.19.0. Work in fresh copies. The commands use a POSIX shell and stop you from overwriting an existing practice file.</p>
+<pre>lean --version
+mkdir -p practice
+cp -n exercises/Snapshot.lean practice/
+cp -n exercises/Grants.lean practice/
+lean practice/Snapshot.lean</pre>
+<p>See “unsolved goals”? Good. The starter ends in <code>skip</code>, which does exactly as much work as its name suggests. The turnstile <code>⊢</code> means “show me why this is true.” Read the next line aloud.</p>
+<pre class="fail">⊢ Safe { east := true, south := false }</pre>
+<p>In <code>practice/Snapshot.lean</code>, replace the indented <code>skip</code> with <code>simp [Safe]</code>. Keep the indentation. The complete theorem now reads as follows.</p>
+<pre data-lean="snapshot">theorem east_only_safe : Safe ⟨true, false⟩ := by
+  simp [Safe]</pre>
+<p><code>by</code> starts a tactic proof. The simplifier uses the definition in brackets and reduces the two equalities from page 2. Rerun <code>lean practice/Snapshot.lean</code>. The file should finish successfully without an open goal.</p>
+<h3>Make the claim false</h3>
+<p>Change only the pair in the theorem to <code>⟨true, true⟩</code> and run it again. Both equalities now fail. The goal reduces to <code>⊢ False</code>. Restore the original pair and check again.</p>
+<aside><strong>Same complaint, different job.</strong> The first time we owed Lean an explanation. The second time we owed the reader a correction. Look at the two lamps before you reach for a more powerful tactic.</aside>
+<footer>Part III &nbsp; / &nbsp; Lean 4 <span>03 &nbsp; / &nbsp; 08</span></footer>
+</article>
+<article>
+<header>Intersection Verification <span>03 &nbsp; / &nbsp; Cases</span></header>
+<h2>Three moves, three cases</h2>
+<p>Open <code>practice/Grants.lean</code>. The simulator has three moves. Can you find all three here? Each line after <code>where</code> is a <strong>constructor</strong>, a way to show that a step is allowed. Read <code>Step</code> as “we can go from this picture to that one.”</p>
+<pre data-source="exercises/Grants.lean">inductive Step : Lamps → Lamps → Prop where
+  | grantEast : Step ⟨false, false⟩ ⟨true, false⟩
+  | grantSouth : Step ⟨false, false⟩ ⟨false, true⟩
+  | clear (s : Lamps) : Step s ⟨false, false⟩</pre>
+<p>The first two constructors require all red at the start. The last one accepts any old snapshot. Each line fixes the destination, so we can check its safety directly.</p>
+<h3>Try the three branches yourself</h3>
+<p>Run <code>lean practice/Grants.lean</code>. The starter leaves <code>⊢ Safe t</code>. Cover the proof below. For each constructor, write down <code>t</code> and circle one red lamp. Then replace <code>skip</code> with the four indented lines.</p>
+<pre data-lean="grants">theorem step_safe {s t : Lamps} (step : Step s t) : Safe t := by
+  cases step with
+  | grantEast =&gt; simp [Safe]
+  | grantSouth =&gt; simp [Safe]
+  | clear s =&gt; simp [Safe]</pre>
+<p>The braces around <code>s t</code> let Lean infer those arguments from the step. The proof takes evidence that a step occurred. <code>cases step</code> splits that evidence by constructor and specializes the destination in each branch.</p>
+<aside><strong>Check your reasoning.</strong> South is red after grantEast. East is red after grantSouth. Both are red after clear, regardless of the old state. Each branch now reduces to the snapshot problem.</aside>
+<p>Run the file again. Did you ever ask whether the old picture was safe? Each of these rules fixes a safe destination all by itself. We’ll use that shortcut on page 6.</p>
+<footer>Part III &nbsp; / &nbsp; Lean 4 <span>04 &nbsp; / &nbsp; 08</span></footer>
+</article>
+<article>
+<header>Intersection Verification <span>04 &nbsp; / &nbsp; A rejected branch</span></header>
+<h2>Six months later, in one edit</h2>
+<p>Put the old bug back. Replace the South line in your practice copy with the arrow from TLC. Leave the proof alone. Which of the three sentences on page 1 breaks?</p>
+<pre data-lean="bad-rule">  | grantSouth : Step ⟨true, false⟩ ⟨true, true⟩</pre>
+<div class="rail"><span>All red</span>→<span>East only</span>→<span class="bad">Both green</span></div>
+<p>Rerun <code>lean practice/Grants.lean</code>. Lean identifies the branch whose destination no longer satisfies <code>Safe</code>.</p>
+<pre class="fail">case grantSouth
+⊢ False</pre>
+<p>“East stays red” is gone. Neither lamp in <code>⟨true, true⟩</code> is red. Still suspicious of the tactic? Ask it to prove the opposite. Append this to your repaired <code>practice/Snapshot.lean</code> and run that file.</p>
+<pre data-lean="refutation">example : ¬ Safe ⟨true, true⟩ := by
+  simp [Safe]</pre>
+<p>The symbol <code>¬</code> negates the proposition. This example succeeds, giving a checked reason why the required destination is unsafe.</p>
+<h3>Is the bad step reachable?</h3>
+<p>A theorem about every allowed step can fail on a source state that no execution reaches. Here Grant East takes us directly from all red to East only. Paper II’s trace supplies that missing connection.</p>
+<aside><strong>Repair and rerun.</strong> Restore the original South constructor from page 4. This mutation replaced one constructor to isolate one bad arrow. The faulty TLA+ configuration permits overlapping grants in both orders. These experiments share one failing path.</aside>
+<footer>Part III &nbsp; / &nbsp; Lean 4 <span>05 &nbsp; / &nbsp; 08</span></footer>
+</article>
+<article>
+<header>Intersection Verification <span>05 &nbsp; / &nbsp; Reachability</span></header>
+<h2>What about click number 10,000?</h2>
+<p>Take a log with ten thousand entries. Cover everything except the last move. Is that enough to establish that the final picture is safe? What if the log is empty? Open <code>models/lean/OneWay.lean</code>.</p>
+<pre data-source="models/lean/OneWay.lean">inductive Reachable : Lamps → Prop where
+  | start : Reachable ⟨false, false⟩
+  | next {s t : Lamps} : Reachable s → Step s t → Reachable t</pre>
+<p><code>start</code> covers the only log with no last entry. It’s empty, and both lights are red. For any longer log, <code>next</code> joins a path to <code>s</code> with one more step to <code>t</code>. That gives us a way to describe every snapshot we can reach in finitely many clicks.</p>
+<pre data-source="models/lean/OneWay.lean">theorem no_conflicting_green {s : Lamps} (path : Reachable s) : Safe s := by
+  cases path with
+  | start =&gt; exact Or.inl rfl
+  | next _ step =&gt; exact step_safe step</pre>
+<p><strong>Start.</strong> <code>Or.inl</code> chooses the left side of the “or.” At all red, East is red by definition, so <code>rfl</code> proves the equality. <code>exact</code> hands this evidence to Lean.</p>
+<p><strong>Next.</strong> The last step alone proves the destination safe. The underscore means we can ignore the earlier path here. If a transition merely preserved safety given a safe source, we would need the earlier safety argument, typically by induction.</p>
+<h3>Check the boundary between tools</h3>
+<p>Lean’s Clear accepts an already-red snapshot. TLA+ disables the Clear action there but permits stuttering. The models can share the same unchanged lamp observation for different reasons. We have no proof of equivalence between these files.</p>
+<aside><strong>Run</strong> <code>lean models/lean/OneWay.lean</code>. Its final command prints the dependencies of the reachable-state theorem. Check the output on the next page.</aside>
+<footer>Part III &nbsp; / &nbsp; Lean 4 <span>06 &nbsp; / &nbsp; 08</span></footer>
+</article>
+<article>
+<header>Intersection Verification <span>06 &nbsp; / &nbsp; Proof review</span></header>
+<h2>The bug our proof happily accepted</h2>
+<p>Here’s a mistake we found while reviewing the course. We could break East and still pass <code>step_safe</code>. Try it. Append this line to the repaired <code>practice/Grants.lean</code> and run it. Then change the destination of <code>grantEast</code> to <code>⟨false, false⟩</code>. Run it again.</p>
+<pre data-lean="effect">theorem east_grant : Step ⟨false, false⟩ ⟨true, false⟩ := Step.grantEast</pre>
+<p>Both lamps are red, so the safety proof works. But the East grant failed. Lean reports a type mismatch on the new line. Restore the destination and rerun.</p>
+<table>
+<tr><th>Rule</th><th>Every step safe?</th><th>Exact East transition?</th></tr>
+<tr><td>East alone</td><td>Yes</td><td>Yes</td></tr>
+<tr class="danger"><td>East grant does nothing</td><td>Yes</td><td>No</td></tr>
+</table>
+<p>The new theorem asks for that exact transition. It says the move exists. It leaves open whether the controller ever takes it or whether other outcomes are possible. For a grant with several possible results, check <em>every</em> result.</p>
+<h3>Inspect the proof’s dependencies</h3>
+<pre data-output="axioms">'OneWay.no_conflicting_green' depends on axioms: [propext]</pre>
+<p>This is the result of <code>#print axioms no_conflicting_green</code> in the checked file. <code>propext</code> is propositional extensionality, a standard Lean axiom that lets logically equivalent propositions be treated as equal.</p>
+<aside><strong>Do not accept a placeholder.</strong> Look for a successful exit, no warnings and an expected dependency list. <code>sorry</code> can leave a claim admitted. A dependency on <code>sorryAx</code> is a reason to inspect the proof. A failed run may also print recovery output. Its exit status matters.</aside>
+<footer>Part III &nbsp; / &nbsp; Lean 4 <span>07 &nbsp; / &nbsp; 08</span></footer>
+</article>
+<article>
+<header>Intersection Verification <span>07 &nbsp; / &nbsp; Evidence in practice</span></header>
+<h2>Back to the Approve button</h2>
+<p>The original two tests still pass. Before approving the change, bring back the missing test. Does the running simulator block the second grant in both orders?</p>
+<table>
+<tr><th>Evidence</th><th>Question it answers</th></tr>
+<tr><td>TLC trace</td><td>Which events reached the bad pair from the initial state?</td></tr>
+<tr><td>Lean proof</td><td>Why does every constructor of the repaired relation have a safe destination?</td></tr>
+<tr><td>Controller regression</td><td>Do the real handlers respect the guard and produce the promised lamp change?</td></tr>
+</table>
+<h3>One regression in two orders</h3>
+<p>Start all red. Grant East and check for East alone. Request South before Clear. While East remains active, assert that South cannot turn green. Clear, grant South and verify its effect. Reverse the directions. Observe every transition. A final all-red snapshot would hide an earlier conflict.</p>
+<p>Can two workers both read all red before either writes? If so, pause each after its read in a controlled test. Resume both. Watch the writes. That’s a different machine from the one we proved safe. Draw the read and write as separate steps.</p>
+<h3>Reproduce the course checks</h3>
+<pre>python3 scripts/check.py --lesson 0 --evidence run-00
+python3 scripts/check.py --lesson 1 --evidence run-01</pre>
+<p>Use new directories and the README setup. These commands check the published files independently of your practice copies. Under <code>lesson-1/</code> compare <code>solution.lean.log</code>, <code>exercise-broken.lean.log</code> and <code>AllRedEffect.lean.log</code>. Explain each result in one sentence.</p>
+<div class="refs">
+<h3>Sources and further reading</h3>
+<p>The Lean team’s <a href="https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/">Propositions and Proofs</a>, <a href="https://lean-lang.org/theorem_proving_in_lean4/Tactics/">Tactics</a> and <a href="https://lean-lang.org/theorem_proving_in_lean4/Inductive-Types/">Inductive Types</a> inform the proof exercises. See <a href="https://lean-lang.org/doc/reference/latest/ValidatingProofs/">Validating a Lean Proof</a> for trust and dependencies. Examples and figures are from Luis Lobo’s <a href="https://github.com/luislobo/intersection-verification">Intersection Verification</a>, lessons 0–1 and Foundations F6.</p>
+</div>
+<footer>Part III &nbsp; / &nbsp; Lean 4 <span>08 &nbsp; / &nbsp; 08</span></footer>
+</article>
+</body>
+</html>

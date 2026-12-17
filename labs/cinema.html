@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>The last seat · Verification lab</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #ffffff;
+      color: #101c34;
+      font:
+        16px/1.55 'Trebuchet MS',
+        sans-serif;
+    }
+    main {
+      max-width: 940px;
+      margin: auto;
+      padding: 32px 22px;
+    }
+    header,
+    .row,
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    header {
+      border-bottom: 1px solid #c7d1e0;
+      padding-bottom: 16px;
+    }
+    small,
+    .label,
+    header {
+      font:
+        700 12px/1.5 ui-monospace,
+        monospace;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+    }
+    h1 {
+      font:
+        normal clamp(46px, 7vw, 72px) / 1 Georgia,
+        serif;
+      margin: 30px 0 14px;
+      letter-spacing: -2px;
+    }
+    p {
+      margin: 8px 0 18px;
+      max-width: 72ch;
+    }
+    button,
+    select {
+      font: inherit;
+      font-size: 15px;
+      border-radius: 7px;
+      border: 1px solid #8494ac;
+      padding: 10px 15px;
+      background: #ffffff;
+      color: inherit;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled),
+    select:hover {
+      box-shadow: 0 0 0 2px #123fc4;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    button:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #123fc4;
+      outline-offset: 2px;
+    }
+    #board {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 16px;
+      margin: 20px 0;
+    }
+    section,
+    article {
+      border-radius: 14px;
+      padding: 20px;
+    }
+    section {
+      background: #142542;
+      color: #fff;
+      display: grid;
+      align-content: space-between;
+      gap: 12px;
+    }
+    article {
+      background: #ffffff;
+      border: 1px solid #c7d1e0;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 7px;
+    }
+    .buyers {
+      display: grid;
+      gap: 12px;
+    }
+    article b {
+      font:
+        normal 26px Georgia,
+        serif;
+    }
+    article span {
+      grid-column: 1/-1;
+      font-size: 15px;
+    }
+    article button {
+      background: #123fc4;
+      color: white;
+      border: none;
+      font-weight: 600;
+    }
+    #seats svg {
+      display: block;
+      width: 100%;
+      margin: 14px 0;
+      border-radius: 12px;
+    }
+    #monitor {
+      padding: 14px 18px;
+      background: #edf3ff;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+    #monitor.bad {
+      background: #ffe1e7;
+      color: #831932;
+    }
+    h2 {
+      font-size: 19px;
+      margin: 24px 0 6px;
+    }
+    ol {
+      padding-left: 28px;
+      margin-top: 6px;
+    }
+    li {
+      padding: 5px 3px;
+      border-bottom: 1px solid #c7d1e0;
+    }
+    details {
+      margin-top: 18px;
+      border-top: 1px solid #c7d1e0;
+      padding-top: 14px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+    a {
+      color: #123fc4;
+    }
+    .foot {
+      font-size: 14px;
+      color: #344b69;
+      margin-top: 24px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    #demo {
+      font-weight: 600;
+    }
+    label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+    @media (max-width: 620px) {
+      #board {
+        grid-template-columns: 1fr;
+      }
+      main {
+        padding: 22px 14px;
+      }
+      section,
+      article {
+        padding: 15px;
+      }
+      #board {
+        gap: 9px;
+      }
+      .buyers {
+        gap: 9px;
+      }
+      h1 {
+        margin-top: 16px;
+      }
+    }
+  </style>
+  <main>
+    <header>
+      <span><a href="index.html">The crossing</a> &nbsp; / &nbsp; Concurrency</span
+      ><span>Two requests · One seat</span>
+    </header>
+    <h1>The last seat</h1>
+    <p>
+      Two tickets show the same seat, <b>B3</b>. The database has space for exactly one booking ID.
+      Try two requests, A and B. Can both get a confirmation?
+    </p>
+    <div class="row">
+      <label for="mode"
+        ><b>Claim rule</b
+        ><select id="mode">
+          <option value="blind">Trust the earlier read</option>
+          <option value="atomic">Check and claim atomically</option>
+        </select></label
+      >
+      <div class="controls">
+        <button id="demo">Replay the race</button><button id="reset">Reset</button>
+      </div>
+    </div>
+    <div id="board">
+      <section>
+        <div class="row"><small>Database · B3</small><span id="owner"></span></div>
+        <div id="seats" aria-hidden="true"></div>
+        <div class="row"><small>Confirmations</small><strong id="receipts"></strong></div>
+      </section>
+      <div class="buyers" id="buyers">
+        <article><b>A</b><button id="a"></button><span id="sa"></span></article>
+        <article><b>B</b><button id="b"></button><span id="sb"></span></article>
+      </div>
+    </div>
+    <div id="monitor" role="status"></div>
+    <h2>Event history</h2>
+    <ol id="history"></ol>
+    <p id="tip"></p>
+    <details>
+      <summary>How can two confirmations fit in one field?</summary>
+      <p>
+        They can’t. Replacing A with B leaves just B in the database. The first confirmation
+        still exists. Keep both receipts and check that at most one booking ID receives
+        confirmation for B3 during this sale.
+      </p>
+      <p>
+        With an atomic claim the database checks that B3 is still free and writes the owner in one
+        indivisible step. Send a confirmation only if that step succeeded. Here, a seat cannot be
+        released, each request runs once and every successful claim immediately issues one confirmation.
+      </p>
+    </details>
+    <details>
+      <summary>What TLC and Lean checked</summary>
+      <p>
+        TLC found a failure after four actions, counting the initial state as state 1. With an atomic
+        claim it finished exploring 10 distinct states. It checked that at most one request succeeds and
+        that exactly one succeeds if both finish. These rules do not force either request to run.
+      </p>
+      <p>
+        Lean checked that an empty seat accepts the first claim and an occupied seat keeps its owner and
+        rejects another claim. The proof assumes the operation is atomic. This walkthrough is a
+        JavaScript simulation. It does not call either tool. Run lesson 7 to check the accompanying
+        models.
+      </p>
+    </details>
+    <div class="foot">
+      Inspired by
+      <a
+        href="https://www.prisma.io/docs/orm/v7/prisma-client/queries/transactions#scenario-reserving-a-seat-at-the-cinema"
+        >Prisma’s cinema reservation example</a
+      >. All state stays in this tab.
+    </div>
+  </main>
+  <script src="../workshops/scenes.js"></script>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      requestIds = ['A', 'B'],
+      keys = ['a', 'b']
+    let state, owner, receipts, historyList
+    function reset() {
+      state = ['ready', 'ready']
+      owner = ''
+      receipts = []
+      historyList = []
+      render()
+    }
+    function act(i) {
+      let requestId = requestIds[i],
+        msg
+      if (state[i] === 'ready') {
+        if (owner) {
+          state[i] = 'closed'
+          msg = 'sees that B3 is taken.'
+        } else {
+          state[i] = 'read'
+          msg = 'reads B3 as free.'
+        }
+      } else if (state[i] === 'read') {
+        if (owner && $('mode').value === 'atomic') {
+          state[i] = 'denied'
+          msg = 'cannot claim B3 because it is now taken.'
+        } else {
+          state[i] = 'won'
+          msg = 'claims B3 and receives a confirmation.'
+          owner = requestId
+          receipts.push(requestId)
+        }
+      } else return
+      historyList.push(requestId + ' ' + msg)
+      render()
+    }
+    function render() {
+      $('owner').textContent = owner ? 'Owner · ' + owner : 'Free'
+      $('receipts').textContent = receipts.join(' + ') || 'None'
+      $('seats').innerHTML = trainingScenes.cinema(owner,receipts)
+      keys.forEach((id, i) => {
+        const s = state[i],
+          btn = $(id)
+        btn.disabled = !['ready', 'read'].includes(s)
+        btn.textContent = s === 'ready' ? 'Read seat' : s === 'read' ? 'Claim seat' : 'Done'
+        btn.setAttribute('aria-label', requestIds[i] + ' · ' + btn.textContent)
+        $('s' + id).textContent = {
+          ready: 'Has not checked availability.',
+          read: 'Saw B3 free on the last read.',
+          won: 'Received confirmation for B3.',
+          denied: 'Claim rejected. No confirmation.',
+          closed: 'Saw B3 was taken. No claim.',
+        }[s]
+      })
+      const bad = receipts.length > 1,
+        done = keys.every((k) => $(k).disabled)
+      $('monitor').className = bad ? 'bad' : ''
+      $('monitor').textContent = bad
+        ? 'Conflict · Two confirmations, one owner. The first ticket still exists.'
+        : done
+          ? 'Pass for this run · One confirmation and one owner.'
+          : 'So far · At most one request has a confirmation.'
+      $('history').replaceChildren(
+        ...historyList.map((msg) => {
+          const li = document.createElement('li')
+          li.textContent = msg
+          return li
+        }),
+      )
+      $('tip').textContent = bad
+        ? 'Switch the claim rule to atomic and replay the same four actions.'
+        : done
+          ? 'Try a different order. Which step decides the result?'
+          : !historyList.length
+            ? 'Read the seat for A. Then try B. Changing the rule resets the run.'
+            : state.every((s) => s === 'read')
+              ? 'Both reads returned free. Which claim goes first?'
+              : 'Choose the next action for either request.'
+    }
+    keys.forEach((key, i) => ($(key).onclick = () => act(i)))
+    $('demo').onclick = () => {
+      reset()
+      ;[0, 1, 0, 1].forEach(act)
+    }
+    $('mode').onchange = reset
+    $('reset').onclick = reset
+    reset()
+  </script>
+</html>
