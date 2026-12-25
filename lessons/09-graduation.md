@@ -38,6 +38,8 @@ Explain why the chosen boundary matters.
    configuration. Include a negative safety rule, a positive effect
    and a progress claim. Explain any fairness assumption. Mark the
    earliest wrong transition in the failing trace.
+   Keep the fault and weaken one decisive clause. Show how the wrong rule
+   accepts the bad execution. Keep a nearby success and restore the clause.
 3. **A checked argument.** In Lean, prove one transition preserves a
    named obligation. Explain the hypotheses in everyday language.
    Change one rule, keep the theorem and show why the proof fails.
@@ -45,7 +47,9 @@ Explain why the chosen boundary matters.
    scenario that reproduces the report. Save event IDs, outcomes and
    observed states. Replay a good and a bad trace or explain where
    the implementation and model first disagree using a row-by-row table.
-5. **A handoff.** Include commands, versions, evidence and limits. Add a
+5. **A handoff.** Include commands, revision, versions, evidence and limits.
+   Distinguish a run you reproduced from an unsigned report someone supplied.
+   Explain what evidence would tie a shared report to its producer. Add a
    references section with the original author or project, source link
    and how you used each idea. Note any copied material and its license.
 

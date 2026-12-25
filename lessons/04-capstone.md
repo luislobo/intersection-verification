@@ -24,14 +24,41 @@ Only the two movements relevant to the delayed message are shown. What should ch
 2. Extend the state machine to distinguish successive occupants of the same movement. Give each tracked arrival an identifier. An exit message clears a slot only when its identifier matches the current occupant.
 3. Add a bounded TLA+ configuration with two distinct eastbound IDs and at most one retained stale exit message. Check that a conflicting green cannot open while a vehicle remains inside. Keep the message and physical occupancy as separate state so the invariant can expose a false clear.
 4. Add a broken variant that clears by movement alone. Record the first violating trace. Restore the identifier check and rerun TLC.
-5. In Lean, express the state needed for the same hazard. Prove that processing a mismatched exit keeps the current occupant. Check what happens to that theorem when you remove the match.
-6. Write an implementation test scenario that sends the stale exit after the second entry. Observe that the second occupant remains and the conflicting green stays closed.
+5. Keep the movement-only bug. Change only the safety rule to consult the controller record instead of the road. Predict the outcome. Run the offline check below. Restore the original invariant and explain which observer can expose the fault.
+6. In Lean, express the state needed for the same hazard. Prove that processing a mismatched exit keeps the current occupant. Check what happens to that theorem when you remove the match.
+7. Write an implementation test scenario that sends the stale exit after the second entry. Observe that the second occupant remains and the conflicting green stays closed.
+
+## Change one fact
+
+With the [exercise tools](../README.md#run-the-exercises) installed, run from the repository root.
+
+~~~sh
+lab=$(mktemp -d)
+python3 scripts/check.py --lesson 4 --evidence "$lab/run"
+cd "$lab/run/lesson-4"
+~~~
+
+Compare `StaleDeparture.tlc.log`, `StaleDepartureBroken.tlc.log` and
+`RecordedOnly.tlc.log` in that order. The last two runs keep the same
+broken transition. Mark the physical and recorded occupants at states 6,
+7 and 8 of the failing trace. Which column would hide the unsafe advance?
+
+<details>
+<summary>Check your prediction</summary>
+
+The original rule passes for 17 states on the corrected controller. The stale
+message clears the record at state 7 and a conflicting green appears at 8.
+Vehicle 2 is still inside. Checking the record hides the problem across 20
+states. The checker changes only a copy and uses the original rule for the course.
+
+</details>
 
 ## Assess your result
 
 | Evidence | What to look for |
 | --- | --- |
 | Counterexample | The stale departure refers to the old ID, the new vehicle is physically present, and the conflicting green opens |
+| Weakened rule | Same controller, different observation, misleading pass. Explain why the road is authoritative. |
 | Corrected transition | The stale departure leaves the new vehicle recorded and keeps the conflicting green closed |
 | Lean theorem | The assumptions can hold for different old and current IDs. The negative control reaches the case the theorem describes |
 | Runtime test plan | The assertions refer to observable signal and occupancy behavior after the stale event |

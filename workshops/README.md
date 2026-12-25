@@ -13,6 +13,14 @@ stands alone. For a group new to formal methods, teach them in order.
 | [05](index.html#5/1) | Trace replay | Identify the first wrong update and design a regression | [Trace validation](../lessons/06-replay.md) |
 | [06](index.html#6/1) | Seat ownership and request identity | Race two requests, lose a reply and replay a cancellation | [Last seat](../lessons/07-last-seat.md) and [retries](../lessons/08-retries.md) |
 
+## Connect the workshops
+
+Before session 1, have each pair name an allowed and a forbidden outcome.
+Before session 2, run the [all-red prediction](../foundations/challenge.md).
+During session 5, compare the record with the actual coin on the board.
+At the end, exchange a trace with another pair and reproduce the failure.
+Use the [course sheet](../lessons/course.md) for the full investigation.
+
 ## Let the next frame tell the story
 
 Pause after East turns green. Predict both colors before stepping

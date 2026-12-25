@@ -11,6 +11,11 @@ import sys
 import tempfile
 import textwrap
 
+if __package__:
+    from . import challenge
+else:
+    import challenge
+
 ROOT = Path(__file__).resolve().parents[1]
 TLA = ROOT / "models" / "tla"
 LEAN = ROOT / "models" / "lean"
@@ -291,6 +296,20 @@ def check_booking(tlc, lean, evidence):
     check_runtime(evidence, "test_booking.py")
 
 
+def challenge_occupancy(tlc, evidence):
+    """Keep the faulty transition fixed and change only the observed fact."""
+    source = (TLA / "StaleDeparture.tla").read_text()
+    (evidence / "StaleDeparture.tla").write_text(challenge.weaken(source))
+    shutil.copyfile(TLA / "StaleDepartureBroken.cfg", evidence / "StaleDepartureBroken.cfg")
+    status, output = run(
+        tlc + ["-metadir", str(evidence / "RecordedOnly"),
+               "-config", "StaleDepartureBroken.cfg", "StaleDeparture.tla"],
+        evidence / "RecordedOnly.tlc.log", cwd=evidence)
+    require(status == 0, "Expected the weakened rule to miss the fault.", output)
+    challenge.check_exploration(output, 20)
+    print("  Checking only the record hid the same fault across 20 reachable states.")
+
+
 def check_lesson(number, java, lean, jar, evidence):
     tlc = [java, "-Xmx512m", "-XX:+UseParallelGC", "-cp", str(jar), "tlc2.TLC", "-workers", "1"]
 
@@ -309,6 +328,8 @@ def check_lesson(number, java, lean, jar, evidence):
         return check_booking(tlc, lean, evidence)
 
     model, config, invariant, proof, old, new, broken_case = LESSONS[number]
+    if number == 4:
+        tlc += ["-coverage", "1"]
     for broken in (False, True):
         variant = config + ("Broken" if broken else "")
         status, output = run(
@@ -326,11 +347,20 @@ def check_lesson(number, java, lean, jar, evidence):
             require(status == 0 and reachable, f"TLC did not finish checking {variant}.", output)
             print(f"Lesson {number}. TLC checked {reachable[1]} reachable states.")
 
-    check_proof(lean, evidence, proof, old, new, broken_case)
+        if number == 4:
+            if broken:
+                challenge.check_fault(output)
+            else:
+                challenge.check_exploration(output, 17)
+
+    if number == 4:
+        challenge_occupancy(tlc, evidence)
 
     if number == 1:
+        check_exercise(number, lean, evidence)
         check_grant_effect(lean, tlc, evidence)
 
+    check_proof(lean, evidence, proof, old, new, broken_case)
     if number == 4:
         check_runtime(evidence, "test_stale_departure.py")
         print("  The runtime regression kept the conflicting green closed after a stale departure.")
@@ -361,10 +391,10 @@ def main():
         for number in numbers:
             lesson_dir = evidence / f"lesson-{number}"
             lesson_dir.mkdir()
-            if number in (0, 1):
-                check_exercise(number, lean, lesson_dir)
             if number != 0:
                 check_lesson(number, java, lean, jar, lesson_dir)
+            else:
+                check_exercise(number, lean, lesson_dir)
 
     if args.evidence:
         print(f"Evidence saved at {evidence}.")

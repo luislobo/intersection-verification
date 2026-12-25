@@ -5,6 +5,24 @@ Grant East. Reset. Grant South. Both tests pass.
 Now repeat the same two grants **without Reset**.
 What color are the lights?
 
+## Start here
+
+[Take the five-module course](lessons/course.md). Begin with two passing tests
+and four scraps of paper. Write the guarantee and a counterexample before you
+draw a state machine. You can complete the first investigation without software.
+
+| Module | Start with | Leave with |
+| --- | --- | --- |
+| I. Define and specify | [Two passing tests](foundations/00-why.md) | A promise, a success and the nearest forbidden outcome |
+| II. Model | [Four cards](foundations/01-states.md) | State, guards, effects and the observation that matters |
+| III. Challenge | [A passing controller that never moves](foundations/challenge.md) | A bad transition and a weak rule that misses it |
+| IV. Prove | [Read a goal](foundations/05-lean.md) | A checked argument and a fault that breaks it |
+| V. Connect, implement and verify | [Delayed departures](lessons/04-capstone.md) | A regression, a replay and a reviewable evidence record |
+
+Repeat the cycle for [cinema seats](lessons/07-last-seat.md) and a
+[shared printer](lessons/09-graduation.md). Existing lesson numbers are stable
+exercise IDs. The course guide gives the teaching order.
+
 ## Downloads
 
 - [White papers (PDF, 24 pages)](https://github.com/luislobo/intersection-verification/releases/download/v1.0.0/Intersection-Verification-White-Papers.pdf) — Follow the same crossing from state machines through TLA+ and Lean 4. The last two pages are a practice sheet and answer key.
@@ -23,7 +41,7 @@ scraps of paper. If you’d like to try the buttons first, open
 [the crossing](labs/index.html) locally. Choose **Independent lamps**.
 Grant east, then south. Leave **Clear** alone.
 
-In [seven short chapters](foundations/README.md), you’ll draw the bug, ask
+In [the short chapters](foundations/README.md), you’ll draw the bug, ask
 a model checker to find it and learn to read a proof. Along the way,
 you’ll meet [a bug our own safety proof missed](foundations/06-all-red.md).
 You can read the whole story without installing anything.
@@ -94,13 +112,15 @@ This independent assignment has no `--lesson 9` command.
 
 ## Can a passing checker miss a car?
 
-[Try the optional lesson 6 experiment](verification/README.md). Change just
-one word in the safety rule and see why a broken controller can pass TLC.
-The experiment uses PDD Kit and Conformance in a temporary environment.
+Every [capstone](lessons/04-capstone.md) run changes one word in the
+invariant and repeats the search. Compare the same faulty controller under
+both rules. The [optional PDD Kit and Conformance extension](verification/README.md)
+packages the evidence and compares the Python and Lean handlers.
 
 ## Run the exercises
 
-**Start with [lesson 0](lessons/00-start-here.md).** Install
+After the [paper challenge](foundations/challenge.md), try the
+[lesson 0 proof starter](lessons/00-start-here.md). Install
 [Lean](https://lean-lang.org/install/) and run `lean --version` from the
 repository root. The [toolchain file](lean-toolchain) selects Lean 4.19.0
 when using elan. The first exercise needs only Lean. Expect an unsolved
@@ -143,6 +163,9 @@ runs the same checker on pull requests and pushes to `main`. Download
 - **Lessons 1–4** check the fixed TLC and Lean models and require the
   deliberate faults to reproduce their expected failures. Compare the
   broken TLC trace with `Broken.lean` and `broken.lean.log`.
+  Before proving the capstone, compare `StaleDepartureBroken.tlc.log` with
+  `RecordedOnly.tlc.log`. The generated `StaleDeparture.tla` in the evidence
+  folder has the weakened invariant. Keep it separate from the source model.
   The capstone adds `runtime.log` for the Python regressions.
 
 - **Lessons 5–8** check progress assumptions, trace agreement, seat

@@ -97,6 +97,11 @@ needed. Reversing the order also exposes the bug in the broken TLA+ model.
 
 </details>
 
+## Challenge the rule
+
+Try a grant that leaves both lights red. Which promise did the overlap test
+miss? [Predict the result](../foundations/challenge.md) before proving safety.
+
 ## Prove the next state is safe
 
 Copy [Grants.lean](../exercises/Grants.lean) once, then edit the copy.

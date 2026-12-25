@@ -4,10 +4,10 @@ Use this series with developers who have written tests and are new to formal met
 
 | Session | Reading and lab | Ask participants to show |
 | --- | --- | --- |
-| 1 | [Start here](lessons/00-start-here.md) and [one-way × one-way](lessons/01-one-way.md) | Prove one snapshot, split a step into cases and locate the failure in a trace |
+| 1 | [Course](lessons/course.md), [challenge](foundations/challenge.md) and [one-way](lessons/01-one-way.md) | Define two outcomes, find the failure, expose the weak rule and then prove a step |
 | 2 | [Two-way × one-way](lessons/02-mixed.md) | Explain why a red signal and an empty crossing are two separate facts |
 | 3 | [Two-way × two-way](lessons/03-two-way.md) | Identify which part of the proof stays useful when a new movement is added |
-| Follow-up | [Capstone](lessons/04-capstone.md) | Produce a failing trace, a corrected rule, and an observable test scenario |
+| Follow-up | [Capstone](lessons/04-capstone.md) and [replay](lessons/06-replay.md) | Contrast the two invariants, repair the handler, reproduce the evidence and exchange reviews |
 
 For shorter meetings, use the [six 30-minute workshops](workshops/README.md).
 The whiteboard activities need only a browser and paper. Schedule the
@@ -24,7 +24,7 @@ prediction. No tool installation is needed for the discussion.
    Translate a card into a set and a Boolean pair in [F2](foundations/02-logic.md).
 2. Propose a transition. Check the three lines of `GrantSouth` in
    [F3](foundations/03-tla.md). Explain the last arrow in [F4](foundations/04-tlc.md).
-3. Identify the evidence above `⊢` and the claim to its right in
+3. [Predict which grant checks will pass](foundations/challenge.md). Identify the evidence above `⊢` and the claim to its right in
    [F5](foundations/05-lean.md). With both lights red in [F6](foundations/06-all-red.md),
    predict which checks will pass before showing any output.
 
@@ -36,17 +36,17 @@ conflicts, grant effects and eventual service.
 
 ## First session walkthrough
 
-- **First 10 minutes** — Draw the four snapshots. Ask everyone to mark the
-  forbidden one, run the [snapshot starter](exercises/Snapshot.lean) in
-  their own copy and translate `⊢` into a sentence. Have them finish the
-  proof, turn south green as well and explain why the new goal is `False`.
-- **Next 10 minutes** — Run East, then South. Check only the requested
-  lamp before granting green. Find both grants in the broken TLC trace.
-- **Next 20 minutes** — Run the [grant starter](exercises/Grants.lean).
-  Pause after `cases step`. Ask which branch repeats the first exercise
-  and why `clear` works for any old state. Finish the branches, break the
-  south grant and restore it. Reveal the [snapshot](solutions/00-snapshot.md)
-  and [grant](solutions/01-grants.md) solutions after each attempt.
+- **First 10 minutes** — Ask for one permitted grant and one forbidden
+  combination. Draw the four snapshots. Mark an initial state and trace a
+  pair of clicks without Reset.
+- **Next 10 minutes** — Find both grants in the broken TLC trace. Replace
+  the controller with one that never turns green. Record which checks now
+  pass and add a required grant effect.
+- **Next 20 minutes** — Try the [snapshot](exercises/Snapshot.lean) and
+  [grant](exercises/Grants.lean) starters in copies. Ask which branch
+  repeats the first proof. Break the south grant and restore it. Reveal the
+  [snapshot](solutions/00-snapshot.md) and [grant](solutions/01-grants.md)
+  solutions after each attempt.
 - **Last 5 minutes** — Ask each learner to show a successful rerun and
   explain the difference between an open goal, a false claim about one
   state and a reachable counterexample. Ask what an all-red photograph
@@ -107,6 +107,8 @@ Give each participant a retry, cancellation, ownership handoff, or other concurr
 | Why does the repaired step work? | A checked Lean theorem, its hypotheses and a meaningful rejected variant |
 | Who might wait forever? | A possible infinite schedule or a progress check with justified assumptions |
 | Does the code follow the design here? | A reproducible runtime failure and comparison with the model after repair |
+| Can the fault hide behind a weaker rule? | A pair of runs with the same fault and only the rule changed |
+| What is the origin of the evidence? | Exact revision and producer, what the reviewer reproduced and any authentication gap |
 | Is this investigation reproducible? | Commands, recorded results, limitations and attributed sources |
 
 If a student can only report a green check, ask them to remove a guard
