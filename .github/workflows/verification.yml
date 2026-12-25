@@ -17,6 +17,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Install pinned TLC and Lean tools
         shell: bash
         env:
@@ -41,6 +42,16 @@ jobs:
       - name: Check starter goals, worked solutions and fixed and broken models
         id: lessons
         run: python3 scripts/check.py --evidence "$RUNNER_TEMP/lesson-evidence"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Challenge the departure specification with PDD Kit and Conformance
+        run: |
+          export DEPARTURE_LOG_DIR="$RUNNER_TEMP/lesson-evidence/departure"
+          mkdir "$DEPARTURE_LOG_DIR"
+          git rev-parse HEAD > "$DEPARTURE_LOG_DIR/revision.txt"
+          scripts/check-pdd.sh > "$DEPARTURE_LOG_DIR/result.json"
       - name: Upload lesson evidence
         if: ${{ !cancelled() && (steps.lessons.outcome == 'success' || steps.lessons.outcome == 'failure') }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -51,4 +62,5 @@ jobs:
             ${{ runner.temp }}/lesson-evidence/lesson-*/*.lean
             ${{ runner.temp }}/lesson-evidence/lesson-*/*.tla
             ${{ runner.temp }}/lesson-evidence/lesson-*/*.cfg
+            ${{ runner.temp }}/lesson-evidence/departure/*
           if-no-files-found: error

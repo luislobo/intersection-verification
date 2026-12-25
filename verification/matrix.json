@@ -1,0 +1,11 @@
+{
+  "cwd": "matrix",
+  "cases": "departure.csv",
+  "sequence": ["matching", "late", "other", "release"],
+  "outputs": ["remaining"],
+  "rules": {"departure": {"python": "Controller.receive_eastbound_departure", "lean": "StaleDeparture.receiveDeparture"}},
+  "adapters": {
+    "python": ["python3", "-B", "../scripts/departure_checks.py", "python"],
+    "lean": ["python3", "-B", "../scripts/departure_checks.py", "lean"]
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "id": "intersection.departure-identity",
+  "rules": ["departure"],
+  "matrix": "verification/matrix.json",
+  "adapters": ["python", "lean"],
+  "inputs": [
+    "examples/stale_departure.py", "examples/replay.py", "scripts/departure_checks.py",
+    "models/lean/StaleDeparture.lean", "lean-toolchain", "models/tla/StaleDeparture.tla",
+    "models/tla/StaleDeparture.cfg", "models/tla/StaleDepartureBroken.cfg",
+    "tests/test_specification.py", "scripts/check-pdd.sh", ".github/workflows/verification.yml"
+  ],
+  "assumptions": [
+    "The caller assigns positive IDs without reuse during a handoff. The simulator supplies physical occupancy independently of recorded occupancy.",
+    "The bounded two-vehicle model and generated identity pairs do not establish physical sensor behavior, liveness or Python equivalence."
+  ],
+  "tools": {"python3": ">=3.10", "lean": "==4.19.0", "java": ">=11", "pdd-kit": "==0.0.18"},
+  "engines": {
+    "proof": {
+      "command": ["python3", "-B", "scripts/departure_checks.py", "proof"],
+      "scope": "Lean departure lemmas, finite Python comparisons and bounded TLC exploration through PDD Kit.",
+      "checks": ["lemmas", "seed", "pairs", "states"],
+      "detail_checks": {
+        "lemmas": {"path": ["lemmas"], "equals": 2},
+        "seed": {"path": ["seed"], "equals": 42},
+        "pairs": {"path": ["pairs"], "equals": 1000},
+        "states": {"path": ["states"], "equals": 17}
+      }
+    },
+    "mutation": {
+      "command": ["python3", "-B", "scripts/departure_checks.py", "mutation"],
+      "scope": "Reproduce the controller and model faults, then show how a weaker invariant hides the unsafe state.",
+      "checks": ["lost_occupant", "unsafe_state", "weakened_states"],
+      "detail_checks": {
+        "lost_occupant": {"path": ["lost_occupant"], "equals": 2},
+        "unsafe_state": {"path": ["unsafe_state"], "equals": 8},
+        "weakened_states": {"path": ["weakened_states"], "equals": 20}
+      }
+    }
+  }
+}
