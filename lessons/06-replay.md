@@ -27,6 +27,13 @@ sequenceDiagram
     T->>T: Apply the specified action and compare fields
 ```
 
+## Connect the obligation
+
+Map the [capstone](04-capstone.md) rule to the event ID, physical observer,
+controller update and next signal. Predict the first bad row before running the
+test. Complete the [implementation and peer review](course.md#v-connect-implement-and-verify)
+after the replay.
+
 ## Investigate
 
 Run from the repository root after [setup](../README.md#run-the-exercises).

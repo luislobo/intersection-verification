@@ -5,6 +5,7 @@
   "matrix": "verification/matrix.json",
   "adapters": ["python", "lean"],
   "inputs": [
+    "scripts/challenge.py", "scripts/check.py", "tests/test_challenge.py",
     "examples/stale_departure.py", "examples/replay.py", "scripts/departure_checks.py",
     "models/lean/StaleDeparture.lean", "lean-toolchain", "models/tla/StaleDeparture.tla",
     "models/tla/StaleDeparture.cfg", "models/tla/StaleDepartureBroken.cfg",

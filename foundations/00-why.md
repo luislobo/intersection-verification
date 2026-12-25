@@ -4,6 +4,10 @@ Two buttons. Two tests. Each button turns its own light green.
 Both tests pass. There’s still a way to give both streets green
 at once. How many clicks will it take?
 
+Write two promises first. What must happen when an east grant succeeds?
+What must never happen when someone requests south next? Keep both answers
+beside your drawing. You will use them to judge three different controllers.
+
 Follow the yellow car to the right and the blue car down. Where
 do those paths meet?
 

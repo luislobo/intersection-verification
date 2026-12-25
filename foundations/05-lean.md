@@ -104,4 +104,4 @@ The Lean team's *Theorem Proving in Lean 4* explains
 [propositions and proofs](https://lean-lang.org/theorem_proving_in_lean4/Propositions-and-Proofs/)
 and [tactics](https://lean-lang.org/theorem_proving_in_lean4/Tactics/).
 
-[Previous — TLC](04-tlc.md) · [Foundations](README.md) · [Next — the all-red experiment](06-all-red.md)
+[Previous — challenge the rule](challenge.md) · [Foundations](README.md) · [Next — the all-red experiment](06-all-red.md)

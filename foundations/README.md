@@ -1,7 +1,7 @@
 # Foundations · Learn with one intersection
 
 Start with [two passing tests](00-why.md). Keep four scraps of paper
-and a pencil within reach. All seven chapters work on paper. The
+and a pencil within reach. All chapters work on paper. The
 last one includes an optional experiment you can run.
 
 ![One-way crossing. The yellow car faces east, the blue car faces south and both signals say STOP.](../diagrams/scenes/start.jpg)
@@ -17,6 +17,7 @@ Make a prediction before opening the answer boxes.
 | [F2 · Logic and sets](02-logic.md) | Translate a rule between lamp colors, sets and propositions. |
 | [F3 · TLA+](03-tla.md) | Read a guard and decide whether a proposed step is allowed. |
 | [F4 · TLC](04-tlc.md) | Diagnose a counterexample and distinguish safety from liveness. |
+| [Challenge the rule](challenge.md) | Predict which faulty grant can pass a safety check. |
 | [F5 · Lean 4](05-lean.md) | Read a proof goal and explain why splitting it into cases helps. |
 | [F6 · The all-red experiment](06-all-red.md) | Find the missing requirement when a broken controller passes its checks. |
 

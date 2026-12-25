@@ -39,6 +39,8 @@ jobs:
           tar --extract --zstd --file "$tool_dir/$lean_archive" --directory "$tool_dir"
           printf '%s\n' "$tool_dir/lean-$LEAN_VERSION-linux/bin" >> "$GITHUB_PATH"
           printf 'TLA2TOOLS_JAR=%s\n' "$tool_dir/tla2tools.jar" >> "$GITHUB_ENV"
+      - name: Check the occupancy challenge diagnostics
+        run: python3 -B -m unittest discover -s tests -p test_challenge.py -v
       - name: Check starter goals, worked solutions and fixed and broken models
         id: lessons
         run: python3 scripts/check.py --evidence "$RUNNER_TEMP/lesson-evidence"

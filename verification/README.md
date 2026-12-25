@@ -1,5 +1,9 @@
 # Can a passing checker miss a car?
 
+First complete the [offline challenge](../lessons/04-capstone.md#change-one-fact).
+This optional extension packages the same three TLC outcomes with independently
+specified examples and compares two implementations. It adds no second model checker.
+
 Replay lesson 6. Vehicle 2 is still in the crossing. A duplicate message from
 vehicle 1 arrives. Which fact should the safety invariant trust, the controller's
 empty record or the occupied road?

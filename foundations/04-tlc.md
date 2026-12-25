@@ -95,4 +95,4 @@ safety property. The current lamp model contains no clock.
 
 Read more in Hillel Wayne's [Temporal Properties](https://learntla.com/core/temporal-logic.html).
 
-[Previous — TLA+](03-tla.md) · [Foundations](README.md) · [Next — read a Lean goal](05-lean.md)
+[Previous — TLA+](03-tla.md) · [Foundations](README.md) · [Next — challenge the rule](challenge.md)

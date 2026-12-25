@@ -11,6 +11,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from scripts.challenge import weaken as weaken_occupancy
 from examples.replay import MovementOnly, capture
 from examples.stale_departure import Controller
 
@@ -81,9 +82,7 @@ def tlc(broken=False, weaken=False):
         shutil.copyfile(TLA / cfg, Path(tmp) / cfg)
         model = (TLA / "StaleDeparture.tla").read_text()
         if weaken:
-            if model.count("=> physical = Empty") != 1:
-                raise ValueError("expected the physical occupancy invariant")
-            model = model.replace("=> physical = Empty", "=> recorded = Empty")
+            model = weaken_occupancy(model)
         (Path(tmp) / "StaleDeparture.tla").write_text(model)
         run = subprocess.run(["pdd-kit", "tool", "tla", "tlc", "--config", cfg, "StaleDeparture.tla"],
                              cwd=tmp, capture_output=True, text=True, timeout=60)

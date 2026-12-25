@@ -1,5 +1,8 @@
 # 0. Can these two lights be green together?
 
+This is the first proof exercise. Before using Lean, [draw the reachable states](../foundations/01-states.md)
+and [challenge the safety rule](../foundations/challenge.md).
+
 Freeze the simulator. Hide the log. Can a single picture prove
 that the rule “at least one lamp is red” has been broken?
 
