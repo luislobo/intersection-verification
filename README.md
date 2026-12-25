@@ -92,6 +92,12 @@ a shared printer that loses accepted work. Submit a model, proof,
 counterexample and executable regression for [peer assessment](FACILITATOR.md#graduation-review).
 This independent assignment has no `--lesson 9` command.
 
+## Can a passing checker miss a car?
+
+[Try the optional lesson 6 experiment](verification/README.md). Change just
+one word in the safety rule and see why a broken controller can pass TLC.
+The experiment uses PDD Kit and Conformance in a temporary environment.
+
 ## Run the exercises
 
 **Start with [lesson 0](lessons/00-start-here.md).** Install

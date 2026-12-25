@@ -1,0 +1,5 @@
+id,rule,occupant,message,remaining
+matching,departure,1,1,0
+late,departure,2,1,2
+other,departure,1,2,1
+release,departure,2,2,0
