@@ -53,8 +53,8 @@ when vehicle 1's old message arrives during vehicle 2's turn. Run the
 [controller](../examples/stale_departure.py) in a disposable copy. Replace
 the controller in the valid-trace test with the supplied faulty class
 `MovementOnly`. Run `python3 -m unittest discover -s tests -p test_replay.py`.
-Read the first failure, explain the missing identity check and restore the
-correct handler. Verify the matching release still makes progress.
+Read the first failure. Compare the last two fields (record, road) at row 7.
+Explain the missing identity check and restore the correct handler. Verify the matching release still makes progress.
 
 **8. Verify.** Replay the complete valid and faulty sequences. Record the
 first illegal update and the later hazardous signal separately. Explain why
