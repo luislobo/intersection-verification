@@ -36,7 +36,9 @@ temporary directory, runs the checks and removes that directory. Set
 `PDD_KIT_ARCHIVE` to an existing release tarball to reuse it. No agent setup
 or global package installation is needed. The usual lessons still run offline
 with their existing tools. CI includes the receipt, revision and TLC logs in
-the verification-evidence artifact.
+the verification-evidence artifact. When verification fails, the runner
+still forwards the verifier's JSON to result.json and returns its failure
+status. Setup failures before verification can leave the file empty.
 
 ## Read the evidence
 

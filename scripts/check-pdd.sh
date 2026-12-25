@@ -32,9 +32,6 @@ export PATH="$work/pdd-kit/packages/core/bin:$work/venv/bin:$PATH"
 rule=intersection.departure-identity
 conformance doctor --rule "$rule" >&2
 python3 -B -m unittest discover -s tests -p test_specification.py -v >&2
-conformance verify --rule "$rule" --strict-details --json > "$work/result.json" || {
-  cat "$work/result.json" >&2
-  exit 1
-}
+# Publish the receipt before report or cleanup. Pipefail propagates verification errors.
+conformance verify --rule "$rule" --strict-details --json | tee "$work/result.json"
 conformance report "$work/result.json" --rule "$rule" --strict-details >&2
-cat "$work/result.json"
